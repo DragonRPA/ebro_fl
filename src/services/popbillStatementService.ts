@@ -188,6 +188,104 @@ function generateStatementMgtKey(statementNo: string): string {
   return `${clean}_${rand}`.slice(0, 24);
 }
 
+export async function createTradeStatementBundle(params: {
+  selectedRows: UnissuedOutboundRow[];
+  writeDate: string;
+  receiverEmail: string;
+  memo: string;
+  actorName: string;
+}): Promise<FlTradeStatement> {
+  const { selectedRows, writeDate, receiverEmail, memo, actorName } = params;
+  if (selectedRows.length === 0) {
+    throw new Error('거래명세서로 묶을 출고내역을 1건 이상 선택해 주세요.');
+  }
+
+  const partnerIds = new Set(selectedRows.map((r) => r.partnerId));
+  if (partnerIds.size > 1) {
+    throw new Error('동일 매출처의 출고내역만 하나의 거래명세서로 묶어 발행할 수 있습니다.');
+  }
+
+  const first = selectedRows[0];
+  const statementId = newId('TS');
+  const statementNo = generateStatementNo();
+  const supplyTotal = selectedRows.reduce((s, r) => s + r.supplyAmountKrw, 0);
+  const vatTotal = selectedRows.reduce((s, r) => s + r.vatAmountKrw, 0);
+  const totalAmount = supplyTotal + vatTotal;
+  const nowIso = new Date().toISOString();
+
+  const lines: FlTradeStatementLine[] = selectedRows.map((r) => ({
+    fulfillmentId: r.fulfillmentId,
+    fulfillmentNo: r.fulfillmentNo,
+    contractId: r.contractId,
+    contractNo: r.contractNo,
+    contractLineId: r.contractLineId,
+    itemId: r.itemId,
+    sku: r.sku,
+    itemName: r.itemName,
+    itemCategory: r.itemCategory,
+    effectiveDate: r.effectiveDate,
+    qty: r.qty,
+    unitPriceKrw: r.unitPriceKrw,
+    supplyAmountKrw: r.supplyAmountKrw,
+    vatAmountKrw: r.vatAmountKrw,
+    totalAmountKrw: r.totalAmountKrw,
+    memo: r.memo,
+  }));
+
+  const statement: FlTradeStatement = {
+    id: statementId,
+    tenantId: DEFAULT_TENANT_ID,
+    statementNo,
+    partnerId: first.partnerId,
+    partnerName: first.partnerName,
+    statementDate: (writeDate || todayIso()).slice(0, 10),
+    supplyAmountKrw: supplyTotal,
+    vatAmountKrw: vatTotal,
+    totalAmountKrw: totalAmount,
+    fulfillmentIds: selectedRows.map((r) => r.fulfillmentId),
+    lines,
+    status: 'ISSUED',
+    popbillItemCode: 'AGENT_EXCEL',
+    popbillMgtKey: null,
+    popbillStatus: 'AGENT_EXCEL',
+    popbillReceiverEmail: receiverEmail.trim() || null,
+    popbillIssuedAt: nowIso,
+    popbillCancelledAt: null,
+    billingId: null,
+    taxInvoiceMgtKey: null,
+    taxInvoiceNo: null,
+    taxInvoiceStatus: null,
+    taxInvoiceIssuedAt: null,
+    issuedBy: actorName,
+    memo: memo.trim() || null,
+  };
+
+  await execDbMutation('거래명세서 발행 원장 저장', () =>
+    flSupabase.from('trade_statements').insert(camelToSnakeRow({ ...statement }))
+  );
+
+  return statement;
+}
+
+export async function recordTradeStatementEmailSent(
+  statementId: string,
+  receiverEmail: string
+): Promise<void> {
+  const nowIso = new Date().toISOString();
+  await execDbMutation('거래명세서 이메일 발송 이력 기록', () =>
+    flSupabase
+      .from('trade_statements')
+      .update(
+        camelToSnakeRow({
+          popbillReceiverEmail: receiverEmail.trim() || null,
+          popbillIssuedAt: nowIso,
+          updatedAt: nowIso,
+        })
+      )
+      .eq('id', statementId)
+  );
+}
+
 export async function issuePopbillTradeStatement(params: {
   tenant: TenantProfile;
   partner?: FlPartner;

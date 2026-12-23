@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppShell } from '../../core/AppShellContext';
+import { DocumentActionBar } from '../../components/DocumentActionBar';
 import { PopbillStatementIssueModal } from '../../components/PopbillStatementIssueModal';
 import { PopbillTaxInvoiceModal } from '../../components/PopbillTaxInvoiceModal';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -11,13 +12,14 @@ import {
   actionBtnStyle,
   controlInputStyle,
 } from '../../components/UiPrimitives';
+import { generateTransactionStatementExcel } from '../../services/documentService';
+import { todayIso } from '../../services/domainMath';
 import {
   buildBillingDraftFromStatement,
   buildUnissuedOutboundTransactions,
   cancelPopbillTradeStatement,
   commitStatementTaxInvoiceLink,
-  openPopbillStatementUrl,
-  resendPopbillStatementEmail,
+  recordTradeStatementEmailSent,
   type UnissuedOutboundRow,
 } from '../../services/popbillStatementService';
 import {
@@ -38,6 +40,15 @@ import {
 
 type StatementTab = 'UNISSUED' | 'ISSUED' | 'TAX_INVOICED';
 
+function getOneMonthAgoIso(baseIso: string): string {
+  const [y, m, d] = baseIso.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 2, d || 1);
+  const yy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
 export const TradeStatementsPage: React.FC = () => {
   const {
     currentUser,
@@ -49,13 +60,16 @@ export const TradeStatementsPage: React.FC = () => {
     notifyToast,
     canEditPage,
     navigateTo,
+    agentOnline,
   } = useAppShell();
 
   const canEdit = canEditPage('trade_statements');
+  const defaultEndDate = useMemo(() => todayIso(), []);
+  const defaultStartDate = useMemo(() => getOneMonthAgoIso(defaultEndDate), [defaultEndDate]);
   const [activeTab, setActiveTab] = useState<StatementTab>('UNISSUED');
   const [filterPartnerId, setFilterPartnerId] = useState('');
-  const [filterStartDate, setFilterStartDate] = useState('');
-  const [filterEndDate, setFilterEndDate] = useState('');
+  const [filterStartDate, setFilterStartDate] = useState(defaultStartDate);
+  const [filterEndDate, setFilterEndDate] = useState(defaultEndDate);
   const [filterKeyword, setFilterKeyword] = useState('');
   const [showCancelled, setShowCancelled] = useState(false);
 
@@ -306,32 +320,6 @@ export const TradeStatementsPage: React.FC = () => {
     }
   };
 
-  const handleOpenStatementView = async (st: FlTradeStatement, mode: 'VIEW' | 'PRINT') => {
-    try {
-      await openPopbillStatementUrl(tenantProfile, st, mode);
-    } catch (err) {
-      notifyToast(err instanceof Error ? err.message : '팝빌 거래명세서 열기 실패', 'error');
-    }
-  };
-
-  const handleResendStatementEmail = async (st: FlTradeStatement) => {
-    const partner = partnerById.get(st.partnerId);
-    const email = st.popbillReceiverEmail || partner?.taxEmail || partner?.email || '';
-    if (!email) {
-      notifyToast('거래처 수신 이메일이 등록되어 있지 않습니다.', 'error');
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await resendPopbillStatementEmail(tenantProfile, st, email);
-      notifyToast(res.message, 'success');
-    } catch (err) {
-      notifyToast(err instanceof Error ? err.message : '이메일 재전송 실패', 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleOpenTaxInvoiceModal = (st: FlTradeStatement) => {
     if (st.status !== 'ISSUED') {
       notifyToast('발송완료 상태의 거래명세서만 세금계산서 발행으로 연동할 수 있습니다.', 'error');
@@ -408,18 +396,33 @@ export const TradeStatementsPage: React.FC = () => {
             >
               팝빌 포털
             </button>
-            {(filterPartnerId || filterStartDate || filterEndDate || filterKeyword) && (
+            {(filterStartDate || filterEndDate) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterStartDate('');
+                  setFilterEndDate('');
+                }}
+                style={actionBtnStyle('secondary', true)}
+              >
+                전체 기간
+              </button>
+            )}
+            {(filterPartnerId ||
+              filterStartDate !== defaultStartDate ||
+              filterEndDate !== defaultEndDate ||
+              filterKeyword) && (
               <button
                 type="button"
                 onClick={() => {
                   setFilterPartnerId('');
-                  setFilterStartDate('');
-                  setFilterEndDate('');
+                  setFilterStartDate(defaultStartDate);
+                  setFilterEndDate(defaultEndDate);
                   setFilterKeyword('');
                 }}
                 style={actionBtnStyle('secondary', true)}
               >
-                필터 초기화
+                최근 1개월 초기화
               </button>
             )}
           </div>
@@ -834,36 +837,33 @@ export const TradeStatementsPage: React.FC = () => {
               title={`선택 거래명세서 · ${activeStatement.statementNo} · ${activeStatement.partnerName}`}
               rightSlot={
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-inline-gap)', flexWrap: 'wrap' }}>
-                  {activeStatement.popbillMgtKey && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenStatementView(activeStatement, 'VIEW')}
-                        style={actionBtnStyle('secondary', true)}
-                      >
-                        명세서 보기
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenStatementView(activeStatement, 'PRINT')}
-                        style={actionBtnStyle('secondary', true)}
-                      >
-                        명세서 인쇄
-                      </button>
-                    </>
+                  {activeStatement.status !== 'CANCELLED' && (
+                    <DocumentActionBar
+                      docLabel="거래명세서"
+                      defaultEmail={
+                        activeStatement.popbillReceiverEmail ||
+                        partnerById.get(activeStatement.partnerId)?.taxEmail ||
+                        partnerById.get(activeStatement.partnerId)?.email ||
+                        ''
+                      }
+                      defaultSubject={`[${tenantProfile.corporateName}] ${activeStatement.statementNo} 거래명세서 송부`}
+                      defaultBody={`${activeStatement.partnerName} 귀중\n\n출고 거래명세서(${activeStatement.statementNo}, ${activeStatement.fulfillmentIds.length}건 묶음)를 첨부하여 송부드립니다.\n총 합계금액: ${activeStatement.totalAmountKrw.toLocaleString('ko-KR')}원`}
+                      onGenerate={() =>
+                        generateTransactionStatementExcel({
+                          billing: buildBillingDraftFromStatement(activeStatement),
+                          partner: partnerById.get(activeStatement.partnerId),
+                          tenant: tenantProfile,
+                          templates: datasets.documentTemplates,
+                        })
+                      }
+                      onEmailSent={async (toEmail) => {
+                        await recordTradeStatementEmailSent(activeStatement.id, toEmail);
+                        await refreshAll();
+                      }}
+                    />
                   )}
                   {canEdit && activeStatement.status === 'ISSUED' && (
                     <>
-                      {activeStatement.popbillMgtKey && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => handleResendStatementEmail(activeStatement)}
-                          style={actionBtnStyle('secondary', true)}
-                        >
-                          이메일 재전송
-                        </button>
-                      )}
                       <button
                         type="button"
                         disabled={busy}
@@ -879,7 +879,7 @@ export const TradeStatementsPage: React.FC = () => {
                         onClick={() => handleOpenTaxInvoiceModal(activeStatement)}
                         style={actionBtnStyle('primary', true)}
                       >
-                        세금계산서 발행
+                        팝빌 세금계산서 발행
                       </button>
                     </>
                   )}
@@ -914,7 +914,7 @@ export const TradeStatementsPage: React.FC = () => {
                 }}
               >
                 <span>발행일: {activeStatement.statementDate}</span>
-                <span>팝빌 관리번호: {activeStatement.popbillMgtKey || '-'}</span>
+                <span>발송 방식: 테넌트 양식 · 에이전트</span>
                 <span>수신 이메일: {activeStatement.popbillReceiverEmail || '-'}</span>
                 {activeStatement.taxInvoiceNo && (
                   <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
@@ -979,14 +979,20 @@ export const TradeStatementsPage: React.FC = () => {
         selectedRows={selectedUnissuedRows}
         partner={selectedUnissuedRows[0] ? partnerById.get(selectedUnissuedRows[0].partnerId) : undefined}
         tenant={tenantProfile}
-        liveStatus={liveStatus}
+        templates={datasets.documentTemplates}
+        agentOnline={agentOnline}
         actorName={currentUser?.name || '담당자'}
-        onIssued={async (res) => {
+        onIssued={async (statement, openedAgent) => {
           setSelectedFulfillmentIds([]);
           await refreshAll();
           setActiveTab('ISSUED');
-          setSelectedStatementId(res.statement.id);
-          notifyToast(res.message || '팝빌 거래명세서 발행 완료', 'success');
+          setSelectedStatementId(statement.id);
+          notifyToast(
+            openedAgent
+              ? `[${statement.statementNo}] 거래명세서 발행 및 에이전트 편집 열기 완료`
+              : `[${statement.statementNo}] 거래명세서 발행 완료`,
+            'success'
+          );
         }}
       />
 

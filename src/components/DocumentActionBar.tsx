@@ -21,6 +21,7 @@ export const DocumentActionBar: React.FC<{
   defaultSubject: string;
   defaultBody: string;
   onGenerate: () => Promise<{ fileName: string; base64: string; bytes: Uint8Array }>;
+  onEmailSent?: (toEmail: string) => Promise<void> | void;
   disabled?: boolean;
   manualId?: string;
 }> = ({
@@ -29,6 +30,7 @@ export const DocumentActionBar: React.FC<{
   defaultSubject,
   defaultBody,
   onGenerate,
+  onEmailSent,
   disabled = false,
   manualId,
 }) => {
@@ -181,6 +183,9 @@ export const DocumentActionBar: React.FC<{
         window.localStorage.setItem(mailHistoryKey, JSON.stringify(logEntry));
       } catch {
         // 무시
+      }
+      if (onEmailSent) {
+        await onEmailSent(toEmail.trim());
       }
       setMailStepMsg('3/3 단계: 발송 완료');
       notifyToast(`${docLabel} 공식 이메일 발송 완료`, 'success');

@@ -2,8 +2,8 @@
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
   "totalFiles": 429,
-  "totalLines": 177344,
-  "totalBytes": 7465718,
+  "totalLines": 177399,
+  "totalBytes": 7467384,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -2812,7 +2812,7 @@
       "layer": "L10_TESTS_SCRIPTS",
       "ext": ".cjs",
       "lines": 536,
-      "bytes": 66762,
+      "bytes": 66822,
       "menuInfo": null,
       "exports": [
         "PC_MOBILE_PAIRS",
@@ -7277,8 +7277,8 @@
       "path": "src/components/DocumentActionBar.tsx",
       "layer": "L06_COMPONENTS",
       "ext": ".tsx",
-      "lines": 372,
-      "bytes": 12940,
+      "lines": 377,
+      "bytes": 13090,
       "menuInfo": null,
       "exports": [
         "DocumentActionBar"
@@ -7291,13 +7291,14 @@
       "dynamicImports": [],
       "importedBy": [
         "src/pages/finance/ArBillingCollectionPage.tsx",
+        "src/pages/finance/TradeStatementsPage.tsx",
         "src/pages/rental/RentalContractsPage.tsx",
         "src/pages/trade/QuotationsPage.tsx",
         "src/pages/trade/TradeContractsPage.tsx"
       ],
       "fanOut": 3,
       "dynamicFanOut": 0,
-      "fanIn": 4,
+      "fanIn": 5,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -7343,23 +7344,24 @@
       "path": "src/components/PopbillStatementIssueModal.tsx",
       "layer": "L06_COMPONENTS",
       "ext": ".tsx",
-      "lines": 342,
-      "bytes": 12752,
+      "lines": 288,
+      "bytes": 10281,
       "menuInfo": null,
       "exports": [
         "PopbillStatementIssueModal"
       ],
       "internalImports": [
         "src/components/UiPrimitives.tsx",
+        "src/services/documentService.ts",
+        "src/services/domainMath.ts",
         "src/services/popbillStatementService.ts",
-        "src/services/popbillTaxInvoiceService.ts",
         "src/types/domain.ts"
       ],
       "dynamicImports": [],
       "importedBy": [
         "src/pages/finance/TradeStatementsPage.tsx"
       ],
-      "fanOut": 4,
+      "fanOut": 5,
       "dynamicFanOut": 0,
       "fanIn": 1,
       "externalDynamicLibs": [],
@@ -7368,7 +7370,7 @@
       "pcMobilePair": null,
       "loadMode": null,
       "optimizationFlags": [],
-      "description": "선택된 미발송 출고내역 묶음 확인 및 팝빌 전자거래명세서 발행 모달 컴포넌트"
+      "description": "선택된 미발송 출고내역 묶음 확인 및 테넌트 양식 기반 거래명세서 발행·에이전트 편집 열기 모달 컴포넌트"
     },
     {
       "path": "src/components/PopbillTaxInvoiceModal.tsx",
@@ -8858,18 +8860,21 @@
       "path": "src/pages/finance/TradeStatementsPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 1007,
-      "bytes": 39538,
+      "lines": 1013,
+      "bytes": 40373,
       "menuInfo": null,
       "exports": [
         "TradeStatementsPage"
       ],
       "internalImports": [
+        "src/components/DocumentActionBar.tsx",
         "src/components/PopbillStatementIssueModal.tsx",
         "src/components/PopbillTaxInvoiceModal.tsx",
         "src/components/SearchableSelect.tsx",
         "src/components/UiPrimitives.tsx",
         "src/core/AppShellContext.tsx",
+        "src/services/documentService.ts",
+        "src/services/domainMath.ts",
         "src/services/popbillStatementService.ts",
         "src/services/popbillTaxInvoiceService.ts",
         "src/types/domain.ts"
@@ -8878,7 +8883,7 @@
       "importedBy": [
         "src/App.tsx"
       ],
-      "fanOut": 8,
+      "fanOut": 11,
       "dynamicFanOut": 0,
       "fanIn": 1,
       "externalDynamicLibs": [],
@@ -8889,7 +8894,7 @@
       "optimizationFlags": [
         "LARGE_FILE"
       ],
-      "description": "매출처별 미발송·발송완료·세금계산서 발행 거래내역 3구분 조회, 출고 묶음 거래명세서 발행·취소 및 팝빌 세금계산서 연동 페이지"
+      "description": "매출처별 미발송·발송완료·세금계산서 발행 거래내역 3구분 조회, 출고 묶음 거래명세서 에이전트 편집·발송·취소 및 팝빌 세금계산서 연동 페이지"
     },
     {
       "path": "src/pages/hr/HrDepartmentTreePanel.tsx",
@@ -10191,7 +10196,9 @@
       "dynamicImports": [],
       "importedBy": [
         "src/components/DocumentActionBar.tsx",
+        "src/components/PopbillStatementIssueModal.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
+        "src/pages/finance/TradeStatementsPage.tsx",
         "src/pages/hr/hrHelpers.ts",
         "src/pages/rental/RentalContractsPage.tsx",
         "src/pages/trade/QuotationsPage.tsx",
@@ -10200,7 +10207,7 @@
       ],
       "fanOut": 3,
       "dynamicFanOut": 0,
-      "fanIn": 7,
+      "fanIn": 9,
       "externalDynamicLibs": [
         "exceljs"
       ],
@@ -10208,7 +10215,9 @@
       "dbTables": [],
       "pcMobilePair": null,
       "loadMode": null,
-      "optimizationFlags": [],
+      "optimizationFlags": [
+        "HIGH_COUPLING_HUB"
+      ],
       "description": "동적 ExcelJS 기반 견적서·계약서·거래명세서 생성, 직인 합성 및 로컬 에이전트 PDF 변환·이메일 발송 서비스"
     },
     {
@@ -10412,6 +10421,7 @@
       ],
       "dynamicImports": [],
       "importedBy": [
+        "src/components/PopbillStatementIssueModal.tsx",
         "src/core/actionGatewayEngine.ts",
         "src/mobile/MobileWebAppShell.tsx",
         "src/pages/finance/ApSettlementsPage.tsx",
@@ -10419,6 +10429,7 @@
         "src/pages/finance/BankMatchingPage.tsx",
         "src/pages/finance/CashCalendarPage.tsx",
         "src/pages/finance/FinancialStatementsPage.tsx",
+        "src/pages/finance/TradeStatementsPage.tsx",
         "src/pages/master/ExchangeRatesPage.tsx",
         "src/pages/portal/DashboardPage.tsx",
         "src/pages/procurement/LogisticsCostsPage.tsx",
@@ -10443,7 +10454,7 @@
       ],
       "fanOut": 2,
       "dynamicFanOut": 0,
-      "fanIn": 28,
+      "fanIn": 30,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -10707,8 +10718,8 @@
       "path": "src/services/popbillStatementService.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 512,
-      "bytes": 16533,
+      "lines": 610,
+      "bytes": 19625,
       "menuInfo": null,
       "exports": [
         "UnissuedOutboundRow",
@@ -10716,6 +10727,8 @@
         "PopbillStatementIssueResult",
         "buildUnissuedOutboundTransactions",
         "buildDefaultStatementDraft",
+        "createTradeStatementBundle",
+        "recordTradeStatementEmailSent",
         "issuePopbillTradeStatement",
         "cancelPopbillTradeStatement",
         "openPopbillStatementUrl",
@@ -10780,7 +10793,6 @@
       ],
       "dynamicImports": [],
       "importedBy": [
-        "src/components/PopbillStatementIssueModal.tsx",
         "src/components/PopbillTaxInvoiceModal.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
         "src/pages/finance/TradeStatementsPage.tsx",
@@ -10788,7 +10800,7 @@
       ],
       "fanOut": 2,
       "dynamicFanOut": 0,
-      "fanIn": 5,
+      "fanIn": 4,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [

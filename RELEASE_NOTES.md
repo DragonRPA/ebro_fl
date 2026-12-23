@@ -1,3 +1,8 @@
+## [v2.2.3.Build.16] - 2026-12-23 23:59
+### 거래명세서 테넌트 양식·에이전트 발송 전환 및 최근 1개월 기본 기간 적용
+- **테넌트 양식·에이전트 기반 거래명세서 발행·편집·발송 (PopbillStatementIssueModal.tsx, TradeStatementsPage.tsx, popbillStatementService.ts, DocumentActionBar.tsx)**: 거래명세서 묶음 발행을 테넌트 전용 엑셀 양식 + 이브로에이전트코어(`엑셀 다운로드 · 에이전트 편집 · PDF 변환 이메일 발송`)로 전환하고, 발송완료 거래내역에서 팝빌 전자세금계산서 발행으로 직결되도록 분리했습니다.
+- **조회 기간 기본값 최근 1개월 적용 (TradeStatementsPage.tsx)**: 거래명세서 관리 화면 진입 시 최근 1개월(오늘 기준 1개월 전 ~ 오늘)을 기본 기간으로 적용하고 `전체 기간` · `최근 1개월 초기화` 전환 버튼을 추가했습니다.
+
 ## [v2.2.3.Build.15] - 2026-12-23 23:37
 ### 매출처별 거래명세서 관리(출고 묶음 발행·취소 및 팝빌 세금계산서 연동) 구현
 - **거래명세서 DB 원장 및 팝빌 API 확장 (20261223_fl_trade_statements.sql, api/popbill-taxinvoice.ts)**: `fl_trade_statements` 테이블을 신설·적용하고, 기존 팝빌 엔드포인트에 `StatementService(121)` 기반 전자거래명세서 발행·취소·조회·인쇄·이메일 재전송 및 세금계산서 발행 시 거래명세서 자동 첨부(`attachStatement`) 액션을 통합했습니다.
