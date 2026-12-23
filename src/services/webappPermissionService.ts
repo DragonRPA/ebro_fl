@@ -18,9 +18,22 @@ export interface WebAppFeatureDef {
 
 export const WEBAPP_FEATURES: readonly WebAppFeatureDef[] = [
   {
-    id: 'mobile_home',
-    label: '현장 홈',
-    description: '결재 대기 · 출고 대기 · 재고 현황 요약',
+    id: 'mobile_inventory',
+    label: '재고 조회',
+    description: '재고 유형별 재고량 · 금액 · 재고일수 조회 및 소모품 · 공구 사용 차감',
+    hasExecuteAction: true,
+    executeLabel: '사용 차감',
+  },
+  {
+    id: 'mobile_monthly_summary',
+    label: '월별 매입 · 매출',
+    description: '연도별 · 월별 매입액 및 매출액 집계 조회',
+    hasExecuteAction: false,
+  },
+  {
+    id: 'mobile_schedule',
+    label: '입 · 출고 예정일',
+    description: '입고 예정일 및 출고 예정일 일정 조회',
     hasExecuteAction: false,
   },
   {
@@ -29,19 +42,6 @@ export const WEBAPP_FEATURES: readonly WebAppFeatureDef[] = [
     description: '결재 대기 문서 조회 및 모바일 승인 · 반려',
     hasExecuteAction: true,
     executeLabel: '승인 · 반려',
-  },
-  {
-    id: 'mobile_inventory',
-    label: '재고 · 사용 차감',
-    description: '유통 재고 검색 및 소모품 · 공구 현장 사용 차감',
-    hasExecuteAction: true,
-    executeLabel: '사용 차감',
-  },
-  {
-    id: 'mobile_fulfillment',
-    label: '유통 출고 조회',
-    description: '유통 출고 대기 · 완료 내역 현장 확인',
-    hasExecuteAction: false,
   },
   {
     id: 'mobile_partners',
@@ -68,6 +68,11 @@ export function getWebAppFeaturesForTenant(rentalEnabled: boolean): WebAppFeatur
   return WEBAPP_FEATURES.filter((f) => rentalEnabled || !f.rentalOnly);
 }
 
+/**
+ * 웹앱 기본 권한 정책:
+ * - 기본 허용(전 티어): 재고 조회(유형별 재고량·금액·재고일수), 월별 매입·매출액, 입·출고 예정일
+ * - 그 외 기능(결재·거래처·견적·렌탈): 7단계 대표이사 기본 허용, 1~6단계는 권한 설정에서 개별 부여
+ */
 export function defaultWebAppFeaturePermission(
   featureId: WebAppFeatureId,
   tierLevel: TierLevel
@@ -76,20 +81,17 @@ export function defaultWebAppFeaturePermission(
     return { canView: true, canExecute: true };
   }
   switch (featureId) {
-    case 'mobile_home':
-      return { canView: true, canExecute: false };
-    case 'mobile_approvals':
-      return { canView: tierLevel >= 3, canExecute: tierLevel >= 4 };
     case 'mobile_inventory':
       return { canView: true, canExecute: tierLevel >= 2 };
-    case 'mobile_fulfillment':
+    case 'mobile_monthly_summary':
       return { canView: true, canExecute: false };
+    case 'mobile_schedule':
+      return { canView: true, canExecute: false };
+    case 'mobile_approvals':
     case 'mobile_partners':
-      return { canView: true, canExecute: false };
     case 'mobile_quotations':
-      return { canView: tierLevel >= 2, canExecute: false };
     case 'mobile_rental':
-      return { canView: true, canExecute: false };
+      return { canView: false, canExecute: false };
   }
 }
 

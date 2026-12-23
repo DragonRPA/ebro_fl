@@ -1,21 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  BarChart3,
   Building2,
+  CalendarClock,
   CheckSquare,
   FileText,
-  Home,
   LogOut,
   Monitor,
   Package,
   Phone,
   RefreshCw,
-  Truck,
   Wrench,
 } from 'lucide-react';
 import { useAppShell } from '../core/AppShellContext';
 import { useActionGateway } from '../core/actionGatewayEngine';
 import { recordInternalConsumption } from '../services/domainFulfillmentEngine';
-import { todayIso } from '../services/domainMath';
+import { diffDaysInclusive, todayIso } from '../services/domainMath';
 import {
   getWebAppFeaturesForTenant,
   isUserWebAppEnabled,
@@ -24,6 +24,7 @@ import {
 import { matchesKoreanQuery } from '../utils/hangulSearch';
 import {
   FULFILLMENT_STATUS_KO_LABELS,
+  PURCHASE_STATUS_KO_LABELS,
   QUOTATION_STATUS_KO_LABELS,
   formatKoActionCode,
   formatKoStatus,
@@ -45,11 +46,13 @@ interface MobileWebAppShellProps {
   onSwitchToPc: () => void;
 }
 
+const ITEM_CATEGORIES: readonly ItemCategory[] = ['완제품', '부품', '소모품', '공구'] as const;
+
 const TAB_ICONS: Record<WebAppFeatureId, React.ReactNode> = {
-  mobile_home: <Home size={18} />,
-  mobile_approvals: <CheckSquare size={18} />,
   mobile_inventory: <Package size={18} />,
-  mobile_fulfillment: <Truck size={18} />,
+  mobile_monthly_summary: <BarChart3 size={18} />,
+  mobile_schedule: <CalendarClock size={18} />,
+  mobile_approvals: <CheckSquare size={18} />,
   mobile_partners: <Building2 size={18} />,
   mobile_quotations: <FileText size={18} />,
   mobile_rental: <Wrench size={18} />,
@@ -65,6 +68,20 @@ const cardStyle: React.CSSProperties = {
   gap: '8px',
 };
 
+function computeStockDays(acquisitionDate: string | undefined | null, refDate: string): number {
+  if (!acquisitionDate) return 0;
+  const inclusive = diffDaysInclusive(acquisitionDate.slice(0, 10), refDate.slice(0, 10));
+  if (!Number.isFinite(inclusive)) return 0;
+  return Math.max(0, inclusive - 1);
+}
+
+function stockDaysTone(days: number): 'danger' | 'warning' | 'info' | 'primary' | 'neutral' {
+  if (days >= 180) return 'danger';
+  if (days >= 90) return 'warning';
+  if (days >= 30) return 'info';
+  return 'neutral';
+}
+
 export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchToPc }) => {
   const {
     currentUser,
@@ -79,6 +96,9 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
   } = useAppShell();
   const { approveRequest, rejectRequest } = useActionGateway();
 
+  const today = todayIso();
+  const currentYear = today.slice(0, 4);
+
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -90,7 +110,7 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
   }, [currentUser, isRentalEnabled]);
 
   const [activeTab, setActiveTab] = useState<WebAppFeatureId>(
-    allowedFeatures[0]?.id || 'mobile_home'
+    allowedFeatures[0]?.id || 'mobile_inventory'
   );
 
   useEffect(() => {
@@ -105,7 +125,8 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
   const [useQty, setUseQty] = useState(1);
   const [useReason, setUseReason] = useState('');
 
-  const [fulfillFilter, setFulfillFilter] = useState<'ALL' | 'REQUESTED' | 'COMPLETED'>('ALL');
+  const [summaryYear, setSummaryYear] = useState(currentYear);
+  const [scheduleFilter, setScheduleFilter] = useState<'ALL' | 'INBOUND' | 'OUTBOUND'>('ALL');
   const [partnerQuery, setPartnerQuery] = useState('');
   const [quoteQuery, setQuoteQuery] = useState('');
 
@@ -121,8 +142,7 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
       .sort((a, b) => (b.requestedAt || '').localeCompare(a.requestedAt || ''));
   }, [currentUser, datasets, isRentalEnabled]);
 
-  const tradeUnits = useMemo(() => {
-    const kw = invQuery.trim();
+  const allOnHandTradeUnits = useMemo(() => {
     return datasets.inventoryUnits
       .filter((u) =>
         isEffectiveTradeUnitForTenant(
@@ -133,7 +153,54 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
           datasets.purchaseLines
         )
       )
-      .filter((u) => u.status === '보유중' && u.qtyOnHand > 0)
+      .filter((u) => u.status === '보유중' && u.qtyOnHand > 0);
+  }, [datasets, isRentalEnabled]);
+
+  // 1) 재고 유형별 재고량 · 금액 · 평균/최대 재고일수 요약
+  const inventoryCategorySummary = useMemo(() => {
+    return ITEM_CATEGORIES.map((cat) => {
+      const units = allOnHandTradeUnits.filter((u) => u.itemCategory === cat);
+      const qtySum = units.reduce((s, u) => s + Number(u.qtyOnHand || 0), 0);
+      const amountSum = units.reduce(
+        (s, u) =>
+          s +
+          (u.bookValueKrw > 0
+            ? Math.round(u.bookValueKrw)
+            : Math.round(Number(u.unitCostKrw || 0) * Number(u.qtyOnHand || 0))),
+        0
+      );
+      const daysSum = units.reduce((s, u) => s + computeStockDays(u.acquisitionDate, today), 0);
+      const avgDays = units.length > 0 ? Math.round(daysSum / units.length) : 0;
+      const maxDays = units.reduce(
+        (mx, u) => Math.max(mx, computeStockDays(u.acquisitionDate, today)),
+        0
+      );
+      return {
+        category: cat,
+        unitCount: units.length,
+        qtySum,
+        amountSum,
+        avgDays,
+        maxDays,
+      };
+    });
+  }, [allOnHandTradeUnits, today]);
+
+  const inventoryGrandTotal = useMemo(() => {
+    const qtySum = inventoryCategorySummary.reduce((s, r) => s + r.qtySum, 0);
+    const amountSum = inventoryCategorySummary.reduce((s, r) => s + r.amountSum, 0);
+    const totalDays = allOnHandTradeUnits.reduce(
+      (s, u) => s + computeStockDays(u.acquisitionDate, today),
+      0
+    );
+    const avgDays =
+      allOnHandTradeUnits.length > 0 ? Math.round(totalDays / allOnHandTradeUnits.length) : 0;
+    return { qtySum, amountSum, avgDays };
+  }, [allOnHandTradeUnits, inventoryCategorySummary, today]);
+
+  const filteredTradeUnits = useMemo(() => {
+    const kw = invQuery.trim();
+    return allOnHandTradeUnits
       .filter((u) => (invCat === 'ALL' ? true : u.itemCategory === invCat))
       .filter((u) => {
         if (!kw) return true;
@@ -142,16 +209,127 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
           kw
         );
       })
+      .sort((a, b) => (a.acquisitionDate || '').localeCompare(b.acquisitionDate || ''))
       .slice(0, 80);
-  }, [datasets, invCat, invQuery, isRentalEnabled]);
+  }, [allOnHandTradeUnits, invCat, invQuery]);
 
-  const tradeFulfillments = useMemo(() => {
-    return datasets.fulfillments
-      .filter((f) => f.fulfillmentDomain === 'TRADE')
-      .filter((f) => (fulfillFilter === 'ALL' ? true : f.status === fulfillFilter))
-      .sort((a, b) => (b.effectiveDate || b.recordedAt || '').localeCompare(a.effectiveDate || a.recordedAt || ''))
-      .slice(0, 60);
-  }, [datasets.fulfillments, fulfillFilter]);
+  // 2) 월별 매입 · 매출액 집계
+  const availableYears = useMemo(() => {
+    const set = new Set<string>([currentYear]);
+    for (const p of datasets.purchases) {
+      if (p.effectiveDate) set.add(p.effectiveDate.slice(0, 4));
+    }
+    for (const b of datasets.billings) {
+      if (b.billingYm) set.add(b.billingYm.slice(0, 4));
+    }
+    return [...set].sort((a, b) => b.localeCompare(a));
+  }, [currentYear, datasets.billings, datasets.purchases]);
+
+  const monthlySummaryRows = useMemo(() => {
+    const purchaseByYm = new Map<string, number>();
+    const salesByYm = new Map<string, number>();
+    const ymSet = new Set<string>();
+
+    for (const p of datasets.purchases) {
+      if (p.status === 'CANCELLED') continue;
+      if (!isRentalEnabled && p.targetDomain === 'RENTAL') continue;
+      const ym = (p.effectiveDate || '').slice(0, 7);
+      if (!ym.startsWith(`${summaryYear}-`)) continue;
+      ymSet.add(ym);
+      purchaseByYm.set(ym, (purchaseByYm.get(ym) || 0) + Math.round(Number(p.totalLandedCostKrw || 0)));
+    }
+
+    for (const b of datasets.billings) {
+      if (b.status === 'CANCELLED') continue;
+      if (!isRentalEnabled && b.billingDomain === 'RENTAL') continue;
+      const ym = (b.billingYm || '').slice(0, 7);
+      if (!ym.startsWith(`${summaryYear}-`)) continue;
+      ymSet.add(ym);
+      salesByYm.set(ym, (salesByYm.get(ym) || 0) + Math.round(Number(b.supplyAmountKrw || 0)));
+    }
+
+    const sortedYms = [...ymSet].sort((a, b) => b.localeCompare(a));
+    return sortedYms.map((ym) => {
+      const purchaseKrw = purchaseByYm.get(ym) || 0;
+      const salesKrw = salesByYm.get(ym) || 0;
+      return {
+        ym,
+        purchaseKrw,
+        salesKrw,
+        diffKrw: salesKrw - purchaseKrw,
+      };
+    });
+  }, [datasets.billings, datasets.purchases, isRentalEnabled, summaryYear]);
+
+  const annualTotals = useMemo(() => {
+    const purchaseKrw = monthlySummaryRows.reduce((s, r) => s + r.purchaseKrw, 0);
+    const salesKrw = monthlySummaryRows.reduce((s, r) => s + r.salesKrw, 0);
+    return { purchaseKrw, salesKrw, diffKrw: salesKrw - purchaseKrw };
+  }, [monthlySummaryRows]);
+
+  // 3) 입고 예정일 · 출고 예정일 통합 일정
+  const scheduleItems = useMemo(() => {
+    const contractById = new Map(datasets.contracts.map((c) => [c.id, c]));
+    const purchaseLinesByPurId = new Map<string, number>();
+    for (const l of datasets.purchaseLines) {
+      purchaseLinesByPurId.set(l.purchaseId, (purchaseLinesByPurId.get(l.purchaseId) || 0) + Number(l.quantity || 0));
+    }
+
+    const rows: {
+      id: string;
+      kind: 'INBOUND' | 'OUTBOUND';
+      expectedDate: string;
+      docNo: string;
+      partnerName: string;
+      qty: number;
+      statusLabel: string;
+      statusTone: 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+      isUpcoming: boolean;
+    }[] = [];
+
+    for (const p of datasets.purchases) {
+      if (p.status === 'CANCELLED') continue;
+      if (!isRentalEnabled && p.targetDomain === 'RENTAL') continue;
+      const dt = (p.effectiveDate || '').slice(0, 10);
+      rows.push({
+        id: `IN-${p.id}`,
+        kind: 'INBOUND',
+        expectedDate: dt || '-',
+        docNo: p.purchaseNo,
+        partnerName: p.supplierName,
+        qty: purchaseLinesByPurId.get(p.id) || 0,
+        statusLabel: PURCHASE_STATUS_KO_LABELS[p.status] || formatKoStatus(p.status),
+        statusTone: dt >= today ? 'warning' : koStatusTone(p.status),
+        isUpcoming: dt >= today || p.status === 'DRAFT',
+      });
+    }
+
+    for (const f of datasets.fulfillments) {
+      if (f.status === 'CANCELLED') continue;
+      if (!isRentalEnabled && f.fulfillmentDomain === 'RENTAL') continue;
+      const ctr = contractById.get(f.contractId);
+      const dt = (f.effectiveDate || ctr?.endDate || ctr?.startDate || '').slice(0, 10);
+      rows.push({
+        id: `OUT-${f.id}`,
+        kind: 'OUTBOUND',
+        expectedDate: dt || '-',
+        docNo: f.fulfillmentNo,
+        partnerName: f.partnerName,
+        qty: Number(f.quantity || 0),
+        statusLabel: FULFILLMENT_STATUS_KO_LABELS[f.status] || formatKoStatus(f.status),
+        statusTone: f.status === 'REQUESTED' ? 'warning' : koStatusTone(f.status),
+        isUpcoming: f.status === 'REQUESTED' || dt >= today,
+      });
+    }
+
+    return rows
+      .filter((r) => (scheduleFilter === 'ALL' ? true : r.kind === scheduleFilter))
+      .sort((a, b) => {
+        if (a.isUpcoming !== b.isUpcoming) return a.isUpcoming ? -1 : 1;
+        return b.expectedDate.localeCompare(a.expectedDate);
+      })
+      .slice(0, 80);
+  }, [datasets.contracts, datasets.fulfillments, datasets.purchaseLines, datasets.purchases, isRentalEnabled, scheduleFilter, today]);
 
   const filteredPartners = useMemo(() => {
     const kw = partnerQuery.trim();
@@ -279,7 +457,7 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
       await recordInternalConsumption({
         unit: useTargetUnit,
         quantity: useQty,
-        effectiveDate: todayIso(),
+        effectiveDate: today,
         actorId: currentUser.id,
         actorName: currentUser.name,
         memo: useReason,
@@ -362,135 +540,58 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
       </header>
 
       <main style={{ flex: 1, padding: '12px', paddingBottom: '78px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        {activeTab === 'mobile_home' && (
-          <>
-            <div style={cardStyle}>
-              <div style={{ fontSize: '13.5px', fontWeight: 800 }}>현장 업무 현황</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {allowedFeatures.some((f) => f.id === 'mobile_approvals') && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('mobile_approvals')}
-                    style={{
-                      ...actionBtnStyle('secondary'),
-                      height: '44px',
-                      justifyContent: 'space-between',
-                      padding: '0 12px',
-                    }}
-                  >
-                    <span>결재 대기</span>
-                    <StatusBadge
-                      label={`${pendingApprovals.length}건`}
-                      tone={pendingApprovals.length > 0 ? 'danger' : 'neutral'}
-                    />
-                  </button>
-                )}
-                {allowedFeatures.some((f) => f.id === 'mobile_fulfillment') && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('mobile_fulfillment')}
-                    style={{
-                      ...actionBtnStyle('secondary'),
-                      height: '44px',
-                      justifyContent: 'space-between',
-                      padding: '0 12px',
-                    }}
-                  >
-                    <span>유통 출고 대기</span>
-                    <StatusBadge
-                      label={`${datasets.fulfillments.filter((f) => f.fulfillmentDomain === 'TRADE' && f.status === 'REQUESTED').length}건`}
-                      tone="warning"
-                    />
-                  </button>
-                )}
-                {allowedFeatures.some((f) => f.id === 'mobile_inventory') && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('mobile_inventory')}
-                    style={{
-                      ...actionBtnStyle('secondary'),
-                      height: '44px',
-                      justifyContent: 'space-between',
-                      padding: '0 12px',
-                    }}
-                  >
-                    <span>보유 유통 재고</span>
-                    <StatusBadge label={`${tradeUnits.length}건`} tone="primary" />
-                  </button>
-                )}
-                {allowedFeatures.some((f) => f.id === 'mobile_quotations') && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('mobile_quotations')}
-                    style={{
-                      ...actionBtnStyle('secondary'),
-                      height: '44px',
-                      justifyContent: 'space-between',
-                      padding: '0 12px',
-                    }}
-                  >
-                    <span>최근 견적서</span>
-                    <StatusBadge label={`${filteredQuotes.length}건`} tone="info" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-
-        {activeTab === 'mobile_approvals' && (
-          <>
-            <div style={{ fontSize: '13.5px', fontWeight: 800 }}>
-              결재 대기 · {pendingApprovals.length}건
-            </div>
-            {pendingApprovals.length === 0 ? (
-              <div style={{ ...cardStyle, fontSize: '13px', color: 'var(--text-muted)' }}>
-                처리 대기 중인 결재 건이 없습니다.
-              </div>
-            ) : (
-              pendingApprovals.map((req) => (
-                <div key={req.id} style={cardStyle}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                    <StatusBadge
-                      label={formatKoActionCode(req.actionCode, isRentalEnabled)}
-                      tone="primary"
-                    />
-                    <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      {req.requestedAt?.slice(0, 10) || '-'}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '13.5px', fontWeight: 700 }}>{req.title}</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                    요청자: {req.requesterName}
-                  </div>
-                  {canExecApproval && (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '4px' }}>
-                      <button
-                        type="button"
-                        disabled={busyId === req.id}
-                        onClick={() => handleApprove(req.id)}
-                        style={{ ...actionBtnStyle('primary'), height: '40px' }}
-                      >
-                        승인
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === req.id}
-                        onClick={() => handleReject(req.id)}
-                        style={{ ...actionBtnStyle('danger'), height: '40px' }}
-                      >
-                        반려
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </>
-        )}
-
         {activeTab === 'mobile_inventory' && (
           <>
+            <div style={cardStyle}>
+              <div style={{ fontSize: '13.5px', fontWeight: 800 }}>재고 유형별 현황</div>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+                <thead>
+                  <tr style={{ backgroundColor: 'var(--bg-header)', borderBottom: '1px solid var(--border-color)' }}>
+                    <th style={{ padding: '6px', textAlign: 'left', whiteSpace: 'nowrap' }}>유형</th>
+                    <th style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap' }}>재고량</th>
+                    <th style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap' }}>재고금액</th>
+                    <th style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap' }}>평균일수</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inventoryCategorySummary.map((row) => (
+                    <tr
+                      key={row.category}
+                      onClick={() => setInvCat(invCat === row.category ? 'ALL' : row.category)}
+                      style={{
+                        borderBottom: '1px solid var(--table-row-border)',
+                        backgroundColor: invCat === row.category ? 'var(--primary-light)' : 'transparent',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <td style={{ padding: '6px', fontWeight: 700, whiteSpace: 'nowrap' }}>{row.category}</td>
+                      <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                        {row.qtySum.toLocaleString('ko-KR')}
+                      </td>
+                      <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                        {formatMoney(row.amountSum)}
+                      </td>
+                      <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                        {row.avgDays}일
+                      </td>
+                    </tr>
+                  ))}
+                  <tr style={{ backgroundColor: 'var(--bg-header)', fontWeight: 800 }}>
+                    <td style={{ padding: '6px', whiteSpace: 'nowrap' }}>합계</td>
+                    <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                      {inventoryGrandTotal.qtySum.toLocaleString('ko-KR')}
+                    </td>
+                    <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', color: 'var(--primary)', fontVariantNumeric: 'tabular-nums' }}>
+                      {formatMoney(inventoryGrandTotal.amountSum)}
+                    </td>
+                    <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                      {inventoryGrandTotal.avgDays}일
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
             <div style={cardStyle}>
               <input
                 type="text"
@@ -500,7 +601,7 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
                 style={{ ...controlInputStyle, height: '40px' }}
               />
               <div style={{ display: 'flex', gap: '6px', overflowX: 'auto' }}>
-                {(['ALL', '완제품', '부품', '소모품', '공구'] as const).map((cat) => (
+                {(['ALL', ...ITEM_CATEGORIES] as const).map((cat) => (
                   <button
                     key={cat}
                     type="button"
@@ -555,19 +656,28 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
               </div>
             )}
 
-            {tradeUnits.map((u) => {
+            {filteredTradeUnits.map((u) => {
+              const days = computeStockDays(u.acquisitionDate, today);
+              const bookAmt =
+                u.bookValueKrw > 0
+                  ? Math.round(u.bookValueKrw)
+                  : Math.round(Number(u.unitCostKrw || 0) * Number(u.qtyOnHand || 0));
               const canUse = canExecInventory && (u.itemCategory === '소모품' || u.itemCategory === '공구');
               return (
                 <div key={u.id} style={cardStyle}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                    <StatusBadge label={u.itemCategory} tone="info" />
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--primary)' }}>
-                      가용 {u.qtyOnHand.toLocaleString('ko-KR')}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <StatusBadge label={u.itemCategory} tone="info" />
+                      <StatusBadge label={`재고 ${days}일`} tone={stockDaysTone(days)} />
+                    </div>
+                    <span style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--primary)' }}>
+                      {formatMoney(bookAmt)}
                     </span>
                   </div>
                   <div style={{ fontSize: '13.5px', fontWeight: 700 }}>{u.itemName}</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                    {u.sku} · {u.serialNo || u.lotNo || u.unitCode} · {u.warehouseLocation || '-'}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                    <span>{u.sku} · {u.serialNo || u.lotNo || u.unitCode}</span>
+                    <span style={{ fontWeight: 700 }}>수량 {u.qtyOnHand.toLocaleString('ko-KR')}</span>
                   </div>
                   {canUse && (
                     <button
@@ -588,35 +698,182 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
           </>
         )}
 
-        {activeTab === 'mobile_fulfillment' && (
+        {activeTab === 'mobile_monthly_summary' && (
+          <>
+            <div style={cardStyle}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '13.5px', fontWeight: 800 }}>월별 매입 · 매출액</span>
+                <select
+                  value={summaryYear}
+                  onChange={(e) => setSummaryYear(e.target.value)}
+                  style={{ ...controlInputStyle, width: '105px', height: '32px' }}
+                >
+                  {availableYears.map((y) => (
+                    <option key={y} value={y}>
+                      {y}년
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+                <thead>
+                  <tr style={{ backgroundColor: 'var(--bg-header)', borderBottom: '1px solid var(--border-color)' }}>
+                    <th style={{ padding: '6px', textAlign: 'left', whiteSpace: 'nowrap' }}>연월</th>
+                    <th style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap' }}>매입액</th>
+                    <th style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap' }}>매출액</th>
+                    <th style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap' }}>차액</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {monthlySummaryRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} style={{ padding: '14px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                        해당 연도의 매입 · 매출 내역이 없습니다.
+                      </td>
+                    </tr>
+                  ) : (
+                    <>
+                      {monthlySummaryRows.map((row) => (
+                        <tr key={row.ym} style={{ borderBottom: '1px solid var(--table-row-border)' }}>
+                          <td style={{ padding: '6px', fontWeight: 700, whiteSpace: 'nowrap' }}>{row.ym}</td>
+                          <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                            {formatMoney(row.purchaseKrw)}
+                          </td>
+                          <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--primary)', fontVariantNumeric: 'tabular-nums' }}>
+                            {formatMoney(row.salesKrw, { salesSensitive: true })}
+                          </td>
+                          <td
+                            style={{
+                              padding: '6px',
+                              textAlign: 'right',
+                              whiteSpace: 'nowrap',
+                              fontWeight: 600,
+                              color: row.diffKrw >= 0 ? 'var(--success)' : 'var(--danger)',
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
+                          >
+                            {formatMoney(row.diffKrw, { salesSensitive: true })}
+                          </td>
+                        </tr>
+                      ))}
+                      <tr style={{ backgroundColor: 'var(--bg-header)', fontWeight: 800 }}>
+                        <td style={{ padding: '6px', whiteSpace: 'nowrap' }}>합계</td>
+                        <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                          {formatMoney(annualTotals.purchaseKrw)}
+                        </td>
+                        <td style={{ padding: '6px', textAlign: 'right', whiteSpace: 'nowrap', color: 'var(--primary)', fontVariantNumeric: 'tabular-nums' }}>
+                          {formatMoney(annualTotals.salesKrw, { salesSensitive: true })}
+                        </td>
+                        <td
+                          style={{
+                            padding: '6px',
+                            textAlign: 'right',
+                            whiteSpace: 'nowrap',
+                            color: annualTotals.diffKrw >= 0 ? 'var(--success)' : 'var(--danger)',
+                            fontVariantNumeric: 'tabular-nums',
+                          }}
+                        >
+                          {formatMoney(annualTotals.diffKrw, { salesSensitive: true })}
+                        </td>
+                      </tr>
+                    </>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'mobile_schedule' && (
           <>
             <div style={{ display: 'flex', gap: '6px' }}>
-              {(['ALL', 'REQUESTED', 'COMPLETED'] as const).map((st) => (
+              {(['ALL', 'INBOUND', 'OUTBOUND'] as const).map((k) => (
                 <button
-                  key={st}
+                  key={k}
                   type="button"
-                  onClick={() => setFulfillFilter(st)}
-                  style={actionBtnStyle(fulfillFilter === st ? 'primary' : 'secondary', true)}
+                  onClick={() => setScheduleFilter(k)}
+                  style={actionBtnStyle(scheduleFilter === k ? 'primary' : 'secondary', true)}
                 >
-                  {st === 'ALL' ? '전체' : st === 'REQUESTED' ? '처리대기' : '실행완료'}
+                  {k === 'ALL' ? '전체 일정' : k === 'INBOUND' ? '입고 예정일' : '출고 예정일'}
                 </button>
               ))}
             </div>
-            {tradeFulfillments.map((f) => (
-              <div key={f.id} style={cardStyle}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 800 }}>{f.fulfillmentNo}</span>
-                  <StatusBadge
-                    label={FULFILLMENT_STATUS_KO_LABELS[f.status] || formatKoStatus(f.status)}
-                    tone={koStatusTone(f.status)}
-                  />
-                </div>
-                <div style={{ fontSize: '13px', fontWeight: 600 }}>{f.partnerName}</div>
-                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                  수량 {f.quantity} · 기준일 {f.effectiveDate || '-'}
-                </div>
+            {scheduleItems.length === 0 ? (
+              <div style={{ ...cardStyle, fontSize: '13px', color: 'var(--text-muted)' }}>
+                등록된 입 · 출고 일정이 없습니다.
               </div>
-            ))}
+            ) : (
+              scheduleItems.map((item) => (
+                <div key={item.id} style={cardStyle}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <StatusBadge
+                        label={item.kind === 'INBOUND' ? '입고 예정' : '출고 예정'}
+                        tone={item.kind === 'INBOUND' ? 'info' : 'primary'}
+                      />
+                      <span style={{ fontSize: '13px', fontWeight: 800 }}>{item.expectedDate}</span>
+                    </div>
+                    <StatusBadge label={item.statusLabel} tone={item.statusTone} />
+                  </div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700 }}>{item.partnerName}</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                    <span>{item.docNo}</span>
+                    <span>수량 {item.qty.toLocaleString('ko-KR')}</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </>
+        )}
+
+        {activeTab === 'mobile_approvals' && (
+          <>
+            <div style={{ fontSize: '13.5px', fontWeight: 800 }}>
+              결재 대기 · {pendingApprovals.length}건
+            </div>
+            {pendingApprovals.length === 0 ? (
+              <div style={{ ...cardStyle, fontSize: '13px', color: 'var(--text-muted)' }}>
+                처리 대기 중인 결재 건이 없습니다.
+              </div>
+            ) : (
+              pendingApprovals.map((req) => (
+                <div key={req.id} style={cardStyle}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                    <StatusBadge
+                      label={formatKoActionCode(req.actionCode, isRentalEnabled)}
+                      tone="primary"
+                    />
+                    <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      {req.requestedAt?.slice(0, 10) || '-'}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700 }}>{req.title}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                    요청자: {req.requesterName}
+                  </div>
+                  {canExecApproval && (
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '4px' }}>
+                      <button
+                        type="button"
+                        disabled={busyId === req.id}
+                        onClick={() => handleApprove(req.id)}
+                        style={{ ...actionBtnStyle('primary'), height: '40px' }}
+                      >
+                        승인
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === req.id}
+                        onClick={() => handleReject(req.id)}
+                        style={{ ...actionBtnStyle('danger'), height: '40px' }}
+                      >
+                        반려
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
           </>
         )}
 
@@ -751,7 +1008,7 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
               type="button"
               onClick={() => setActiveTab(f.id)}
               style={{
-                flex: '1 0 72px',
+                flex: '1 0 84px',
                 minHeight: '56px',
                 border: 'none',
                 borderTop: active ? '2px solid var(--primary)' : '2px solid transparent',
@@ -770,7 +1027,7 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
               }}
             >
               {TAB_ICONS[f.id]}
-              <span>{f.label.split(' ')[0]}</span>
+              <span>{f.label}</span>
               {badge > 0 && (
                 <span
                   style={{

@@ -2,8 +2,8 @@
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
   "totalFiles": 423,
-  "totalLines": 173615,
-  "totalBytes": 7322503,
+  "totalLines": 173874,
+  "totalBytes": 7335578,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -8461,8 +8461,8 @@
       "path": "src/mobile/MobileWebAppShell.tsx",
       "layer": "L01_ROOT_BUILD",
       "ext": ".tsx",
-      "lines": 798,
-      "bytes": 29899,
+      "lines": 1055,
+      "bytes": 42773,
       "menuInfo": null,
       "exports": [
         "MobileWebAppShell"
@@ -8489,7 +8489,9 @@
       "dbTables": [],
       "pcMobilePair": null,
       "loadMode": null,
-      "optimizationFlags": [],
+      "optimizationFlags": [
+        "LARGE_FILE"
+      ],
       "description": "모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트"
     },
     {
@@ -10738,8 +10740,8 @@
       "path": "src/services/webappPermissionService.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 139,
-      "bytes": 4100,
+      "lines": 141,
+      "bytes": 4293,
       "menuInfo": null,
       "exports": [
         "WebAppFeatureDef",
@@ -10926,7 +10928,7 @@
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
       "lines": 704,
-      "bytes": 20966,
+      "bytes": 20974,
       "menuInfo": null,
       "exports": [
         "TierLevel",

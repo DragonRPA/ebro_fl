@@ -384,10 +384,10 @@ export interface FlDepartment {
 }
 
 export type WebAppFeatureId =
-  | 'mobile_home'
-  | 'mobile_approvals'
   | 'mobile_inventory'
-  | 'mobile_fulfillment'
+  | 'mobile_monthly_summary'
+  | 'mobile_schedule'
+  | 'mobile_approvals'
   | 'mobile_partners'
   | 'mobile_quotations'
   | 'mobile_rental';

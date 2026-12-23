@@ -14,10 +14,10 @@
 | 항목 | 집계 수치 | 설명 |
 |:---|---:|:---|
 | 총 활성 코드 파일 수 | 423개 | 빌드 산출물(dist), 외부 모델, node_modules 제외 전수 스캔 |
-| 총 소스 라인 / 용량 | 173,615줄 / 6.98 MB | AST 및 다중 언어 파서 기준 실측 |
+| 총 소스 라인 / 용량 | 173,874줄 / 7.00 MB | AST 및 다중 언어 파서 기준 실측 |
 | 초대형 모듈 (GOD_FILE) | 11개 | 1,500줄 이상 또는 80KB 초과 분할 우선 대상 |
-| 대형 모듈 (LARGE_FILE) | 21개 | 800줄~1,499줄 비대화 주의 대상 |
-| src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 4개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
+| 대형 모듈 (LARGE_FILE) | 22개 | 800줄~1,499줄 비대화 주의 대상 |
+| src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 5개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
 | 고결합 핵심 허브 (HIGH_COUPLING_HUB) | 10개 | 역참조(Fan-In) 8개 이상 공유 모듈 |
 | 정적 라우트 임포트 (EAGER_ROUTE_IMPORT) | 0개 | App.tsx 내 React.lazy 미적용 페이지 모듈 |
 | 동적 코드 스플리팅 호스트 | 18개 | 내부 동적 임포트 60건 · 외부 동적 패키지 임포트 6건 |
@@ -156,7 +156,7 @@
 | `run_test.bat` | 26줄 (0.8KB) | - | `-` | Out:0 / In:0 | 로컬 개발 테스트 환경 의존성 확인 및 Vite 서버 실행 배치 파일 |
 | `schema.sql` | 836줄 (35.4KB) | LARGE_FILE | `-` | Out:0 / In:0 · DB:fl_ap_payables,fl_approval_policies,fl_approval_requests,fl_asset_events(+27) | eBroFL 전사 30개 fl_* 정규화 운영 테이블, 멀티테넌트 복합 유니크 제약 및 RLS 통합 마스터 DDL |
 | `setup_memories_table.sql` | 18줄 (0.7KB) | - | `-` | Out:0 / In:0 · DB:tenant_memories | 테넌트별 메모리 저장 테이블(tenant_memories) DDL 정의 |
-| `src/mobile/MobileWebAppShell.tsx` | 798줄 (29.2KB) | - | `MobileWebAppShell` | Out:8 / In:1 | 모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트 |
+| `src/mobile/MobileWebAppShell.tsx` | 1,055줄 (41.8KB) | LARGE_FILE | `MobileWebAppShell` | Out:8 / In:1 | 모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트 |
 | `tsconfig.app.json` | 27줄 (0.7KB) | - | `-` | Out:0 / In:0 | 프론트엔드 앱(src/) 대상 TypeScript 컴파일러 옵션 설정 |
 | `tsconfig.json` | 8줄 (0.1KB) | - | `-` | Out:0 / In:0 | TypeScript Project References(tsconfig.app, tsconfig.node) 루트 참조 설정 |
 | `tsconfig.node.json` | 24줄 (0.6KB) | - | `-` | Out:0 / In:0 | Vite 설정 등 Node 환경 스크립트 대상 TypeScript 컴파일러 옵션 설정 |
@@ -289,7 +289,7 @@
 | `src/services/popbillTaxInvoiceService.ts` | 476줄 (15.0KB) | - | `POPBILL_TEST_DEVELOPER_EMAIL, PopbillLiveStatus, PopbillLineDraft, PopbillIssueDraft, PopbillIssueResult, formatPopbillStatusLabel 외 11` | Out:2 / In:2 · DB:fl_billings | 팝빌 전자세금계산서 연동 상태 조회, 단건/일괄 발행, 국세청 즉시전송, 상태 동기화, 포털/뷰어 열기 및 DB 저장 서비스 |
 | `src/services/tenantBootstrapService.ts` | 250줄 (8.1KB) | - | `clearBootstrappedTenantCache, ensureFlTenantBootstrapped` | Out:3 / In:2 · DB:fl_approval_policies,fl_departments,fl_document_templates,fl_users | 신규 테넌트 기본 부서·결재정책·관리자 계정 멱등 부트스트랩 초기화 및 세션 캐시 서비스 |
 | `src/services/tenantOcrConfigService.ts` | 241줄 (6.6KB) | - | `OcrEngineOptionMeta, OCR_ENGINE_OPTIONS, getDefaultModelForOcrEngine, fetchTenantOcrConfig, saveTenantOcrConfig, testTenantOcrConnection 외 1` | Out:3 / In:1 · DB:core_tenant_ocr_configs | 테넌트별 OCR 엔진(Groq·Gemini·OpenAI·Upstage·Clova) 설정 조회·암호화 저장·연결 테스트 서비스 |
-| `src/services/webappPermissionService.ts` | 139줄 (4.0KB) | - | `WebAppFeatureDef, WEBAPP_FEATURES, getWebAppFeaturesForTenant, defaultWebAppFeaturePermission, isUserWebAppEnabled, resolveUserWebAppPermission 외 1` | Out:2 / In:3 · DB:fl_users | 모바일 웹앱 7대 기능 정의, 티어 기본값·개인별 권한 판정 및 DB 저장 서비스 |
+| `src/services/webappPermissionService.ts` | 141줄 (4.2KB) | - | `WebAppFeatureDef, WEBAPP_FEATURES, getWebAppFeaturesForTenant, defaultWebAppFeaturePermission, isUserWebAppEnabled, resolveUserWebAppPermission 외 1` | Out:2 / In:3 · DB:fl_users | 모바일 웹앱 7대 기능 정의, 티어 기본값·개인별 권한 판정 및 DB 저장 서비스 |
 | `src/utils/cryptoVault.ts` | 598줄 (20.7KB) | HIGH_COUPLING_HUB | `hashPassword, verifyPassword, encryptSecret, decryptSecret, ESSENTIAL_STORAGE_KEYS, purgeStorageQuotaOverflow 외 16` | Out:0 / In:8 | SHA-256 비밀번호 해싱·검증, 로컬스토리지 암복호화, 세션 서명 검증 및 개인정보 필드 암복호화 볼트 |
 | `src/utils/fxRateUtils.ts` | 75줄 (2.1KB) | - | `FX_CURRENCIES, FX_PERIOD_OPTIONS, DEFAULT_FX_RATES, formatFxRate, resolveManagedRateForDate` | Out:1 / In:3 | 주요 4대 통화(USD·CNY·EUR·JPY) 기본환율 상수, 환율 포매터 및 기준일자 환율 조회 유틸리티 |
 | `src/utils/hangulSearch.ts` | 159줄 (4.9KB) | - | `isChosungChar, decomposeCompoundConsonants, extractChosung, KoreanSearchIndex, buildKoreanSearchIndex, matchesIndexedKoreanQuery 외 1` | Out:0 / In:6 | 한국어 초성·복합자모 분해, 사전 검색 인덱스 빌더 및 무의존성 부분·초성 매칭 검색 유틸리티 |
