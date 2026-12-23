@@ -213,8 +213,10 @@ export async function issuePopbillTaxInvoiceForBilling(params: {
   billing: FlBilling;
   partner?: FlPartner;
   draft: PopbillIssueDraft;
+  attachStatementMgtKey?: string;
+  skipBillingUpdate?: boolean;
 }): Promise<PopbillIssueResult> {
-  const { tenant, billing, partner, draft } = params;
+  const { tenant, billing, partner, draft, attachStatementMgtKey, skipBillingUpdate } = params;
   validateBillingForPopbill(partner, draft.customerBizNo);
 
   const mgtKey = generatePopbillMgtKey(billing);
@@ -227,6 +229,7 @@ export async function issuePopbillTaxInvoiceForBilling(params: {
     tenantId: tenant.id,
     tenantCode: tenant.tenantCode,
     memo: draft.memo,
+    ...(attachStatementMgtKey ? { attachStatementMgtKey } : {}),
     invoice: {
       mgtKey,
       writeDate: draft.writeDate,
@@ -251,25 +254,27 @@ export async function issuePopbillTaxInvoiceForBilling(params: {
   const nowIso = new Date().toISOString();
   const issuedFlag = result.status !== 'TEMP_SAVED' && result.status !== 'CANCELLED';
 
-  await execDbMutation('팝빌 세금계산서 발행 결과 저장', () =>
-    flSupabase
-      .from('billings')
-      .update(
-        camelToSnakeRow({
-          taxInvoiceIssued: issuedFlag,
-          taxInvoiceNo: result.ntsConfirmNo || result.mgtKey,
-          taxInvoiceIssuedAt: issuedFlag ? draft.writeDate.slice(0, 10) : null,
-          taxInvoiceMgtKey: result.mgtKey,
-          taxInvoiceStatus: result.status,
-          taxInvoiceChannel: 'POPBILL',
-          taxInvoicePurpose: result.purposeType || draft.purposeType,
-          taxInvoiceEmail: result.receiverEmail || draft.customerEmail || null,
-          taxInvoiceNtsSentAt: result.status === 'SENT_NTS' ? nowIso : null,
-          updatedAt: nowIso,
-        })
-      )
-      .eq('id', billing.id)
-  );
+  if (!skipBillingUpdate) {
+    await execDbMutation('팝빌 세금계산서 발행 결과 저장', () =>
+      flSupabase
+        .from('billings')
+        .update(
+          camelToSnakeRow({
+            taxInvoiceIssued: issuedFlag,
+            taxInvoiceNo: result.ntsConfirmNo || result.mgtKey,
+            taxInvoiceIssuedAt: issuedFlag ? draft.writeDate.slice(0, 10) : null,
+            taxInvoiceMgtKey: result.mgtKey,
+            taxInvoiceStatus: result.status,
+            taxInvoiceChannel: 'POPBILL',
+            taxInvoicePurpose: result.purposeType || draft.purposeType,
+            taxInvoiceEmail: result.receiverEmail || draft.customerEmail || null,
+            taxInvoiceNtsSentAt: result.status === 'SENT_NTS' ? nowIso : null,
+            updatedAt: nowIso,
+          })
+        )
+        .eq('id', billing.id)
+    );
+  }
 
   return result;
 }

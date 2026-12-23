@@ -23,8 +23,20 @@ export const PopbillTaxInvoiceModal: React.FC<{
   partner?: FlPartner;
   tenant: TenantProfile;
   liveStatus: PopbillLiveStatus | null;
-  onIssued: (res: PopbillIssueResult) => Promise<void> | void;
-}> = ({ open, onClose, billing, partner, tenant, liveStatus, onIssued }) => {
+  attachStatementMgtKey?: string;
+  skipBillingUpdate?: boolean;
+  onIssued: (res: PopbillIssueResult, draft: PopbillIssueDraft) => Promise<void> | void;
+}> = ({
+  open,
+  onClose,
+  billing,
+  partner,
+  tenant,
+  liveStatus,
+  attachStatementMgtKey,
+  skipBillingUpdate,
+  onIssued,
+}) => {
   const [draft, setDraft] = useState<PopbillIssueDraft | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -59,8 +71,10 @@ export const PopbillTaxInvoiceModal: React.FC<{
         billing,
         partner,
         draft: effectiveDraft,
+        attachStatementMgtKey,
+        skipBillingUpdate,
       });
-      await onIssued(res);
+      await onIssued(res, effectiveDraft);
       onClose();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : '팝빌 전자세금계산서 발행 실패');

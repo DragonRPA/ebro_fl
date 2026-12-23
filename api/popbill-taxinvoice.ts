@@ -8,7 +8,10 @@ import popbill from 'popbill';
 const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const TaxinvoiceServiceCtor: any = require('popbill/lib/TaxinvoiceService');
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const StatementServiceCtor: any = require('popbill/lib/StatementService');
 const MGT_KEY_TYPE_SELL = popbill?.MgtKeyType?.SELL || 'SELL';
+const STATEMENT_ITEM_CODE_TRADE = 121;
 
 const VAULT_PREFIX = '__EBRO_ENC__v1__';
 const VAULT_CIPHER_KEY = 0x4f;
@@ -236,6 +239,159 @@ function callSdk<T>(fn: (svc: ReturnType<typeof createTaxService>, resolve: (v: 
       reject(e instanceof Error ? e : new Error(String(e)));
     }
   });
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function createStatementService(ctx: ResolvedPopbillContext): any {
+  return new StatementServiceCtor({
+    LinkID: ctx.linkId,
+    SecretKey: ctx.secretKey,
+    IsTest: ctx.isTest,
+    IPRestrictOnOff: false,
+    UseStaticIP: false,
+    UseLocalTimeYN: true,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    defaultErrorHandler: (err: any) => {
+      console.warn('[Popbill FL Statement SDK Error]', err?.code, err?.message);
+    },
+  });
+}
+
+function callStatementSdk<T>(
+  fn: (svc: ReturnType<typeof createStatementService>, resolve: (v: T) => void, reject: (e: Error) => void) => void,
+  ctx: ResolvedPopbillContext
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    try {
+      const svc = createStatementService(ctx);
+      fn(svc, resolve, reject);
+    } catch (e) {
+      reject(e instanceof Error ? e : new Error(String(e)));
+    }
+  });
+}
+
+interface StatementDetailInput {
+  purchaseDT?: string;
+  itemName: string;
+  spec?: string;
+  qty?: number;
+  unitPrice?: number;
+  supplyAmount: number;
+  vatAmount: number;
+  remark?: string;
+}
+
+interface StatementIssueInput {
+  mgtKey: string;
+  writeDate: string;
+  purposeType?: string;
+  customerName: string;
+  customerBizNo: string;
+  customerCeoName?: string;
+  customerAddr?: string;
+  customerBizType?: string;
+  customerBizClass?: string;
+  customerEmail?: string;
+  supplyAmount: number;
+  vatAmount: number;
+  totalAmount: number;
+  memo?: string;
+  items?: StatementDetailInput[];
+}
+
+function buildPopbillStatementPayload(ctx: ResolvedPopbillContext, input: StatementIssueInput) {
+  const mgtKey = cutStr(input.mgtKey, 24);
+  if (!mgtKey) {
+    throw new Error('거래명세서 문서관리번호(mgtKey)가 누락되었습니다.');
+  }
+  const writeDateClean = normalizeDigits(input.writeDate || new Date().toISOString().slice(0, 10)).slice(0, 8);
+  if (writeDateClean.length !== 8) {
+    throw new Error(`유효하지 않은 작성일자(${input.writeDate})입니다.`);
+  }
+  const supplyTotal = Math.round(Number(input.supplyAmount || 0));
+  const vatTotal = Math.round(Number(input.vatAmount || 0));
+  const totalAmt = Math.round(Number(input.totalAmount || supplyTotal + vatTotal));
+  if (supplyTotal <= 0 && totalAmt <= 0) {
+    throw new Error('거래명세서 공급가액 및 합계금액은 0원보다 커야 합니다.');
+  }
+
+  const buyerBizNo = sanitizeBuyerBizNo(input.customerBizNo);
+  const t = ctx.tenant;
+  const receiverEmail = ctx.isTest
+    ? POPBILL_TEST_DEVELOPER_EMAIL
+    : cutStr(input.customerEmail, 100);
+
+  const detailList =
+    Array.isArray(input.items) && input.items.length > 0
+      ? input.items.slice(0, 99).map((it, idx) => {
+          const pdt = normalizeDigits(it.purchaseDT || writeDateClean).slice(0, 8) || writeDateClean;
+          const q = Number(it.qty || 1) > 0 ? Number(it.qty || 1) : 1;
+          const sup = Math.round(Number(it.supplyAmount || 0));
+          const tax = Math.round(Number(it.vatAmount ?? Math.round(sup * 0.1)));
+          const uCost = Math.round(Number(it.unitPrice ?? Math.round(sup / q)));
+          return {
+            serialNum: idx + 1,
+            purchaseDT: pdt,
+            itemName: cutStr(it.itemName || '물품 공급', 100),
+            spec: cutStr(it.spec || '', 60),
+            qty: String(q),
+            unitCost: String(uCost),
+            supplyCost: String(sup),
+            tax: String(tax),
+            remark: cutStr(it.remark || '', 100),
+          };
+        })
+      : [
+          {
+            serialNum: 1,
+            purchaseDT: writeDateClean,
+            itemName: '거래명세 공급 품목',
+            spec: '식',
+            qty: '1',
+            unitCost: String(supplyTotal),
+            supplyCost: String(supplyTotal),
+            tax: String(vatTotal),
+            remark: cutStr(input.memo || '', 100),
+          },
+        ];
+
+  return {
+    itemCode: STATEMENT_ITEM_CODE_TRADE,
+    mgtKey,
+    formCode: '',
+    writeDate: writeDateClean,
+    taxType: '과세',
+    purposeType: input.purposeType === '영수' ? '영수' : '청구',
+    senderCorpNum: ctx.corpNum,
+    senderCorpName: cutStr(t.corporateName || '공급자', 200),
+    senderCEOName: cutStr(t.representativeName || '대표자', 100),
+    senderAddr: cutStr(t.businessAddress || '', 300),
+    senderBizType: cutStr(t.businessCategory || '', 100),
+    senderBizClass: cutStr(t.businessItem || '', 100),
+    senderTEL: cutStr(t.tel || '', 20),
+    senderEmail: cutStr(t.taxEmail || '', 100),
+    receiverCorpNum: buyerBizNo,
+    receiverCorpName: cutStr(input.customerName, 200),
+    receiverCEOName: cutStr(input.customerCeoName || '대표자', 100),
+    receiverAddr: cutStr(input.customerAddr || '', 300),
+    receiverBizType: cutStr(input.customerBizType || '', 100),
+    receiverBizClass: cutStr(input.customerBizClass || '', 100),
+    receiverEmail,
+    supplyCostTotal: String(supplyTotal),
+    taxTotal: String(vatTotal),
+    totalAmount: String(totalAmt),
+    smssendYN: false,
+    detailList,
+  };
+}
+
+function mapStatementStateCode(stateCode?: unknown): string {
+  const code = Number(stateCode || 0);
+  if (code === 100) return 'TEMP_SAVED';
+  if (code >= 200 && code < 400) return 'ISSUED';
+  if (code >= 400 && code < 500) return 'CANCELLED';
+  return 'ISSUED';
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -738,7 +894,196 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         typeof body.memo === 'string' ? body.memo : undefined,
         Boolean(body.forceIssue)
       );
-      return res.status(200).json(result);
+      const attachStatementMgtKey = String(body.attachStatementMgtKey || '').trim();
+      let statementAttached = false;
+      if (attachStatementMgtKey && result.mgtKey) {
+        try {
+          await callSdk<Record<string, unknown>>((svc, resolve, reject) => {
+            const onOk = (r: Record<string, unknown>) => resolve(r || {});
+            const onErr = (err: unknown) => reject(toPopbillError('팝빌 거래명세서 첨부 오류', err));
+            if (ctx.userId) {
+              svc.attachStatement(
+                ctx.corpNum,
+                MGT_KEY_TYPE_SELL,
+                result.mgtKey,
+                STATEMENT_ITEM_CODE_TRADE,
+                attachStatementMgtKey,
+                ctx.userId,
+                onOk,
+                onErr
+              );
+            } else {
+              svc.attachStatement(
+                ctx.corpNum,
+                MGT_KEY_TYPE_SELL,
+                result.mgtKey,
+                STATEMENT_ITEM_CODE_TRADE,
+                attachStatementMgtKey,
+                onOk,
+                onErr
+              );
+            }
+          }, ctx);
+          statementAttached = true;
+        } catch (attachErr) {
+          console.warn('[Popbill FL attachStatement skipped]', attachErr);
+        }
+      }
+      return res.status(200).json({ ...result, statementAttached });
+    }
+
+    if (action === 'STATEMENT_REGIST_ISSUE') {
+      const statementInput = (body.statement || {}) as StatementIssueInput;
+      const payload = buildPopbillStatementPayload(ctx, statementInput);
+      const memoText = cutStr(typeof body.memo === 'string' ? body.memo : statementInput.memo || '거래명세서 발행', 100);
+      const emailSubject = cutStr(
+        typeof body.emailSubject === 'string' && body.emailSubject.trim()
+          ? body.emailSubject
+          : `[${ctx.tenant.corporateName || '공급자'}] 전자거래명세서 발행 안내 (${payload.mgtKey})`,
+        100
+      );
+      await callStatementSdk<Record<string, unknown>>((svc, resolve, reject) => {
+        svc.registIssue(
+          ctx.corpNum,
+          payload,
+          memoText,
+          ctx.userId || '',
+          emailSubject,
+          (r: Record<string, unknown>) => resolve(r || {}),
+          (err: unknown) => reject(toPopbillError('팝빌 전자거래명세서 발행 오류', err))
+        );
+      }, ctx);
+
+      let popupUrl = '';
+      try {
+        popupUrl = await callStatementSdk<string>((svc, resolve, reject) => {
+          const onOk = (u: string) => resolve(String(u || ''));
+          const onErr = (err: unknown) => reject(toPopbillError('팝빌 거래명세서 팝업URL 조회 오류', err));
+          if (ctx.userId) svc.getPopUpURL(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, payload.mgtKey, ctx.userId, onOk, onErr);
+          else svc.getPopUpURL(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, payload.mgtKey, onOk, onErr);
+        }, ctx);
+      } catch {
+        popupUrl = '';
+      }
+
+      return res.status(200).json({
+        success: true,
+        isLiveProduction: !ctx.isTest,
+        isTest: ctx.isTest,
+        itemCode: STATEMENT_ITEM_CODE_TRADE,
+        mgtKey: payload.mgtKey,
+        status: 'ISSUED',
+        receiverEmail: payload.receiverEmail,
+        popupUrl,
+        message: `[${payload.mgtKey}] 팝빌 전자거래명세서 발행 완료${ctx.isTest ? ' (테스트 연동)' : ''}`,
+      });
+    }
+
+    if (action === 'STATEMENT_CANCEL') {
+      const mgtKey = String(body.mgtKey || '').trim();
+      const memoText = cutStr(String(body.memo || '거래명세서 발행 취소'), 100);
+      if (!mgtKey) {
+        return res.status(400).json({ success: false, error: '거래명세서 관리번호(mgtKey)가 필요합니다.' });
+      }
+      let cancelledByDelete = false;
+      try {
+        await callStatementSdk<Record<string, unknown>>((svc, resolve, reject) => {
+          const onOk = (r: Record<string, unknown>) => resolve(r || {});
+          const onErr = (err: unknown) => reject(toPopbillError('팝빌 거래명세서 발행취소 오류', err));
+          if (ctx.userId) svc.cancel(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, memoText, ctx.userId, onOk, onErr);
+          else svc.cancel(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, memoText, onOk, onErr);
+        }, ctx);
+      } catch (cancelErr) {
+        const msg = String((cancelErr as Error)?.message || '');
+        if (msg.includes('임시') || msg.includes('취소')) {
+          await callStatementSdk<Record<string, unknown>>((svc, resolve, reject) => {
+            const onOk = (r: Record<string, unknown>) => resolve(r || {});
+            const onErr = (err: unknown) => reject(toPopbillError('팝빌 거래명세서 삭제 오류', err));
+            if (ctx.userId) svc.delete(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, ctx.userId, onOk, onErr);
+            else svc.delete(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, onOk, onErr);
+          }, ctx);
+          cancelledByDelete = true;
+        } else {
+          throw cancelErr;
+        }
+      }
+      return res.status(200).json({
+        success: true,
+        isTest: ctx.isTest,
+        mgtKey,
+        status: 'CANCELLED',
+        message: cancelledByDelete
+          ? `[${mgtKey}] 팝빌 거래명세서 삭제 완료`
+          : `[${mgtKey}] 팝빌 거래명세서 발행 취소 완료`,
+      });
+    }
+
+    if (action === 'STATEMENT_GET_INFO') {
+      const mgtKey = String(body.mgtKey || '').trim();
+      if (!mgtKey) {
+        return res.status(400).json({ success: false, error: '거래명세서 관리번호(mgtKey)가 필요합니다.' });
+      }
+      const info = await callStatementSdk<Record<string, unknown>>((svc, resolve, reject) => {
+        const onOk = (r: Record<string, unknown>) => resolve(r || {});
+        const onErr = (err: unknown) => reject(toPopbillError('팝빌 거래명세서 상태조회 오류', err));
+        if (ctx.userId) svc.getInfo(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, ctx.userId, onOk, onErr);
+        else svc.getInfo(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, onOk, onErr);
+      }, ctx);
+      return res.status(200).json({
+        success: true,
+        isTest: ctx.isTest,
+        mgtKey,
+        status: mapStatementStateCode(info?.stateCode),
+        info,
+      });
+    }
+
+    if (action === 'STATEMENT_VIEW_URL' || action === 'STATEMENT_PRINT_URL') {
+      const mgtKey = String(body.mgtKey || '').trim();
+      if (!mgtKey) {
+        return res.status(400).json({ success: false, error: '거래명세서 관리번호(mgtKey)가 필요합니다.' });
+      }
+      const isPrint = action === 'STATEMENT_PRINT_URL';
+      const url = await callStatementSdk<string>((svc, resolve, reject) => {
+        const onOk = (u: string) => resolve(String(u || ''));
+        const onErr = (err: unknown) => reject(toPopbillError('팝빌 거래명세서 URL 조회 오류', err));
+        if (isPrint) {
+          if (ctx.userId) svc.getPrintURL(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, ctx.userId, onOk, onErr);
+          else svc.getPrintURL(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, onOk, onErr);
+        } else {
+          if (ctx.userId) svc.getPopUpURL(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, ctx.userId, onOk, onErr);
+          else svc.getPopUpURL(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, onOk, onErr);
+        }
+      }, ctx);
+      return res.status(200).json({ success: true, isTest: ctx.isTest, url });
+    }
+
+    if (action === 'STATEMENT_SEND_EMAIL') {
+      const mgtKey = String(body.mgtKey || '').trim();
+      const effectiveReceiverEmail = ctx.isTest
+        ? POPBILL_TEST_DEVELOPER_EMAIL
+        : String(body.receiverEmail || '').trim();
+      if (!mgtKey || !effectiveReceiverEmail) {
+        return res.status(400).json({
+          success: false,
+          error: '거래명세서 관리번호(mgtKey)와 수신자 이메일(receiverEmail)이 필요합니다.',
+        });
+      }
+      await callStatementSdk<Record<string, unknown>>((svc, resolve, reject) => {
+        const onOk = (r: Record<string, unknown>) => resolve(r || {});
+        const onErr = (err: unknown) => reject(toPopbillError('팝빌 거래명세서 이메일 재전송 오류', err));
+        if (ctx.userId) {
+          svc.sendEmail(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, effectiveReceiverEmail, ctx.userId, onOk, onErr);
+        } else {
+          svc.sendEmail(ctx.corpNum, STATEMENT_ITEM_CODE_TRADE, mgtKey, effectiveReceiverEmail, onOk, onErr);
+        }
+      }, ctx);
+      return res.status(200).json({
+        success: true,
+        isTest: ctx.isTest,
+        receiverEmail: effectiveReceiverEmail,
+        message: `[${effectiveReceiverEmail}]로 거래명세서 안내 이메일 발송 완료${ctx.isTest ? ' (테스트 개발자 고정)' : ''}`,
+      });
     }
 
     if (action === 'REGISTER_TEMP') {

@@ -468,6 +468,28 @@ export const FL_MANUAL_REGISTRY: Record<FlPageId, ScreenManualEntry> = {
       },
     ],
   },
+  trade_statements: {
+    pageId: 'trade_statements',
+    pageTitle: '거래명세서 관리',
+    groupLabel: '정산 · 회계 · 설정',
+    basicDescription: '매출처별 출고내역을 미발송·발송완료·세금계산서 발행 상태로 구분하고, 미발송 출고내역을 다건 묶음으로 팝빌 전자거래명세서 발행·취소 및 세금계산서 발행으로 연동한다.',
+    anchors: [
+      { anchorId: 'ts-scope', title: '매출처 · 기간 필터 및 상태 탭', summary: '매출처와 기간을 지정하고 미발송 거래내역, 발송완료 거래내역, 세금계산서 발행 거래내역을 전환한다.' },
+      { anchorId: 'ts-unissued', title: '미발송 출고내역 묶음 발행', summary: '동일 매출처의 미발송 출고내역을 복수 선택하여 팝빌 전자거래명세서 1건으로 묶음 발행한다.' },
+      { anchorId: 'ts-issued', title: '발송완료 명세서 취소 및 세금계산서 연동', summary: '발행된 거래명세서를 조회·인쇄·이메일 재전송·취소하거나 명세서 단위로 팝빌 전자세금계산서를 발행한다.' },
+    ],
+    processes: [
+      {
+        processName: '출고내역 묶음 거래명세서 발행 및 세금계산서 연동',
+        purpose: '출고 완료 건을 매출처별 거래명세서로 묶음 발행하고 동일 명세서 단위로 팝빌 세금계산서와 청구 원장을 자동 연결한다.',
+        steps: [
+          { stepNo: 1, targetLabel: '미발송 거래내역 탭', manualAnchorId: 'ts-unissued', actionDetail: '동일 매출처의 출고내역을 복수 체크하고 거래명세서 발행 버튼을 실행한다.' },
+          { stepNo: 2, targetLabel: '발송완료 거래내역 탭', manualAnchorId: 'ts-issued', actionDetail: '발행된 거래명세서의 상세 품목을 확인하고 세금계산서 발행 또는 발행 취소를 수행한다.' },
+          { stepNo: 3, targetLabel: '세금계산서 발행 거래내역 탭', manualAnchorId: 'ts-scope', actionDetail: '세금계산서 관리번호·국세청 승인번호 및 연결된 청구 수납 상태를 추적한다.' },
+        ],
+      },
+    ],
+  },
   ar_billing_collection: {
     pageId: 'ar_billing_collection',
     pageTitle: '청구 수납 관리',

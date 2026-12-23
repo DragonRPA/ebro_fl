@@ -75,6 +75,9 @@ const RentalMaintenancePage = React.lazy(() =>
 const RentalPerformancePage = React.lazy(() =>
   import('./pages/rental/RentalPerformancePage').then((m) => ({ default: m.RentalPerformancePage }))
 );
+const TradeStatementsPage = React.lazy(() =>
+  import('./pages/finance/TradeStatementsPage').then((m) => ({ default: m.TradeStatementsPage }))
+);
 const ArBillingCollectionPage = React.lazy(() =>
   import('./pages/finance/ArBillingCollectionPage').then((m) => ({ default: m.ArBillingCollectionPage }))
 );
@@ -143,6 +146,8 @@ function renderActivePage(pageId: FlPageId): React.ReactNode {
       return <RentalMaintenancePage />;
     case 'rental_performance':
       return <RentalPerformancePage />;
+    case 'trade_statements':
+      return <TradeStatementsPage />;
     case 'ar_billing_collection':
       return <ArBillingCollectionPage />;
     case 'ap_settlements':

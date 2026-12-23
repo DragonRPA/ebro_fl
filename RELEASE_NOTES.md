@@ -1,3 +1,9 @@
+## [v2.2.3.Build.15] - 2026-12-23 23:37
+### 매출처별 거래명세서 관리(출고 묶음 발행·취소 및 팝빌 세금계산서 연동) 구현
+- **거래명세서 DB 원장 및 팝빌 API 확장 (20261223_fl_trade_statements.sql, api/popbill-taxinvoice.ts)**: `fl_trade_statements` 테이블을 신설·적용하고, 기존 팝빌 엔드포인트에 `StatementService(121)` 기반 전자거래명세서 발행·취소·조회·인쇄·이메일 재전송 및 세금계산서 발행 시 거래명세서 자동 첨부(`attachStatement`) 액션을 통합했습니다.
+- **매출처별 3구분 거래명세서 관리 화면 및 서비스 (TradeStatementsPage.tsx, PopbillStatementIssueModal.tsx, popbillStatementService.ts)**: `미발송 거래내역` / `발송완료 거래내역` / `세금계산서 발행 거래내역` 3개 탭으로 구분하고, 동일 매출처 미발송 출고내역 다건 묶음 발행, 발행 취소 시 미발송 풀 자동 복귀, 명세서 단위 팝빌 세금계산서 발행 및 `fl_billings` 청구 원장 자동 연동을 구현했습니다.
+- **메뉴·권한 상속·코드 명세 동기화 (domainCoreTypes.ts, flDatasetLoader.ts, App.tsx, CODE_FILE_SPECIFICATION.md)**: 좌측 `정산 · 회계 · 설정` 그룹에 `거래명세서 관리` 메뉴를 추가하고 기존 `ar_billing_collection` 허용 테넌트에 자동 상속되도록 반영했습니다(활성 코드 파일 429개 명세 동기화).
+
 ## [v2.2.3.Build.14] - 2026-12-23 22:34
 ### 견적 작성 품목 유형 구분 필터 및 2단 품목 추가 레이아웃 개편
 - **제품 유형 구분 필터 (QuotationsPage.tsx)**: 신규 견적 작성 화면에 `전체 · 완제품 · 부품 · 소모품 · 공구` 세그먼트 필터(유형별 품목 건수 표시)를 추가해 선택 유형 품목만 검색·선택하고 기준 단가를 자동 연동하도록 개선했습니다.

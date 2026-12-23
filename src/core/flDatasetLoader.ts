@@ -40,6 +40,7 @@ import {
   type FlRentalMaintenance,
   type FlStockMovement,
   type FlTradeAftercareCase,
+  type FlTradeStatement,
   type FlUser,
   type FlUserPermission,
   type FlYard,
@@ -79,6 +80,7 @@ export interface FlDatasets {
   contracts: FlContract[];
   contractLines: FlContractLine[];
   fulfillments: FlFulfillment[];
+  tradeStatements: FlTradeStatement[];
   tradeAftercareCases: FlTradeAftercareCase[];
   rentalMaintenances: FlRentalMaintenance[];
   assetEvents: FlAssetEvent[];
@@ -113,6 +115,7 @@ export const EMPTY_DATASETS: FlDatasets = {
   contracts: [],
   contractLines: [],
   fulfillments: [],
+  tradeStatements: [],
   tradeAftercareCases: [],
   rentalMaintenances: [],
   assetEvents: [],
@@ -261,9 +264,13 @@ export async function fetchActiveTenantProfile(): Promise<TenantProfile> {
         stampBase64: matched.stampBase64 ? String(matched.stampBase64) : undefined,
         targetRepo: matched.targetRepo ? String(matched.targetRepo) : undefined,
         r2Config: ((matched.r2Config || (matched.features as Record<string, unknown> | undefined)?.r2Config) as TenantProfile['r2Config']) || undefined,
-        allowedPages: Array.isArray(matched.allowedPages) && matched.allowedPages.length > 0
-          ? matched.allowedPages
-          : [...ALL_FL_PAGE_IDS],
+        allowedPages:
+          Array.isArray(matched.allowedPages) && matched.allowedPages.length > 0
+            ? matched.allowedPages.includes('ar_billing_collection') &&
+              !matched.allowedPages.includes('trade_statements')
+              ? [...matched.allowedPages, 'trade_statements']
+              : matched.allowedPages
+            : [...ALL_FL_PAGE_IDS],
         hiddenPages: Array.isArray(matched.hiddenPages) ? matched.hiddenPages : [],
         specialFeatures: Array.isArray(matched.specialFeatures)
           ? (matched.specialFeatures as string[])
@@ -376,6 +383,7 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
     flschRes,
     hrHistRes,
     yardsRes,
+    stmtRes,
   ] = await Promise.all([
     selectAllFlRows('departments', { orderCol: 'id' }),
     selectAllFlRows('users', { orderCol: 'tier_level', ascending: false }),
@@ -408,6 +416,9 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
     selectAllFlRows('finance_lease_schedules', { orderCol: 'installment_no' }),
     selectAllFlRows('hr_histories', { orderCol: 'created_at', ascending: false }),
     selectAllFlRows('yards', { orderCol: 'yard_code' }),
+    selectAllFlRows('trade_statements', { orderCol: 'statement_date', ascending: false }).catch(
+      () => ({ data: [] as Record<string, unknown>[] })
+    ),
   ]);
 
   const rawYards = mapRows<FlYard>(yardsRes.data);
@@ -515,6 +526,17 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
     partnerName: partnerNameMap.get(r.partnerId) || r.partnerName,
   }));
 
+  const tradeStatements = mapRows<FlTradeStatement>(stmtRes.data, [
+    'supplyAmountKrw',
+    'vatAmountKrw',
+    'totalAmountKrw',
+  ]).map((r) => ({
+    ...r,
+    partnerName: partnerNameMap.get(r.partnerId) || r.partnerName,
+    fulfillmentIds: Array.isArray(r.fulfillmentIds) ? r.fulfillmentIds : [],
+    lines: Array.isArray(r.lines) ? r.lines : [],
+  }));
+
   const tradeAftercareCases = mapRows<FlTradeAftercareCase>(tacRes.data, [
     'refundSupplyKrw',
     'refundVatKrw',
@@ -619,6 +641,7 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
       'totalAmountKrw',
     ]),
     fulfillments,
+    tradeStatements,
     tradeAftercareCases,
     rentalMaintenances,
     assetEvents: mapRows<FlAssetEvent>(evtRes.data, ['operatingHours', 'deltaAmountKrw']),

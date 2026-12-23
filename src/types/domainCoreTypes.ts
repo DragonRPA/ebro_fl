@@ -32,6 +32,7 @@ export type FlPageId =
   | 'rental_fulfillment'
   | 'rental_maintenance'
   | 'rental_performance'
+  | 'trade_statements'
   | 'ar_billing_collection'
   | 'ap_settlements'
   | 'bank_matching'
@@ -102,6 +103,7 @@ export const FL_MENU_GROUPS: MenuGroupDef[] = [
     groupId: 'finance',
     groupLabel: '정산 · 회계 · 설정',
     items: [
+      { pageId: 'trade_statements', label: '거래명세서 관리', shortDesc: '매출처별 출고 묶음 거래명세서 · 팝빌 세금계산서 연동' },
       { pageId: 'ar_billing_collection', label: '청구 수납 관리', shortDesc: '청구 생성 · 세금계산서 · 수납 · 거래명세서' },
       { pageId: 'ap_settlements', label: '매입 비용 정산', shortDesc: '매입채무 · 물류비 · 외주비 · 리스이자 정산' },
       { pageId: 'bank_matching', label: '통장 입출금 대사', shortDesc: '통장 거래내역과 청구 · 채무 대사' },

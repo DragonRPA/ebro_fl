@@ -20,6 +20,7 @@ export const FL_PAGE_TITLES: Record<FlPageId, string> = {
   rental_fulfillment: '렌탈 입출고 관리',
   rental_maintenance: '렌탈 정비 관리',
   rental_performance: '렌탈 실적 조회',
+  trade_statements: '거래명세서 관리',
   ar_billing_collection: '청구 수납 관리',
   ap_settlements: '매입 비용 정산',
   bank_matching: '통장 입출금 대사',

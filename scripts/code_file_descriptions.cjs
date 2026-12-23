@@ -521,6 +521,10 @@ const FILE_DESCRIPTIONS = {
   'src/mobile/MobileWebAppShell.tsx': '모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트',
   'supabase/migrations/20261223_fl_yards_master.sql': '테넌트별 주기장 마스터 테이블(fl_yards) 생성 및 본사 사업장 기본 주 주기장 시드 마이그레이션 DDL',
   'src/services/yardService.ts': '테넌트별 주기장 마스터 기본 주 주기장 자동 시드, 조회, 등록·수정·주 주기장 변경·삭제 서비스',
+  'supabase/migrations/20261223_fl_trade_statements.sql': '매출처별 출고 묶음 거래명세서 및 팝빌 전자거래명세서·세금계산서 연동 원장 테이블(fl_trade_statements) 생성 마이그레이션 DDL',
+  'src/services/popbillStatementService.ts': '미발송 출고내역 집계, 팝빌 전자거래명세서 다건 묶음 발행·취소·조회·이메일 재전송 및 세금계산서·청구 원장 연동 서비스',
+  'src/components/PopbillStatementIssueModal.tsx': '선택된 미발송 출고내역 묶음 확인 및 팝빌 전자거래명세서 발행 모달 컴포넌트',
+  'src/pages/finance/TradeStatementsPage.tsx': '매출처별 미발송·발송완료·세금계산서 발행 거래내역 3구분 조회, 출고 묶음 거래명세서 발행·취소 및 팝빌 세금계산서 연동 페이지',
 };
 
 module.exports = {

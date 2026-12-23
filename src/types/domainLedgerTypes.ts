@@ -379,6 +379,53 @@ export interface FlAssetEvent {
   memo?: string | null;
 }
 
+export interface FlTradeStatementLine {
+  fulfillmentId: string;
+  fulfillmentNo: string;
+  contractId: string;
+  contractNo: string;
+  contractLineId: string;
+  itemId: string;
+  sku: string;
+  itemName: string;
+  itemCategory?: ItemCategory;
+  effectiveDate: string;
+  qty: number;
+  unitPriceKrw: number;
+  supplyAmountKrw: number;
+  vatAmountKrw: number;
+  totalAmountKrw: number;
+  memo?: string;
+}
+
+export interface FlTradeStatement {
+  id: string;
+  tenantId: string;
+  statementNo: string;
+  partnerId: string;
+  partnerName: string;
+  statementDate: string;
+  supplyAmountKrw: number;
+  vatAmountKrw: number;
+  totalAmountKrw: number;
+  fulfillmentIds: string[];
+  lines: FlTradeStatementLine[];
+  status: 'ISSUED' | 'TAX_INVOICED' | 'CANCELLED';
+  popbillItemCode: string;
+  popbillMgtKey?: string | null;
+  popbillStatus?: string | null;
+  popbillReceiverEmail?: string | null;
+  popbillIssuedAt?: string | null;
+  popbillCancelledAt?: string | null;
+  billingId?: string | null;
+  taxInvoiceMgtKey?: string | null;
+  taxInvoiceNo?: string | null;
+  taxInvoiceStatus?: string | null;
+  taxInvoiceIssuedAt?: string | null;
+  issuedBy?: string | null;
+  memo?: string | null;
+}
+
 export interface BillingLine {
   description: string;
   qty: number;
