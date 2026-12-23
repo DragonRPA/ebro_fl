@@ -513,6 +513,9 @@ const FILE_DESCRIPTIONS = {
   'supabase/migrations/20261223_item_category_labor_and_internal_use.sql': '물품 4분류(완제품·부품·소모품·공구) 통일, 표준 공임 컬럼 및 자체사용 수불유형(INTERNAL_USE) 추가 마이그레이션 DDL',
   'supabase/migrations/20261223_core_tenant_ocr_configs.sql': '테넌트별 OCR 엔진 선택 및 암호화 API 키 저장 테이블(core_tenant_ocr_configs) 생성 마이그레이션 DDL',
   'src/services/tenantOcrConfigService.ts': '테넌트별 OCR 엔진(Groq·Gemini·OpenAI·Upstage·Clova) 설정 조회·암호화 저장·연결 테스트 서비스',
+  'supabase/migrations/20261223_fl_users_menu_preferences.sql': '사용자별 좌측 메뉴 개인화(순서·즐겨찾기·숨김·색상) menu_preferences JSONB 컬럼 추가 마이그레이션 DDL',
+  'src/services/menuPreferencesService.ts': '좌측 메뉴 개인화 설정 정규화·DB 저장·로컬 캐시·그룹/항목 정렬 및 대비 색상 계산 서비스',
+  'src/components/SidebarMenuCustomizerModal.tsx': '사용자별 좌측 메뉴 순서·즐겨찾기·숨김·사이드바 배경/강조/항목 색상 개인화 설정 모달 컴포넌트',
 };
 
 module.exports = {

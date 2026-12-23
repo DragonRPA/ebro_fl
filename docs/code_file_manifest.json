@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
-  "totalFiles": 417,
-  "totalLines": 171275,
-  "totalBytes": 7234383,
+  "totalFiles": 420,
+  "totalLines": 172315,
+  "totalBytes": 7274801,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -52,9 +52,9 @@
     "L03_CORE_SHELL": 8,
     "L04_TYPES_DATA_MANUAL": 14,
     "L05_PAGES": 39,
-    "L06_COMPONENTS": 11,
-    "L07_SERVICES_UTILS": 21,
-    "L08_BACKEND_SQL_TEMPLATES": 29,
+    "L06_COMPONENTS": 12,
+    "L07_SERVICES_UTILS": 22,
+    "L08_BACKEND_SQL_TEMPLATES": 30,
     "L09_NATIVE_AGENTS_TOOLS": 51,
     "L10_TESTS_SCRIPTS": 219
   },
@@ -2811,8 +2811,8 @@
       "path": "scripts/code_file_descriptions.cjs",
       "layer": "L10_TESTS_SCRIPTS",
       "ext": ".cjs",
-      "lines": 524,
-      "bytes": 64479,
+      "lines": 527,
+      "bytes": 65041,
       "menuInfo": null,
       "exports": [
         "PC_MOBILE_PAIRS",
@@ -7445,25 +7445,59 @@
       "path": "src/components/ShellLayout.tsx",
       "layer": "L06_COMPONENTS",
       "ext": ".tsx",
-      "lines": 750,
-      "bytes": 27631,
+      "lines": 1011,
+      "bytes": 38381,
       "menuInfo": null,
       "exports": [
         "ShellLayout"
       ],
       "internalImports": [
+        "src/components/SidebarMenuCustomizerModal.tsx",
         "src/components/UiPrimitives.tsx",
         "src/components/WeatherWidget.tsx",
         "src/core/AppShellContext.tsx",
         "src/manual/ManualContext.tsx",
         "src/manual/manualPageTitles.ts",
+        "src/services/menuPreferencesService.ts",
         "src/types/domain.ts"
       ],
       "dynamicImports": [],
       "importedBy": [
         "src/App.tsx"
       ],
-      "fanOut": 6,
+      "fanOut": 8,
+      "dynamicFanOut": 0,
+      "fanIn": 1,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [
+        "LARGE_FILE"
+      ],
+      "description": "좌측 그룹 사이드바, 상단 헤더(뒤로/앞으로·테넌트·기상·에이전트·매뉴얼), 전역 오류 모달·토스트 및 내 정보 수정 셸 레이아웃"
+    },
+    {
+      "path": "src/components/SidebarMenuCustomizerModal.tsx",
+      "layer": "L06_COMPONENTS",
+      "ext": ".tsx",
+      "lines": 569,
+      "bytes": 22228,
+      "menuInfo": null,
+      "exports": [
+        "SidebarMenuCustomizerModal"
+      ],
+      "internalImports": [
+        "src/components/UiPrimitives.tsx",
+        "src/services/menuPreferencesService.ts",
+        "src/types/domain.ts"
+      ],
+      "dynamicImports": [],
+      "importedBy": [
+        "src/components/ShellLayout.tsx"
+      ],
+      "fanOut": 3,
       "dynamicFanOut": 0,
       "fanIn": 1,
       "externalDynamicLibs": [],
@@ -7472,7 +7506,7 @@
       "pcMobilePair": null,
       "loadMode": null,
       "optimizationFlags": [],
-      "description": "좌측 그룹 사이드바, 상단 헤더(뒤로/앞으로·테넌트·기상·에이전트·매뉴얼), 전역 오류 모달·토스트 및 내 정보 수정 셸 레이아웃"
+      "description": "사용자별 좌측 메뉴 순서·즐겨찾기·숨김·사이드바 배경/강조/항목 색상 개인화 설정 모달 컴포넌트"
     },
     {
       "path": "src/components/UiPrimitives.tsx",
@@ -7514,6 +7548,7 @@
         "src/components/PopbillTaxInvoiceModal.tsx",
         "src/components/SearchableSelect.tsx",
         "src/components/ShellLayout.tsx",
+        "src/components/SidebarMenuCustomizerModal.tsx",
         "src/components/WeatherWidget.tsx",
         "src/pages/finance/ApSettlementsPage.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
@@ -7556,7 +7591,7 @@
       ],
       "fanOut": 4,
       "dynamicFanOut": 0,
-      "fanIn": 44,
+      "fanIn": 45,
       "externalDynamicLibs": [
         "xlsx"
       ],
@@ -7959,13 +7994,14 @@
         "src/services/domainMath.ts",
         "src/services/domainProcurementInboundEngine.ts",
         "src/services/domainProcurementLeaseEngine.ts",
+        "src/services/menuPreferencesService.ts",
         "src/services/popbillTaxInvoiceService.ts",
         "src/services/tenantBootstrapService.ts",
         "src/services/tenantOcrConfigService.ts"
       ],
       "fanOut": 1,
       "dynamicFanOut": 0,
-      "fanIn": 29,
+      "fanIn": 30,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -10452,6 +10488,49 @@
       "description": "복식부기 분개 집계 기반 재무상태표·손익계산서·현금흐름표·리스명세 조립 및 대차 차액 0원 검증 포매터"
     },
     {
+      "path": "src/services/menuPreferencesService.ts",
+      "layer": "L07_SERVICES_UTILS",
+      "ext": ".ts",
+      "lines": 189,
+      "bytes": 6259,
+      "menuInfo": null,
+      "exports": [
+        "ColorPresetOption",
+        "SIDEBAR_BG_PRESETS",
+        "SIDEBAR_ACCENT_PRESETS",
+        "MENU_ITEM_COLOR_PRESETS",
+        "DEFAULT_USER_MENU_PREFERENCES",
+        "normalizeMenuPreferences",
+        "isDarkHexColor",
+        "hexToRgba",
+        "loadCachedMenuPreferences",
+        "cacheMenuPreferences",
+        "saveUserMenuPreferences",
+        "applyMenuPreferencesToGroups"
+      ],
+      "internalImports": [
+        "src/core/supabase.ts",
+        "src/types/domain.ts"
+      ],
+      "dynamicImports": [],
+      "importedBy": [
+        "src/components/ShellLayout.tsx",
+        "src/components/SidebarMenuCustomizerModal.tsx"
+      ],
+      "fanOut": 2,
+      "dynamicFanOut": 0,
+      "fanIn": 2,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [
+        "fl_users"
+      ],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "좌측 메뉴 개인화 설정 정규화·DB 저장·로컬 캐시·그룹/항목 정렬 및 대비 색상 계산 서비스"
+    },
+    {
       "path": "src/services/ntsBusinessService.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
@@ -10676,6 +10755,7 @@
         "src/components/PopbillTaxInvoiceModal.tsx",
         "src/components/SearchableSelect.tsx",
         "src/components/ShellLayout.tsx",
+        "src/components/SidebarMenuCustomizerModal.tsx",
         "src/components/UiPrimitives.tsx",
         "src/core/ActionCommandGateway.tsx",
         "src/core/AppShellContext.tsx",
@@ -10733,6 +10813,7 @@
         "src/services/domainProcurementLeaseEngine.ts",
         "src/services/financialStatementEngine.ts",
         "src/services/financialStatementFormatter.ts",
+        "src/services/menuPreferencesService.ts",
         "src/services/ntsBusinessService.ts",
         "src/services/popbillTaxInvoiceService.ts",
         "src/services/tenantBootstrapService.ts",
@@ -10741,7 +10822,7 @@
       ],
       "fanOut": 3,
       "dynamicFanOut": 0,
-      "fanIn": 67,
+      "fanIn": 69,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -10756,8 +10837,8 @@
       "path": "src/types/domainCoreTypes.ts",
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
-      "lines": 674,
-      "bytes": 20164,
+      "lines": 686,
+      "bytes": 20515,
       "menuInfo": null,
       "exports": [
         "TierLevel",
@@ -10797,6 +10878,7 @@
         "getDepartmentFuncTagsForTenant",
         "HrEventType",
         "FlDepartment",
+        "UserMenuPreferences",
         "FlUser",
         "FlHrHistory",
         "FlUserPermission",
@@ -11236,6 +11318,30 @@
       "loadMode": null,
       "optimizationFlags": [],
       "description": "매입 통관 환율 시점·은행 환율 차이 보정값(fx_adjustment_krw) 컬럼 추가 마이그레이션 DDL"
+    },
+    {
+      "path": "supabase/migrations/20261223_fl_users_menu_preferences.sql",
+      "layer": "L08_BACKEND_SQL_TEMPLATES",
+      "ext": ".sql",
+      "lines": 6,
+      "bytes": 268,
+      "menuInfo": null,
+      "exports": [],
+      "internalImports": [],
+      "dynamicImports": [],
+      "importedBy": [],
+      "fanOut": 0,
+      "dynamicFanOut": 0,
+      "fanIn": 0,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [
+        "fl_users"
+      ],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "사용자별 좌측 메뉴 개인화(순서·즐겨찾기·숨김·색상) menu_preferences JSONB 컬럼 추가 마이그레이션 DDL"
     },
     {
       "path": "supabase/migrations/20261223_item_category_labor_and_internal_use.sql",

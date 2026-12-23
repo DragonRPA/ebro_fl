@@ -383,12 +383,24 @@ export interface FlDepartment {
   isActive: boolean;
 }
 
+export interface UserMenuPreferences {
+  groupOrder?: string[];
+  itemOrderByGroup?: Record<string, FlPageId[]>;
+  pinnedPages?: FlPageId[];
+  hiddenPages?: FlPageId[];
+  collapsedGroups?: string[];
+  sidebarBgColor?: string;
+  accentColor?: string;
+  itemColors?: Partial<Record<FlPageId, string>>;
+}
+
 export interface FlUser {
   id: string;
   tenantId: string;
   loginId: string;
   passwordHash: string;
   name: string;
+  menuPreferences?: UserMenuPreferences | null;
   employeeNo?: string | null;
   departmentId?: string | null;
   departmentName?: string;

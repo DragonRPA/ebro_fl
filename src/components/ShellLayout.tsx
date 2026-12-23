@@ -1,5 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, KeyRound, Menu, RefreshCw, Search, LogOut, UserCog } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  KeyRound,
+  LogOut,
+  Menu,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+  Star,
+  UserCog,
+} from 'lucide-react';
 import { useAppShell } from '../core/AppShellContext';
 import { useManual } from '../manual/ManualContext';
 import { getPageTitleForTenant } from '../manual/manualPageTitles';
@@ -8,7 +21,19 @@ import {
   formatKoStatus,
   isApprovalRequestRentalRelated,
   type EmploymentStatus,
+  type UserMenuPreferences,
 } from '../types/domain';
+import {
+  DEFAULT_USER_MENU_PREFERENCES,
+  applyMenuPreferencesToGroups,
+  cacheMenuPreferences,
+  hexToRgba,
+  isDarkHexColor,
+  loadCachedMenuPreferences,
+  normalizeMenuPreferences,
+  saveUserMenuPreferences,
+} from '../services/menuPreferencesService';
+import { SidebarMenuCustomizerModal } from './SidebarMenuCustomizerModal';
 import { ModalDialog, StatusBadge, VerticalField, actionBtnStyle, controlInputStyle } from './UiPrimitives';
 import { WeatherWidget } from './WeatherWidget';
 
@@ -32,6 +57,7 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
     navigateTo,
     logout,
     refreshAll,
+    notifyToast,
     closeErrorModal,
     tierLabel,
     changeOwnPassword,
@@ -41,6 +67,73 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const { overlayOpen, toggleOverlay, setSearchModalOpen, activeEntry } = useManual();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [menuCustomizerOpen, setMenuCustomizerOpen] = useState(false);
+  const [menuPrefsSaving, setMenuPrefsSaving] = useState(false);
+  const [menuPrefs, setMenuPrefs] = useState<Required<UserMenuPreferences>>(
+    DEFAULT_USER_MENU_PREFERENCES
+  );
+
+  useEffect(() => {
+    if (!currentUser) {
+      setMenuPrefs(DEFAULT_USER_MENU_PREFERENCES);
+      return;
+    }
+    const dbPrefs = currentUser.menuPreferences;
+    const hasDbPrefs = dbPrefs && typeof dbPrefs === 'object' && Object.keys(dbPrefs).length > 0;
+    const cached = loadCachedMenuPreferences(tenantProfile.id, currentUser.id);
+    const resolved = normalizeMenuPreferences(hasDbPrefs ? dbPrefs : cached);
+    setMenuPrefs(resolved);
+    if (hasDbPrefs) {
+      cacheMenuPreferences(tenantProfile.id, currentUser.id, resolved);
+    }
+  }, [currentUser, tenantProfile.id]);
+
+  const personalizedMenu = useMemo(
+    () => applyMenuPreferencesToGroups(visibleMenuGroups, menuPrefs),
+    [visibleMenuGroups, menuPrefs]
+  );
+
+  const sidebarDark = useMemo(() => isDarkHexColor(menuPrefs.sidebarBgColor), [menuPrefs.sidebarBgColor]);
+  const sidebarTextMain = sidebarDark ? '#f8fafc' : 'var(--text-main)';
+  const sidebarTextSub = sidebarDark ? '#cbd5e1' : 'var(--text-secondary)';
+  const sidebarTextMuted = sidebarDark ? '#94a3b8' : 'var(--text-muted)';
+  const sidebarBorder = sidebarDark ? 'rgba(255,255,255,0.14)' : 'var(--border-color)';
+  const sidebarAccent = menuPrefs.accentColor || '#1d4ed8';
+  const sidebarActiveBg = sidebarDark
+    ? hexToRgba(sidebarAccent, 0.28)
+    : hexToRgba(sidebarAccent, 0.12);
+  const sidebarActiveText = sidebarDark ? '#ffffff' : sidebarAccent;
+
+  const handleToggleGroupCollapse = (groupId: string) => {
+    setMenuPrefs((prev) => {
+      const exists = prev.collapsedGroups.includes(groupId);
+      const next: Required<UserMenuPreferences> = {
+        ...prev,
+        collapsedGroups: exists
+          ? prev.collapsedGroups.filter((g) => g !== groupId)
+          : [...prev.collapsedGroups, groupId],
+      };
+      if (currentUser) {
+        cacheMenuPreferences(tenantProfile.id, currentUser.id, next);
+      }
+      return next;
+    });
+  };
+
+  const handleSaveMenuPrefs = async (nextPrefs: Required<UserMenuPreferences>) => {
+    if (!currentUser) return;
+    setMenuPrefsSaving(true);
+    try {
+      const saved = await saveUserMenuPreferences(tenantProfile.id, currentUser.id, nextPrefs);
+      setMenuPrefs(saved);
+      setMenuCustomizerOpen(false);
+      notifyToast('좌측 메뉴 개인화 설정 저장 완료', 'success');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '좌측 메뉴 개인화 저장 실패', 'error');
+    } finally {
+      setMenuPrefsSaving(false);
+    }
+  };
 
   const [myModalOpen, setMyModalOpen] = useState(false);
   const [myTab, setMyTab] = useState<'INFO' | 'PASSWORD'>('INFO');
@@ -171,8 +264,8 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           style={{
             width: '226px',
             flexShrink: 0,
-            backgroundColor: 'var(--bg-sidebar)',
-            borderRight: '1px solid var(--border-color)',
+            backgroundColor: menuPrefs.sidebarBgColor || 'var(--bg-sidebar)',
+            borderRight: `1px solid ${sidebarBorder}`,
             display: 'flex',
             flexDirection: 'column',
             height: '100vh',
@@ -183,7 +276,7 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           <div
             style={{
               padding: 'var(--space-sidebar-head-pad-y) var(--space-sidebar-head-pad-x)',
-              borderBottom: '1px solid var(--border-color)',
+              borderBottom: `1px solid ${sidebarBorder}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -195,7 +288,7 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 style={{
                   fontSize: '11px',
                   fontWeight: 700,
-                  color: 'var(--text-muted)',
+                  color: sidebarTextMuted,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -207,7 +300,7 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                 style={{
                   fontSize: '15px',
                   fontWeight: 800,
-                  color: 'var(--text-main)',
+                  color: sidebarTextMain,
                   marginTop: '2px',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -243,26 +336,31 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               padding: 'var(--space-sidebar-nav-pad-y) var(--space-sidebar-nav-pad-x)',
             }}
           >
-            {visibleMenuGroups.map((grp) => (
-              <div key={grp.groupId} style={{ marginBottom: 'var(--space-sidebar-group-mb)' }}>
+            {personalizedMenu.pinnedItems.length > 0 && (
+              <div style={{ marginBottom: 'var(--space-sidebar-group-mb)' }}>
                 <div
                   style={{
-                    fontSize: '13.5px',
+                    fontSize: '12.5px',
                     fontWeight: 800,
-                    color: 'var(--text-main)',
+                    color: sidebarAccent,
                     padding: 'var(--space-sidebar-group-label-pad-y) var(--space-sidebar-group-label-pad-x)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {grp.groupLabel}
+                  <Star size={12} fill={sidebarAccent} />
+                  즐겨찾기
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  {grp.items.map((item) => {
+                  {personalizedMenu.pinnedItems.map((item) => {
                     const isActive = item.pageId === activePage;
+                    const customColor = menuPrefs.itemColors[item.pageId];
                     const badgeCount = item.pageId === 'approval_inbox' ? pendingApprovals : 0;
                     return (
                       <button
-                        key={item.pageId}
+                        key={`pin-${item.pageId}`}
                         type="button"
                         onClick={() => navigateTo(item.pageId)}
                         style={{
@@ -276,19 +374,36 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                           borderRadius: '6px',
                           border: 'none',
                           borderLeft: isActive
-                            ? '3px solid var(--primary)'
+                            ? `3px solid ${sidebarAccent}`
                             : '3px solid transparent',
-                          backgroundColor: isActive ? 'var(--bg-active)' : 'transparent',
-                          color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
-                          fontWeight: isActive ? 700 : 500,
+                          backgroundColor: isActive ? sidebarActiveBg : 'transparent',
+                          color: isActive
+                            ? sidebarActiveText
+                            : customColor && !sidebarDark
+                              ? customColor
+                              : sidebarTextSub,
+                          fontWeight: isActive ? 700 : 600,
                           fontSize: '12.5px',
                           cursor: 'pointer',
                           whiteSpace: 'nowrap',
                           boxShadow: 'none',
                         }}
                       >
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {item.label}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
+                          {customColor && (
+                            <span
+                              style={{
+                                width: '7px',
+                                height: '7px',
+                                borderRadius: '50%',
+                                backgroundColor: customColor,
+                                flexShrink: 0,
+                              }}
+                            />
+                          )}
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {item.label}
+                          </span>
                         </span>
                         {badgeCount > 0 && (
                           <span
@@ -310,10 +425,156 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                   })}
                 </div>
               </div>
-            ))}
+            )}
+
+            {personalizedMenu.groups.map((grp) => {
+              const isCollapsed = menuPrefs.collapsedGroups.includes(grp.groupId);
+              return (
+                <div key={grp.groupId} style={{ marginBottom: 'var(--space-sidebar-group-mb)' }}>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleGroupCollapse(grp.groupId)}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      fontSize: '13.5px',
+                      fontWeight: 800,
+                      color: sidebarTextMain,
+                      padding: 'var(--space-sidebar-group-label-pad-y) var(--space-sidebar-group-label-pad-x)',
+                      backgroundColor: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <span>{grp.groupLabel}</span>
+                    {isCollapsed ? (
+                      <ChevronRight size={13} color={sidebarTextMuted} />
+                    ) : (
+                      <ChevronDown size={13} color={sidebarTextMuted} />
+                    )}
+                  </button>
+                  {!isCollapsed && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      {grp.items.map((item) => {
+                        const isActive = item.pageId === activePage;
+                        const customColor = menuPrefs.itemColors[item.pageId];
+                        const badgeCount = item.pageId === 'approval_inbox' ? pendingApprovals : 0;
+                        return (
+                          <button
+                            key={item.pageId}
+                            type="button"
+                            onClick={() => navigateTo(item.pageId)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: 'var(--space-inline-gap)',
+                              width: '100%',
+                              textAlign: 'left',
+                              padding: 'var(--space-sidebar-item-pad-y) var(--space-sidebar-item-pad-x) var(--space-sidebar-item-pad-y) 20px',
+                              borderRadius: '6px',
+                              border: 'none',
+                              borderLeft: isActive
+                                ? `3px solid ${sidebarAccent}`
+                                : '3px solid transparent',
+                              backgroundColor: isActive ? sidebarActiveBg : 'transparent',
+                              color: isActive
+                                ? sidebarActiveText
+                                : customColor && !sidebarDark
+                                  ? customColor
+                                  : sidebarTextSub,
+                              fontWeight: isActive ? 700 : 500,
+                              fontSize: '12.5px',
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                              boxShadow: 'none',
+                            }}
+                          >
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
+                              {customColor && (
+                                <span
+                                  style={{
+                                    width: '7px',
+                                    height: '7px',
+                                    borderRadius: '50%',
+                                    backgroundColor: customColor,
+                                    flexShrink: 0,
+                                  }}
+                                />
+                              )}
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {item.label}
+                              </span>
+                            </span>
+                            {badgeCount > 0 && (
+                              <span
+                                style={{
+                                  padding: '1px 6px',
+                                  borderRadius: '10px',
+                                  backgroundColor: 'var(--danger)',
+                                  color: '#ffffff',
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {badgeCount}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </nav>
+
+          <div
+            style={{
+              padding: 'var(--space-compact-pad-y) var(--space-sidebar-nav-pad-x)',
+              borderTop: `1px solid ${sidebarBorder}`,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setMenuCustomizerOpen(true)}
+              style={{
+                width: '100%',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                height: 'var(--space-control-h-sm)',
+                borderRadius: '6px',
+                border: `1px solid ${sidebarBorder}`,
+                backgroundColor: sidebarDark ? 'rgba(255,255,255,0.08)' : 'var(--bg-header)',
+                color: sidebarTextMain,
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <SlidersHorizontal size={13} />
+              메뉴 개인화
+            </button>
+          </div>
         </aside>
       )}
+
+      <SidebarMenuCustomizerModal
+        open={menuCustomizerOpen}
+        baseGroups={visibleMenuGroups}
+        initialPrefs={menuPrefs}
+        saving={menuPrefsSaving}
+        onClose={() => setMenuCustomizerOpen(false)}
+        onSave={handleSaveMenuPrefs}
+      />
 
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <header
