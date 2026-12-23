@@ -39,7 +39,7 @@ export const NON_RENTAL_MANUAL_OVERRIDES: Partial<Record<FlPageId, Partial<Scree
   },
   trade_item_masters: {
     basicDescription:
-      '유통 완제품·어태치먼트·부품·소모품의 표준원가, 대리점가, 판매정가를 관리한다.',
+      '유통 완제품·부품·소모품·공구의 표준원가, 표준 공임, 대리점가, 판매정가를 관리한다.',
     anchors: [
       { anchorId: 'itm-filter', title: '유통 품목 · 단가 필터', summary: '품목군과 키워드·초성으로 품목을 필터링한다.' },
       { anchorId: 'itm-grid', title: '유통 품목 단가 목록', summary: '품목코드, 품목군, 추적방식, 표준원가, 대리점가, 판매정가를 확인한다.' },

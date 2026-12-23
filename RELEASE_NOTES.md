@@ -1,3 +1,9 @@
+## [v2.2.3.Build.3] - 2026-12-23 19:02
+### 물품 4분류(완제품·부품·소모품·공구), 자체사용 영업외비용 귀속 및 부품 표준 공임 견적 연동
+- **물품 4분류 통일 및 DB 이관 (20261223_item_category_labor_and_internal_use.sql, ItemMastersPages.tsx)**: 기존 '어태치먼트' 품목·재고를 '부품'으로 일괄 이관하고 전사 품목군을 '완제품·부품·소모품·공구' 4분류로 통일했습니다.
+- **소모품·공구 자체 사용 차감 및 영업외비용 회계 귀속 (domainFulfillmentEngine.ts, TradeInventoryPage.tsx, inancialStatementEngine.ts, inancialStatementFormatter.ts)**: 유통 재고 조회에서 소모품·공구 사용 차감(INTERNAL_USE)을 처리할 수 있도록 구현하고, 손익계산서 영업외비용('소모품·공구 사용비')으로 0원 대차 일치 분개되도록 연동했습니다.
+- **부품 표준 공임 관리 및 견적 공임 자동 합산 (ItemMastersPages.tsx, QuotationsPage.tsx)**: 부품 품목에 표준 공임(standard_labor_cost_krw)을 추가하고, 견적 작성 시 완제품+옵션 장착(기본 ON) 및 부품 단품 현장 장착(수동 ON) 모든 경우에서 '장착 공임' 행 금액이 자동 증감·동기화되도록 구현했습니다.
+
 ## [v2.2.3.Build.2] - 2026-12-23 18:36
 ### 매입 통관 환율 차이 보정값 항목 및 원가배분 반영
 - **매입 통관 등록·원장 UI 및 음수 입력 지원 (PurchaseInboundFormPanel.tsx, PurchasesPage.tsx, UiPrimitives.tsx)**: 적용환율 우측에 원화 보정값(± 입력 가능) 항목을 추가하고, 하단 합계 검증 바 및 매입 통관 원장 테이블에 보정값을 표시하도록 반영했습니다.

@@ -119,6 +119,83 @@ export async function executeAccountTransfer(params: {
   return updated;
 }
 
+export async function recordInternalConsumption(params: {
+  unit: FlInventoryUnit;
+  quantity: number;
+  effectiveDate: string;
+  actorId: string;
+  actorName: string;
+  memo?: string;
+}): Promise<FlInventoryUnit> {
+  const { unit, quantity, effectiveDate, actorId, actorName, memo } = params;
+  if (unit.itemCategory !== '소모품' && unit.itemCategory !== '공구') {
+    throw new Error('자체 사용 차감은 소모품 또는 공구 품목만 처리할 수 있습니다.');
+  }
+  if (unit.status !== '보유중') {
+    throw new Error(`보유중 상태의 재고만 사용 차감이 가능합니다. (현재 상태: ${unit.status})`);
+  }
+  const qty = Math.round(Number(quantity || 0));
+  if (qty <= 0) {
+    throw new Error('사용 수량은 1 이상이어야 합니다.');
+  }
+  if (qty > unit.qtyOnHand) {
+    throw new Error(`사용 수량(${qty})이 가용 수량(${unit.qtyOnHand})을 초과했습니다.`);
+  }
+
+  const nextQty = unit.qtyOnHand - qty;
+  const usedAmountKrw = Math.round(Number(unit.unitCostKrw || 0) * qty);
+  const nextBookValue = Math.max(0, Math.round(Number(unit.unitCostKrw || 0) * nextQty));
+  const nextStatus: FlInventoryUnit['status'] = nextQty === 0 ? '폐기' : '보유중';
+  const recordedAt = new Date().toISOString();
+
+  await execDbMutation('소모품·공구 사용 재고 차감', () =>
+    flSupabase
+      .from('inventory_units')
+      .update(
+        camelToSnakeRow({
+          qtyOnHand: nextQty,
+          bookValueKrw: nextBookValue,
+          status: nextStatus,
+          updatedAt: recordedAt,
+        })
+      )
+      .eq('id', unit.id)
+  );
+
+  await execDbMutation('소모품·공구 사용 수불 이력', () =>
+    flSupabase.from('stock_movements').insert(
+      camelToSnakeRow({
+        id: newId('MOV'),
+        tenantId: DEFAULT_TENANT_ID,
+        movementType: 'INTERNAL_USE',
+        unitId: unit.id,
+        itemId: unit.itemId,
+        fromDomain: unit.ownershipDomain,
+        toDomain: null,
+        fromStatus: unit.status,
+        toStatus: nextStatus,
+        qtyDelta: -qty,
+        unitCostKrw: Math.round(Number(unit.unitCostKrw || 0)),
+        amountKrw: usedAmountKrw,
+        refTable: 'fl_inventory_units',
+        refId: unit.id,
+        actorId,
+        actorName,
+        effectiveDate,
+        recordedAt,
+        memo: memo?.trim() || `${unit.itemCategory} 자체 사용 차감 (${qty})`,
+      })
+    )
+  );
+
+  return {
+    ...unit,
+    qtyOnHand: nextQty,
+    bookValueKrw: nextBookValue,
+    status: nextStatus,
+  };
+}
+
 // ============================================================================
 // 5. 출고·회수 실행완료 (희망완료일 vs 입력일시 분리) & 렌탈 교환
 // ============================================================================

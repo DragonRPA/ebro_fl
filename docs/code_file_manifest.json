@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
-  "totalFiles": 414,
-  "totalLines": 169688,
-  "totalBytes": 7178039,
+  "totalFiles": 415,
+  "totalLines": 170209,
+  "totalBytes": 7198902,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -54,7 +54,7 @@
     "L05_PAGES": 39,
     "L06_COMPONENTS": 11,
     "L07_SERVICES_UTILS": 20,
-    "L08_BACKEND_SQL_TEMPLATES": 27,
+    "L08_BACKEND_SQL_TEMPLATES": 28,
     "L09_NATIVE_AGENTS_TOOLS": 51,
     "L10_TESTS_SCRIPTS": 219
   },
@@ -2808,8 +2808,8 @@
       "path": "scripts/code_file_descriptions.cjs",
       "layer": "L10_TESTS_SCRIPTS",
       "ext": ".cjs",
-      "lines": 521,
-      "bytes": 63886,
+      "lines": 522,
+      "bytes": 64120,
       "menuInfo": null,
       "exports": [
         "PC_MOBILE_PAIRS",
@@ -7775,8 +7775,8 @@
       "path": "src/core/flDatasetLoader.ts",
       "layer": "L03_CORE_SHELL",
       "ext": ".ts",
-      "lines": 626,
-      "bytes": 22132,
+      "lines": 629,
+      "bytes": 22270,
       "menuInfo": null,
       "exports": [
         "SESSION_STORAGE_KEY",
@@ -8284,7 +8284,7 @@
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
       "lines": 159,
-      "bytes": 9617,
+      "bytes": 9623,
       "menuInfo": null,
       "exports": [
         "ManualStepDef",
@@ -8377,7 +8377,7 @@
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
       "lines": 685,
-      "bytes": 51101,
+      "bytes": 51098,
       "menuInfo": null,
       "exports": [
         "ManualAnchorDef",
@@ -9141,8 +9141,8 @@
       "path": "src/pages/master/ItemMastersPages.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 648,
-      "bytes": 24564,
+      "lines": 681,
+      "bytes": 25899,
       "menuInfo": "trade_item_masters (유통 품목 관리), rental_item_masters (렌탈 품목 관리)",
       "exports": [
         "TradeItemMastersPage",
@@ -9486,7 +9486,7 @@
       "layer": "L05_PAGES",
       "ext": ".tsx",
       "lines": 593,
-      "bytes": 22767,
+      "bytes": 22758,
       "menuInfo": "rental_contracts (렌탈 계약 관리)",
       "exports": [
         "RentalContractsPage"
@@ -9623,8 +9623,8 @@
       "path": "src/pages/trade/QuotationsPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 723,
-      "bytes": 26872,
+      "lines": 935,
+      "bytes": 36518,
       "menuInfo": "quotations (견적 관리)",
       "exports": [
         "QuotationsPage"
@@ -9656,7 +9656,9 @@
       ],
       "pcMobilePair": null,
       "loadMode": "lazy",
-      "optimizationFlags": [],
+      "optimizationFlags": [
+        "LARGE_FILE"
+      ],
       "description": "유통·렌탈 견적 작성, 견적서 문서 발송 및 계약 전환 페이지"
     },
     {
@@ -9740,8 +9742,8 @@
       "path": "src/pages/trade/TradeInventoryPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 690,
-      "bytes": 25638,
+      "lines": 780,
+      "bytes": 28746,
       "menuInfo": "trade_inventory (유통 재고 조회)",
       "exports": [
         "TradeInventoryPage"
@@ -10110,12 +10112,13 @@
       "path": "src/services/domainFulfillmentEngine.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 588,
-      "bytes": 20326,
+      "lines": 665,
+      "bytes": 22841,
       "menuInfo": null,
       "exports": [
         "allocateNextFulfillmentNos",
         "executeAccountTransfer",
+        "recordInternalConsumption",
         "completeFulfillment",
         "executeRentalExchange"
       ],
@@ -10279,8 +10282,8 @@
       "path": "src/services/domainProcurementInboundEngine.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 466,
-      "bytes": 16351,
+      "lines": 467,
+      "bytes": 16427,
       "menuInfo": null,
       "exports": [
         "syncRentalAssetsDepreciationInDb",
@@ -10378,8 +10381,8 @@
       "path": "src/services/financialStatementEngine.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 583,
-      "bytes": 21079,
+      "lines": 607,
+      "bytes": 21861,
       "menuInfo": null,
       "exports": [
         "generateFinancialStatements"
@@ -10411,8 +10414,8 @@
       "path": "src/services/financialStatementFormatter.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 402,
-      "bytes": 15431,
+      "lines": 405,
+      "bytes": 15783,
       "menuInfo": null,
       "exports": [
         "JournalPosting",
@@ -10709,8 +10712,8 @@
       "path": "src/types/domainCoreTypes.ts",
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
-      "lines": 651,
-      "bytes": 19591,
+      "lines": 652,
+      "bytes": 19615,
       "menuInfo": null,
       "exports": [
         "TierLevel",
@@ -10788,8 +10791,8 @@
       "path": "src/types/domainFormatters.ts",
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
-      "lines": 573,
-      "bytes": 18256,
+      "lines": 589,
+      "bytes": 18757,
       "menuInfo": null,
       "exports": [
         "ALL_PARTNER_ROLES",
@@ -10827,6 +10830,7 @@
         "RENTAL_ONLY_PAYABLE_TYPES",
         "ACTION_CODE_KO_LABELS",
         "TARGET_TABLE_KO_LABELS",
+        "MOVEMENT_TYPE_KO_LABELS",
         "formatKoCurrency",
         "formatKoPayableType",
         "formatKoAcquisitionType",
@@ -10868,8 +10872,8 @@
       "path": "src/types/domainLedgerTypes.ts",
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
-      "lines": 489,
-      "bytes": 12486,
+      "lines": 493,
+      "bytes": 12594,
       "menuInfo": null,
       "exports": [
         "FlPurchase",
@@ -11158,6 +11162,32 @@
       "loadMode": null,
       "optimizationFlags": [],
       "description": "매입 통관 환율 시점·은행 환율 차이 보정값(fx_adjustment_krw) 컬럼 추가 마이그레이션 DDL"
+    },
+    {
+      "path": "supabase/migrations/20261223_item_category_labor_and_internal_use.sql",
+      "layer": "L08_BACKEND_SQL_TEMPLATES",
+      "ext": ".sql",
+      "lines": 56,
+      "bytes": 2050,
+      "menuInfo": null,
+      "exports": [],
+      "internalImports": [],
+      "dynamicImports": [],
+      "importedBy": [],
+      "fanOut": 0,
+      "dynamicFanOut": 0,
+      "fanIn": 0,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [
+        "fl_inventory_units",
+        "fl_item_masters",
+        "fl_stock_movements"
+      ],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "물품 4분류(완제품·부품·소모품·공구) 통일, 표준 공임 컬럼 및 자체사용 수불유형(INTERNAL_USE) 추가 마이그레이션 DDL"
     },
     {
       "path": "templates/거래명세서_양식.html",

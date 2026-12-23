@@ -185,7 +185,7 @@ export type PartnerRole =
   | '운송사'
   | '외주정비처';
 
-export type ItemCategory = '완제품' | '어태치먼트' | '부품' | '소모품';
+export type ItemCategory = '완제품' | '부품' | '소모품' | '공구';
 export type ItemDomain = 'TRADE' | 'RENTAL' | 'BOTH';
 export type ManagementType = 'SERIAL' | 'LOT';
 export type OwnershipDomain = '유통재고' | '렌탈자산' | '전대자산';
@@ -603,6 +603,7 @@ export interface FlItemMaster {
   specSummary?: string | null;
   unitName: string;
   standardCostKrw: number;
+  standardLaborCostKrw?: number;
   dealerPriceKrw: number;
   retailPriceKrw: number;
   standardMonthlyRentalKrw: number;

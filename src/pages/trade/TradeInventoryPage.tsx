@@ -4,9 +4,10 @@ import { useAppShell } from '../../core/AppShellContext';
 import { CommitActionButton } from '../../core/ActionCommandGateway';
 import { camelToSnakeRow, execDbMutation, flSupabase } from '../../core/supabase';
 import { diffDaysInclusive, sortUnitsFifo, todayIso } from '../../services/domainMath';
-import { executeAccountTransfer } from '../../services/domainFulfillmentEngine';
+import { executeAccountTransfer, recordInternalConsumption } from '../../services/domainFulfillmentEngine';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import {
+  CommaNumberInput,
   ConservationBar,
   DataGrid,
   SectionPanel,
@@ -59,6 +60,10 @@ export const TradeInventoryPage: React.FC = () => {
   const [filterKeyword, setFilterKeyword] = useState('');
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [transferDate, setTransferDate] = useState(today);
+  const [useDate, setUseDate] = useState(today);
+  const [useQty, setUseQty] = useState<number>(1);
+  const [useReason, setUseReason] = useState('');
+  const [useSaving, setUseSaving] = useState(false);
   const [warrantySaving, setWarrantySaving] = useState(false);
   const [warrantyMonthsInput, setWarrantyMonthsInput] = useState<number>(12);
   const [warrantyStartInput, setWarrantyStartInput] = useState<string>('');
@@ -245,7 +250,37 @@ export const TradeInventoryPage: React.FC = () => {
     canEdit &&
     selectedUnit &&
     selectedUnit.status === '보유중' &&
-    (selectedUnit.itemCategory === '완제품' || selectedUnit.itemCategory === '어태치먼트');
+    (selectedUnit.itemCategory === '완제품' || selectedUnit.itemCategory === '부품');
+
+  const canConsume =
+    canEdit &&
+    selectedUnit &&
+    selectedUnit.status === '보유중' &&
+    selectedUnit.qtyOnHand > 0 &&
+    (selectedUnit.itemCategory === '소모품' || selectedUnit.itemCategory === '공구');
+
+  const handleRecordInternalUse = async () => {
+    if (!currentUser || !selectedUnit || !canConsume) return;
+    setUseSaving(true);
+    try {
+      await recordInternalConsumption({
+        unit: selectedUnit,
+        quantity: useQty,
+        effectiveDate: useDate,
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        memo: useReason,
+      });
+      await refreshAll();
+      setUseQty(1);
+      setUseReason('');
+      notifyToast(`${selectedUnit.itemCategory} 사용 차감 및 영업외비용 반영 완료`, 'success');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '사용 차감 처리 실패', 'error');
+    } finally {
+      setUseSaving(false);
+    }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-page-gap)' }}>
@@ -280,9 +315,9 @@ export const TradeInventoryPage: React.FC = () => {
               tabs={[
                 { id: 'ALL', label: '전체 품목' },
                 { id: '완제품', label: '완제품' },
-                { id: '어태치먼트', label: '어태치먼트' },
                 { id: '부품', label: '부품' },
                 { id: '소모품', label: '소모품' },
+                { id: '공구', label: '공구' },
               ]}
               activeId={catFilter}
               onChange={(id) => setCatFilter(id as typeof catFilter)}
@@ -515,6 +550,61 @@ export const TradeInventoryPage: React.FC = () => {
           </div>
         )}
       </ConservationBar>
+
+      {canConsume && selectedUnit && (
+        <SectionPanel
+          title={`소모품 · 공구 자체 사용 차감 · ${selectedUnit.unitCode} · ${selectedUnit.itemName}`}
+          rightSlot={
+            <StatusBadge
+              label={`가용수량 ${selectedUnit.qtyOnHand.toLocaleString('ko-KR')}`}
+              tone="info"
+            />
+          }
+        >
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '150px 120px 1fr auto',
+              gap: 'var(--space-field-grid-gap)',
+              alignItems: 'end',
+            }}
+          >
+            <VerticalField label="사용일" minWidth={0} required>
+              <input
+                type="date"
+                value={useDate}
+                onChange={(e) => setUseDate(e.target.value)}
+                style={controlInputStyle}
+              />
+            </VerticalField>
+            <VerticalField label="사용 수량" minWidth={0} required>
+              <CommaNumberInput
+                allowDecimal={false}
+                min={1}
+                value={useQty}
+                onChange={(val) => setUseQty(Math.min(selectedUnit.qtyOnHand, Math.max(1, val)))}
+              />
+            </VerticalField>
+            <VerticalField label="사용 사유" minWidth={0}>
+              <input
+                type="text"
+                value={useReason}
+                onChange={(e) => setUseReason(e.target.value)}
+                placeholder="현장 소모, 공구 사용 등"
+                style={controlInputStyle}
+              />
+            </VerticalField>
+            <button
+              type="button"
+              disabled={useSaving}
+              onClick={handleRecordInternalUse}
+              style={actionBtnStyle('warning')}
+            >
+              {useSaving ? '처리 중' : '사용 차감'}
+            </button>
+          </div>
+        </SectionPanel>
+      )}
 
       {selectedUnit && (
         <SectionPanel

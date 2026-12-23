@@ -11,7 +11,7 @@ import {
 export * from './financialStatementFormatter';
 
 function tradeInvAcctForCategory(cat?: ItemCategory): string {
-  return cat === '부품' || cat === '소모품' ? '부품소모품재고' : '상품재고(유통)';
+  return cat === '부품' || cat === '소모품' || cat === '공구' ? '부품소모품재고' : '상품재고(유통)';
 }
 
 export function generateFinancialStatements(
@@ -84,7 +84,8 @@ export function generateFinancialStatements(
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i];
         const isLast = i === lines.length - 1;
-        const isPartOrCons = l.itemCategory === '부품' || l.itemCategory === '소모품';
+        const isPartOrCons =
+          l.itemCategory === '부품' || l.itemCategory === '소모품' || l.itemCategory === '공구';
         const acct = isPartOrCons
           ? '부품소모품재고'
           : p.targetDomain === 'RENTAL'
@@ -265,7 +266,14 @@ export function generateFinancialStatements(
   const assetSchedule: AssetScheduleRow[] = [];
   if (includeRental) {
     for (const u of data.inventoryUnits) {
-      if (u.itemCategory === '부품' || u.itemCategory === '소모품' || u.acquisitionType === 'SUBLEASE') continue;
+      if (
+        u.itemCategory === '부품' ||
+        u.itemCategory === '소모품' ||
+        u.itemCategory === '공구' ||
+        u.acquisitionType === 'SUBLEASE'
+      ) {
+        continue;
+      }
       const hadRentalTransfer = data.stockMovements.some(
         (m) =>
           m.unitId === u.id &&
@@ -346,6 +354,22 @@ export function generateFinancialStatements(
       amount: Math.round(f.cogsAmountKrw),
       categoryTag: 'NON_CASH',
       memo: `유통출고 매출원가 ${f.fulfillmentNo}`,
+    });
+  }
+
+  // 5-2. 소모품 · 공구 자체 사용 차감 -> 영업외비용 귀속
+  for (const m of data.stockMovements) {
+    if (m.movementType !== 'INTERNAL_USE' || m.amountKrw <= 0) continue;
+    const ym = (m.effectiveDate || m.recordedAt || '2026-11-01').slice(0, 7);
+    const u = unitById.get(m.unitId);
+    const invAcct = tradeInvAcctForCategory(u?.itemCategory);
+    postings.push({
+      ym,
+      debitAccount: '소모품·공구 사용비',
+      creditAccount: invAcct,
+      amount: Math.round(m.amountKrw),
+      categoryTag: 'NON_CASH',
+      memo: m.memo || `소모품·공구 사용 차감 ${m.unitId}`,
     });
   }
 

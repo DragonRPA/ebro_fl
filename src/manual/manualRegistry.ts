@@ -105,7 +105,7 @@ export const FL_MANUAL_REGISTRY: Record<FlPageId, ScreenManualEntry> = {
     pageId: 'trade_item_masters',
     pageTitle: '유통 품목 관리',
     groupLabel: '기준정보 · 카탈로그',
-    basicDescription: '유통 판매 전용 및 공용 완제품·어태치먼트·부품·소모품의 표준원가, 대리점가, 판매정가를 관리한다.',
+    basicDescription: '유통 판매 전용 및 공용 완제품·부품·소모품·공구의 표준원가, 표준 공임, 대리점가, 판매정가를 관리한다.',
     anchors: [
       { anchorId: 'itm-filter', title: '유통 품목 · 단가 필터', summary: '유통 전용/공용 구분 및 품목군, 키워드·초성으로 품목을 필터링한다.' },
       { anchorId: 'itm-grid', title: '유통 품목 단가 목록', summary: '품목코드, 품목군, 추적방식, 표준원가, 대리점가, 판매정가를 확인한다.' },
@@ -128,7 +128,7 @@ export const FL_MANUAL_REGISTRY: Record<FlPageId, ScreenManualEntry> = {
     pageId: 'rental_item_masters',
     pageTitle: '렌탈 품목 관리',
     groupLabel: '기준정보 · 카탈로그',
-    basicDescription: '렌탈 임대 전용 및 공용 지게차·어태치먼트의 취득기준원가, 월 렌탈료, 일 렌탈료 및 상각기준을 관리한다.',
+    basicDescription: '렌탈 임대 전용 및 공용 지게차·부품의 취득기준원가, 월 렌탈료, 일 렌탈료 및 상각기준을 관리한다.',
     anchors: [
       { anchorId: 'itm-filter', title: '렌탈 품목 · 임대료 필터', summary: '렌탈 전용/공용 구분 및 품목군, 키워드·초성으로 임대 품목을 필터링한다.' },
       { anchorId: 'itm-grid', title: '렌탈 품목 기준 목록', summary: '품목코드, 품목군, 추적방식, 취득기준원가, 월 렌탈료, 일 렌탈료, 상각기간을 확인한다.' },
@@ -296,7 +296,7 @@ export const FL_MANUAL_REGISTRY: Record<FlPageId, ScreenManualEntry> = {
     pageId: 'trade_inventory',
     pageTitle: '유통 재고 조회',
     groupLabel: '유통 관리',
-    basicDescription: '유통재고의 시리얼·로트별 입출고 현황과 선입선출 순번을 조회하고, 보유중 완제품·어태치먼트를 렌탈자산으로 계정대체한다.',
+    basicDescription: '유통재고의 시리얼·로트별 입출고 현황과 선입선출 순번을 조회하고, 소모품·공구 사용 차감 및 렌탈자산 계정대체를 처리한다.',
     anchors: [
       { anchorId: 'tinv-filter', title: '품목군·상태 검색', summary: '유통재고 품목군과 보유중·판매완료 상태를 조회한다.' },
       { anchorId: 'tinv-grid', title: '유통 재고 원장', summary: '입고일자순 선입선출 정렬과 시리얼·로트별 단가를 확인한다.' },

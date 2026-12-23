@@ -567,6 +567,7 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
     itemMasters: mapRows<FlItemMaster>(itemRes.data, [
       'tonnage',
       'standardCostKrw',
+      'standardLaborCostKrw',
       'dealerPriceKrw',
       'retailPriceKrw',
       'standardMonthlyRentalKrw',
@@ -575,6 +576,8 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
       'residualValueKrw',
     ]).map((it) => ({
       ...it,
+      itemCategory:
+        (it.itemCategory as string) === '어태치먼트' ? '부품' : it.itemCategory,
       itemDomain:
         it.itemDomain === 'RENTAL' || it.itemDomain === 'BOTH' ? it.itemDomain : 'TRADE',
     })),

@@ -82,8 +82,45 @@ export const QuotationsPage: React.FC = () => {
   const [unitPriceKrw, setUnitPriceKrw] = useState<number>(
     domainItems[0]?.retailPriceKrw || 0
   );
+  const [includeInstallLabor, setIncludeInstallLabor] = useState(false);
   const [memo, setMemo] = useState('');
   const [draftLines, setDraftLines] = useState<QuotationLine[]>([]);
+
+  const selectedMasterItem = useMemo(
+    () => domainItems.find((x) => x.id === (itemId || domainItems[0]?.id)) || null,
+    [domainItems, itemId]
+  );
+
+  const hasFinishedGoodsInDraft = useMemo(
+    () => draftLines.some((l) => !l.isLaborLine && l.itemCategory === '완제품'),
+    [draftLines]
+  );
+
+  const syncLaborLine = (nextLines: QuotationLine[]): QuotationLine[] => {
+    const productLines = nextLines.filter((l) => !l.isLaborLine);
+    const totalLabor = productLines.reduce((sum, l) => {
+      if (!l.includeInstallLabor) return sum;
+      return sum + Math.round(Number(l.laborUnitCostKrw || 0) * Math.max(1, Number(l.qty || 1)));
+    }, 0);
+    if (totalLabor <= 0) return productLines;
+    const laborTargets = productLines
+      .filter((l) => l.includeInstallLabor && Number(l.laborUnitCostKrw || 0) > 0)
+      .map((l) => `${l.itemName} ${l.qty}건`)
+      .join(', ');
+    const laborLine: QuotationLine = {
+      itemId: 'LABOR-INSTALL',
+      sku: 'LABOR-INSTALL',
+      itemName: '장착 공임',
+      itemCategory: '부품',
+      managementType: 'LOT',
+      qty: 1,
+      unitPriceKrw: totalLabor,
+      supplyAmountKrw: totalLabor,
+      optionSummary: laborTargets || '부품 장착 공임',
+      isLaborLine: true,
+    };
+    return [...productLines, laborLine];
+  };
   const visibleQuotations = useMemo(
     () =>
       isRentalEnabled
@@ -155,27 +192,65 @@ export const QuotationsPage: React.FC = () => {
       setUnitPriceKrw(
         nextDomain === 'RENTAL' ? it.standardMonthlyRentalKrw : it.retailPriceKrw
       );
+      const isPartWithLabor = it.itemCategory === '부품' && Number(it.standardLaborCostKrw || 0) > 0;
+      setIncludeInstallLabor(isPartWithLabor && hasFinishedGoodsInDraft);
+    } else {
+      setIncludeInstallLabor(false);
     }
   };
 
   const addLine = () => {
     const it = domainItems.find((x) => x.id === (itemId || domainItems[0]?.id));
     if (!it) return;
-    const supply = Math.round(Number(qty || 1) * Number(unitPriceKrw || 0));
-    setDraftLines((prev) => [
-      ...prev,
-      {
-        itemId: it.id,
-        sku: it.sku,
-        itemName: it.name,
-        itemCategory: it.itemCategory,
-        managementType: it.managementType,
-        qty: Math.max(1, Number(qty || 1)),
-        unitPriceKrw: Math.round(Number(unitPriceKrw || 0)),
-        supplyAmountKrw: supply,
-        optionSummary: it.specSummary || undefined,
-      },
-    ]);
+    const lineQty = Math.max(1, Number(qty || 1));
+    const supply = Math.round(lineQty * Number(unitPriceKrw || 0));
+    const laborUnit = it.itemCategory === '부품' ? Math.round(Number(it.standardLaborCostKrw || 0)) : 0;
+    const applyLabor = it.itemCategory === '부품' && laborUnit > 0 && includeInstallLabor;
+    setDraftLines((prev) =>
+      syncLaborLine([
+        ...prev,
+        {
+          itemId: it.id,
+          sku: it.sku,
+          itemName: it.name,
+          itemCategory: it.itemCategory,
+          managementType: it.managementType,
+          qty: lineQty,
+          unitPriceKrw: Math.round(Number(unitPriceKrw || 0)),
+          supplyAmountKrw: supply,
+          optionSummary: it.specSummary || undefined,
+          includeInstallLabor: applyLabor,
+          laborUnitCostKrw: laborUnit,
+        },
+      ])
+    );
+  };
+
+  const toggleDraftLineLabor = (idx: number) => {
+    setDraftLines((prev) =>
+      syncLaborLine(
+        prev.map((l, i) =>
+          i === idx ? { ...l, includeInstallLabor: !l.includeInstallLabor } : l
+        )
+      )
+    );
+  };
+
+  const updateLaborLineAmount = (nextAmount: number) => {
+    const amt = Math.max(0, Math.round(Number(nextAmount || 0)));
+    setDraftLines((prev) =>
+      prev.map((l) =>
+        l.isLaborLine ? { ...l, unitPriceKrw: amt, supplyAmountKrw: amt } : l
+      )
+    );
+  };
+
+  const removeDraftLine = (idx: number) => {
+    setDraftLines((prev) => {
+      const target = prev[idx];
+      const next = prev.filter((_, i) => i !== idx);
+      return target?.isLaborLine ? next : syncLaborLine(next);
+    });
   };
 
   const handleSaveQuote = async () => {
@@ -192,20 +267,26 @@ export const QuotationsPage: React.FC = () => {
               (x) => x.id === (itemId || domainItems[0]?.id)
             );
             if (!it) return [];
-            const supply = Math.round(Math.max(1, qty) * Number(unitPriceKrw || 0));
-            return [
+            const lineQty = Math.max(1, qty);
+            const supply = Math.round(lineQty * Number(unitPriceKrw || 0));
+            const laborUnit =
+              it.itemCategory === '부품' ? Math.round(Number(it.standardLaborCostKrw || 0)) : 0;
+            const applyLabor = it.itemCategory === '부품' && laborUnit > 0 && includeInstallLabor;
+            return syncLaborLine([
               {
                 itemId: it.id,
                 sku: it.sku,
                 itemName: it.name,
                 itemCategory: it.itemCategory,
                 managementType: it.managementType,
-                qty: Math.max(1, qty),
+                qty: lineQty,
                 unitPriceKrw: Math.round(unitPriceKrw),
                 supplyAmountKrw: supply,
                 optionSummary: it.specSummary || undefined,
+                includeInstallLabor: applyLabor,
+                laborUnitCostKrw: laborUnit,
               },
-            ];
+            ]);
           })();
     if (useLines.length === 0) {
       notifyToast('품목을 추가해 주세요.', 'error');
@@ -481,6 +562,36 @@ export const QuotationsPage: React.FC = () => {
                 onChange={setUnitPriceKrw}
               />
             </VerticalField>
+            {selectedMasterItem?.itemCategory === '부품' && (
+              <VerticalField label="장착 공임 포함" minWidth={145}>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    height: 'var(--space-control-h)',
+                    padding: '0 var(--space-control-pad-x)',
+                    borderRadius: '6px',
+                    border: '1px solid var(--border-color)',
+                    backgroundColor: 'var(--bg-card)',
+                    fontSize: '12.5px',
+                    fontWeight: 600,
+                    color: 'var(--text-main)',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={includeInstallLabor}
+                    onChange={(e) => setIncludeInstallLabor(e.target.checked)}
+                  />
+                  <span>
+                    공임 {formatMoney(Number(selectedMasterItem.standardLaborCostKrw || 0))}
+                  </span>
+                </label>
+              </VerticalField>
+            )}
             <VerticalField label="특이사항">
               <input
                 type="text"
@@ -492,8 +603,109 @@ export const QuotationsPage: React.FC = () => {
           </div>
 
           {draftLines.length > 0 && (
-            <div style={{ marginTop: 'var(--space-compact-pad-x)', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-              추가된 견적 행: {draftLines.map((l) => `${l.itemName} ${l.qty}건`).join(' / ')}
+            <div style={{ marginTop: 'var(--space-stack-gap)', overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+                <thead>
+                  <tr style={{ backgroundColor: 'var(--bg-header)', borderBottom: '1px solid var(--border-color)' }}>
+                    <th style={{ padding: '6px 8px', textAlign: 'left', whiteSpace: 'nowrap' }}>구분</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'left', whiteSpace: 'nowrap' }}>품목명</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>수량</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>단가</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>장착 공임</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>공급가액</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'center', whiteSpace: 'nowrap', width: '64px' }}>삭제</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {draftLines.map((l, idx) => (
+                    <tr
+                      key={`${l.itemId}-${idx}`}
+                      style={{
+                        borderBottom: '1px solid var(--table-row-border)',
+                        backgroundColor: l.isLaborLine ? 'var(--primary-light)' : 'transparent',
+                      }}
+                    >
+                      <td style={{ padding: '5px 8px', whiteSpace: 'nowrap' }}>
+                        <StatusBadge
+                          label={l.isLaborLine ? '공임' : l.itemCategory || '품목'}
+                          tone={l.isLaborLine ? 'primary' : 'neutral'}
+                        />
+                      </td>
+                      <td style={{ padding: '5px 8px', whiteSpace: 'nowrap', fontWeight: l.isLaborLine ? 700 : 500 }}>
+                        {l.itemName}
+                        {l.isLaborLine && l.optionSummary ? ` · ${l.optionSummary}` : ''}
+                      </td>
+                      <td style={{ padding: '5px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        {l.qty.toLocaleString('ko-KR')}
+                      </td>
+                      <td style={{ padding: '5px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        {l.isLaborLine ? (
+                          <div style={{ display: 'inline-block', width: '130px' }}>
+                            <CommaNumberInput
+                              min={0}
+                              value={l.unitPriceKrw}
+                              onChange={updateLaborLineAmount}
+                            />
+                          </div>
+                        ) : (
+                          formatMoney(l.unitPriceKrw)
+                        )}
+                      </td>
+                      <td style={{ padding: '5px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        {!l.isLaborLine && l.itemCategory === '부품' && Number(l.laborUnitCostKrw || 0) > 0 ? (
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              checked={Boolean(l.includeInstallLabor)}
+                              onChange={() => toggleDraftLineLabor(idx)}
+                            />
+                            <span>{formatMoney(Number(l.laborUnitCostKrw || 0))}</span>
+                          </label>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
+                      <td style={{ padding: '5px 8px', textAlign: 'right', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                        {formatMoney(l.supplyAmountKrw)}
+                      </td>
+                      <td style={{ padding: '5px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => removeDraftLine(idx)}
+                          style={actionBtnStyle('danger', true)}
+                        >
+                          삭제
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: '16px',
+                  marginTop: '6px',
+                  fontSize: '12.5px',
+                  fontWeight: 700,
+                  color: 'var(--text-main)',
+                }}
+              >
+                <span>
+                  공급가액 {formatMoney(draftLines.reduce((s, l) => s + l.supplyAmountKrw, 0))}
+                </span>
+                <span>
+                  부가세 {formatMoney(Math.round(draftLines.reduce((s, l) => s + l.supplyAmountKrw, 0) * 0.1))}
+                </span>
+                <span style={{ color: 'var(--primary)' }}>
+                  합계금액{' '}
+                  {formatMoney(
+                    draftLines.reduce((s, l) => s + l.supplyAmountKrw, 0) +
+                      Math.round(draftLines.reduce((s, l) => s + l.supplyAmountKrw, 0) * 0.1)
+                  )}
+                </span>
+              </div>
             </div>
           )}
         </SectionPanel>

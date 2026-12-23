@@ -327,6 +327,21 @@ export const TARGET_TABLE_KO_LABELS: Record<string, string> = {
   fl_users: '인사 원장',
 };
 
+export const MOVEMENT_TYPE_KO_LABELS: Record<FlStockMovement['movementType'], string> = {
+  INBOUND: '매입입고',
+  ACCOUNT_TRANSFER: '계정대체',
+  TRADE_RESERVE: '출고예약',
+  TRADE_OUTBOUND: '판매출고',
+  TRADE_RETURN: '반품입고',
+  RENTAL_OUTBOUND: '렌탈출고',
+  RENTAL_RETURN: '렌탈반납',
+  EXCHANGE_OUT: '교환출고',
+  EXCHANGE_IN: '교환입고',
+  REPAIR_OUT: '정비투입',
+  INTERNAL_USE: '자체사용',
+  DISPOSAL: '폐기',
+};
+
 const UNIFIED_STATUS_KO_MAP: Record<string, string> = {
   ...CURRENCY_KO_LABELS,
   ...EMPLOYMENT_STATUS_LABELS,
@@ -346,6 +361,7 @@ const UNIFIED_STATUS_KO_MAP: Record<string, string> = {
   ...LEASE_STATUS_KO_LABELS,
   ...APPROVAL_STATUS_KO_LABELS,
   ...ACTION_CODE_KO_LABELS,
+  ...MOVEMENT_TYPE_KO_LABELS,
   ACTIVE: '진행중',
   COMPLETED: '이행완료',
 };

@@ -22,12 +22,12 @@ import {
 } from '../../types/domain';
 import { matchesKoreanQuery } from '../../utils/hangulSearch';
 
-const ITEM_CATEGORIES: ItemCategory[] = ['완제품', '어태치먼트', '부품', '소모품'];
+const ITEM_CATEGORIES: ItemCategory[] = ['완제품', '부품', '소모품', '공구'];
 const CATEGORY_PRIORITY: Record<ItemCategory, number> = {
   완제품: 0,
-  어태치먼트: 1,
-  부품: 2,
-  소모품: 3,
+  부품: 1,
+  소모품: 2,
+  공구: 3,
 };
 
 const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ domainMode }) => {
@@ -71,14 +71,16 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
 
   const summaryCounts = useMemo(() => {
     let equip = 0;
-    let attach = 0;
     let parts = 0;
+    let consumables = 0;
+    let tools = 0;
     for (const it of filtered) {
       if (it.itemCategory === '완제품') equip++;
-      else if (it.itemCategory === '어태치먼트') attach++;
-      else parts++;
+      else if (it.itemCategory === '부품') parts++;
+      else if (it.itemCategory === '소모품') consumables++;
+      else if (it.itemCategory === '공구') tools++;
     }
-    return { equip, attach, parts };
+    return { equip, parts, consumables, tools };
   }, [filtered]);
 
   const openNew = () => {
@@ -94,6 +96,7 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
       specSummary: '',
       unitName: '대',
       standardCostKrw: 0,
+      standardLaborCostKrw: 0,
       dealerPriceKrw: 0,
       retailPriceKrw: 0,
       standardMonthlyRentalKrw: 0,
@@ -112,7 +115,7 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
         return { ...prev, itemCategory: nextCat };
       }
       const nextMgmt: ManagementType = nextCat === '완제품' ? 'SERIAL' : 'LOT';
-      const nextUnit = nextCat === '완제품' ? '대' : nextCat === '어태치먼트' ? '식' : 'EA';
+      const nextUnit = nextCat === '완제품' ? '대' : 'EA';
       return { ...prev, itemCategory: nextCat, managementType: nextMgmt, unitName: nextUnit };
     });
   };
@@ -140,6 +143,10 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
         specSummary: editing.specSummary || null,
         unitName: editing.unitName || 'EA',
         standardCostKrw: Math.round(Number(editing.standardCostKrw || 0)),
+        standardLaborCostKrw:
+          (editing.itemCategory || '완제품') === '부품'
+            ? Math.round(Number(editing.standardLaborCostKrw || 0))
+            : 0,
         // 유통 화면에서는 렌탈 단가·상각 속성을 보존하고, 렌탈 화면에서는 유통 판매가를 보존한다.
         dealerPriceKrw: Math.round(Number(editing.dealerPriceKrw || 0)),
         retailPriceKrw: Math.round(Number(editing.retailPriceKrw || 0)),
@@ -291,6 +298,18 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
             sortValue: (r) => Number(r.retailPriceKrw || 0),
             render: (r) => formatMoney(r.retailPriceKrw, { salesSensitive: true }),
           },
+          {
+            key: 'standardLaborCostKrw',
+            header: '표준 공임',
+            width: 110,
+            align: 'right',
+            sortable: true,
+            sortValue: (r) => Number(r.standardLaborCostKrw || 0),
+            render: (r) =>
+              r.itemCategory === '부품' || Number(r.standardLaborCostKrw || 0) > 0
+                ? formatMoney(Number(r.standardLaborCostKrw || 0))
+                : '-',
+          },
         ] as GridColumn<FlItemMaster>[])
       : ([
           {
@@ -424,11 +443,9 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
             tone: 'primary',
           },
           { label: '완제품', value: `${summaryCounts.equip.toLocaleString('ko-KR')}종` },
-          { label: '어태치먼트', value: `${summaryCounts.attach.toLocaleString('ko-KR')}종` },
-          {
-            label: isTrade ? '부품·소모품' : '정비부품·소모품',
-            value: `${summaryCounts.parts.toLocaleString('ko-KR')}종`,
-          },
+          { label: '부품', value: `${summaryCounts.parts.toLocaleString('ko-KR')}종` },
+          { label: '소모품', value: `${summaryCounts.consumables.toLocaleString('ko-KR')}종` },
+          { label: '공구', value: `${summaryCounts.tools.toLocaleString('ko-KR')}종` },
         ]}
         balanced
         balanceMessage={isTrade ? '유통 품목 원장 정상' : '렌탈 품목 원장 정상'}
@@ -538,7 +555,14 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
             </div>
 
             {isTrade ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-field-grid-gap)' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns:
+                    editing.itemCategory === '부품' ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)',
+                  gap: 'var(--space-field-grid-gap)',
+                }}
+              >
                 <VerticalField label="표준원가">
                   <CommaNumberInput
                     value={Number(editing.standardCostKrw ?? 0)}
@@ -562,6 +586,15 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
                     min={0}
                   />
                 </VerticalField>
+                {editing.itemCategory === '부품' && (
+                  <VerticalField label="표준 공임">
+                    <CommaNumberInput
+                      value={Number(editing.standardLaborCostKrw ?? 0)}
+                      onChange={(val) => setEditing((p) => ({ ...p, standardLaborCostKrw: val }))}
+                      min={0}
+                    />
+                  </VerticalField>
+                )}
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 'var(--space-field-grid-gap)' }}>

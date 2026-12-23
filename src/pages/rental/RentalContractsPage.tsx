@@ -72,7 +72,7 @@ export const RentalContractsPage: React.FC = () => {
     const matched = datasets.itemMasters.filter(
       (i) =>
         (i.itemDomain === 'RENTAL' || i.itemDomain === 'BOTH') &&
-        (i.itemCategory === '완제품' || i.itemCategory === '어태치먼트')
+        (i.itemCategory === '완제품' || i.itemCategory === '부품')
     );
     return matched.length > 0 ? matched : datasets.itemMasters;
   }, [datasets.itemMasters]);

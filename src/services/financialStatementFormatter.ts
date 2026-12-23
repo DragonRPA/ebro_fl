@@ -234,9 +234,10 @@ export function compileFinancialStatementsFromPostings(params: {
   const fxGain = getPeriodCr('외환차익');
   const fxLoss = getPeriodDr('외환차손');
   const interestExpense = getPeriodDr('이자비용(금융리스)');
+  const internalUseExpense = getPeriodDr('소모품·공구 사용비');
 
   const nonOpIncome = fxGain;
-  const nonOpExpense = interestExpense + fxLoss;
+  const nonOpExpense = interestExpense + fxLoss + internalUseExpense;
   const netIncome = operatingIncome + nonOpIncome - nonOpExpense;
 
   // 재무상태표 구성
@@ -330,6 +331,7 @@ export function compileFinancialStatementsFromPostings(params: {
         { code: 'IS-6A', label: '6. 영업외수익 · 외환차익', amount: fxGain, indent: 1 },
         { code: 'IS-6B', label: '7-1. 영업외비용 · 금융리스 이자비용', amount: interestExpense, indent: 1 },
         { code: 'IS-6C', label: '7-2. 영업외비용 · 외환차손', amount: fxLoss, indent: 1 },
+        { code: 'IS-6D', label: '7-3. 영업외비용 · 소모품·공구 사용비', amount: internalUseExpense, indent: 1 },
         { code: 'IS-7', label: '8. 당기순이익', amount: netIncome, isSubtotal: true },
       ]
     : [
@@ -341,7 +343,8 @@ export function compileFinancialStatementsFromPostings(params: {
         { code: 'IS-4', label: '4. 판매비와관리비 (물류·운송비)', amount: sgaTotal, isSubtotal: true },
         { code: 'IS-5', label: '5. 영업이익', amount: operatingIncome, isSubtotal: true },
         { code: 'IS-6A', label: '6. 영업외수익 · 외환차익', amount: fxGain, indent: 1 },
-        { code: 'IS-6C', label: '7. 영업외비용 · 외환차손', amount: fxLoss, indent: 1 },
+        { code: 'IS-6C', label: '7-1. 영업외비용 · 외환차손', amount: fxLoss, indent: 1 },
+        { code: 'IS-6D', label: '7-2. 영업외비용 · 소모품·공구 사용비', amount: internalUseExpense, indent: 1 },
         { code: 'IS-7', label: '8. 당기순이익', amount: netIncome, isSubtotal: true },
       ];
 

@@ -162,6 +162,7 @@ export interface FlStockMovement {
     | 'EXCHANGE_OUT'
     | 'EXCHANGE_IN'
     | 'REPAIR_OUT'
+    | 'INTERNAL_USE'
     | 'DISPOSAL';
   unitId: string;
   itemId: string;
@@ -191,6 +192,9 @@ export interface QuotationLine {
   unitPriceKrw: number;
   supplyAmountKrw: number;
   optionSummary?: string;
+  includeInstallLabor?: boolean;
+  laborUnitCostKrw?: number;
+  isLaborLine?: boolean;
 }
 
 export interface FlQuotation {

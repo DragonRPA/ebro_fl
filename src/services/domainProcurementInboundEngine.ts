@@ -36,7 +36,7 @@ export async function syncRentalAssetsDepreciationInDb(asOfYm: string): Promise<
 
   for (const u of units) {
     if (u.ownershipDomain !== '렌탈자산' || u.acquisitionType === 'SUBLEASE') continue;
-    if (u.itemCategory === '부품' || u.itemCategory === '소모품') continue;
+    if (u.itemCategory === '부품' || u.itemCategory === '소모품' || u.itemCategory === '공구') continue;
     const dep = computeUnitDepreciationAsOf(u, asOfYm, asOfYm, movements);
     const prevAccum = Math.round(Number(u.accumulatedDepreciationKrw || 0));
     const prevBook = Math.round(Number(u.bookValueKrw || 0));
@@ -259,8 +259,9 @@ export async function confirmPurchaseInbound(input: CreatePurchaseInput): Promis
     };
     purchaseLines.push(lineRec);
 
-    // 부품·소모품은 렌탈 정비 목적 매입 시에도 기계장치 감가상각 대상이 아닌 유동재고(부품·소모품재고)로 귀속한다.
-    const isConsumableOrPart = l.itemCategory === '부품' || l.itemCategory === '소모품';
+    // 부품·소모품·공구는 렌탈 정비 목적 매입 시에도 기계장치 감가상각 대상이 아닌 유동재고(부품·소모품재고)로 귀속한다.
+    const isConsumableOrPart =
+      l.itemCategory === '부품' || l.itemCategory === '소모품' || l.itemCategory === '공구';
     const ownershipDomain = isConsumableOrPart
       ? '유통재고'
       : input.targetDomain === 'TRADE'
