@@ -2,8 +2,8 @@
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
   "totalFiles": 423,
-  "totalLines": 174102,
-  "totalBytes": 7342578,
+  "totalLines": 174204,
+  "totalBytes": 7347113,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -10085,8 +10085,8 @@
       "path": "src/services/documentService.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 675,
-      "bytes": 25009,
+      "lines": 777,
+      "bytes": 29544,
       "menuInfo": null,
       "exports": [
         "loadExcelJs",

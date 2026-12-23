@@ -205,91 +205,193 @@ export async function generateQuotationExcel(params: {
   const { quotation, partner, tenant, templates } = params;
   const docType: DocumentTemplateType = quotation.quoteDomain === 'TRADE' ? '견적서_유통' : '견적서_렌탈';
   const tplInfo = templates.find((t) => t.docType === docType);
-  if (!tplInfo) {
-    throw new Error(`${docType} 양식이 등록되어 있지 않습니다. 시스템 설정 > 문서 양식 · 도장 메뉴에서 양식을 먼저 등록해 주세요.`);
-  }
 
-  const ExcelJS = await loadExcelJs();
-      const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(quotation.quoteDomain === 'TRADE' ? '유통견적서' : '렌탈견적서');
-  ws.columns = [
-    { width: 8 },
-    { width: 28 },
-    { width: 20 },
-    { width: 10 },
-    { width: 16 },
-    { width: 16 },
-    { width: 20 },
-  ];
+  let wb = await loadBaseTemplateWorkbook(docType, templates);
 
-  ws.mergeCells('A1:G1');
-  ws.getCell('A1').value = quotation.quoteDomain === 'TRADE' ? '지 게 차  유 통  견 적 서' : '지 게 차  렌 탈  견 적 서';
-  ws.getCell('A1').font = { size: 16, bold: true };
-  ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
-  ws.getRow(1).height = 32;
+  if (wb && wb.worksheets[0]) {
+    const ws = wb.worksheets[0];
+    const headerNoteText = tplInfo?.headerNote || '';
+    const footerNoteText = tplInfo?.footerNote || '';
+    const memoText = quotation.memo || '';
 
-  ws.getCell('A3').value = '견적번호';
-  ws.getCell('B3').value = quotation.quoteNo;
-  ws.getCell('D3').value = '공급자 상호';
-  ws.getCell('E3').value = tenant.corporateName;
+    const tokens: Record<string, string> = {
+      '{Today}': quotation.quoteDate,
+      '{작성일자}': quotation.quoteDate,
+      '{견적번호}': quotation.quoteNo,
+      '{견적일자}': quotation.quoteDate,
+      '{유효기한}': quotation.validUntil,
+      '{거래처명}': quotation.partnerName,
+      '{고객상호}': quotation.partnerName,
+      '{고객명}': quotation.partnerName,
+      '{사업자등록번호}': partner?.bizRegNo || '',
+      '{고객사업자등록번호}': partner?.bizRegNo || '',
+      '{대표자}': partner?.representative || '',
+      '{고객대표}': partner?.representative || '',
+      '{고객주소}': partner?.address || '',
+      '{고객전화}': partner?.phone || '',
+      '{테넌트상호}': tenant.corporateName,
+      '{테넌트사업자등록번호}': tenant.businessNumber,
+      '{테넌트대표}': tenant.representativeName,
+      '{테넌트주소}': tenant.businessAddress,
+      '{테넌트업태}': tenant.businessCategory,
+      '{테넌트종목}': tenant.businessItem,
+      '{테넌트전화}': tenant.tel,
+      '{테넌트팩스}': tenant.fax,
+      '{테넌트이메일}': tenant.taxEmail,
+      '{영업담당자}': quotation.salespersonName || tenant.representativeName,
+      '{영업담당자연락처}': tenant.tel,
+      '{임대개월수}': String(quotation.rentalMonths || 1),
+      '{공급가액}': quotation.supplyAmountKrw.toLocaleString('ko-KR'),
+      '{부가세}': quotation.vatAmountKrw.toLocaleString('ko-KR'),
+      '{합계금액}': quotation.totalAmountKrw.toLocaleString('ko-KR'),
+      '{특약}': `${headerNoteText} ${memoText}`.trim(),
+      '{비고}': memoText,
+      '{머리글}': headerNoteText,
+      '{바닥글}': footerNoteText,
+      '주식회사 기연리프트': tenant.corporateName,
+      기연리프트: tenant.displayName,
+    };
 
-  ws.getCell('A4').value = '수신 거래처';
-  ws.getCell('B4').value = quotation.partnerName;
-  ws.getCell('D4').value = '사업자번호';
-  ws.getCell('E4').value = tenant.businessNumber;
+    // 번호 기반 품목 토큰({품명1}~{품명20} 등) 치환 지원
+    for (let i = 0; i < 20; i++) {
+      const idx = i + 1;
+      const line = quotation.lines[i];
+      tokens[`{순번${idx}}`] = line ? String(idx) : '';
+      tokens[`{품명${idx}}`] = line ? line.itemName : '';
+      tokens[`{규격${idx}}`] = line ? line.optionSummary || line.sku : '';
+      tokens[`{수량${idx}}`] = line ? line.qty.toLocaleString('ko-KR') : '';
+      tokens[`{단가${idx}}`] = line ? line.unitPriceKrw.toLocaleString('ko-KR') : '';
+      tokens[`{공급가액${idx}}`] = line ? line.supplyAmountKrw.toLocaleString('ko-KR') : '';
+    }
 
-  ws.getCell('A5').value = '견적일자';
-  ws.getCell('B5').value = quotation.quoteDate;
-  ws.getCell('D5').value = '대표자';
-  ws.getCell('E5').value = `${tenant.representativeName} (인)`;
-
-  ws.getCell('A6').value = '유효기한';
-  ws.getCell('B6').value = quotation.validUntil;
-  ws.getCell('D6').value = '수신처 사업자';
-  ws.getCell('E6').value = partner?.bizRegNo || '-';
-
-  const headerRow = ws.getRow(8);
-  headerRow.values = ['순번', '품명', '규격·옵션', '수량', '단가', '공급가액', '비고'];
-  headerRow.eachCell((cell) => {
-    cell.font = { bold: true };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F4F8' } };
-    cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
-  });
-
-  quotation.lines.forEach((line, idx) => {
-    const r = ws.getRow(9 + idx);
-    r.values = [
-      idx + 1,
-      line.itemName,
-      line.optionSummary || line.sku,
-      line.qty,
-      line.unitPriceKrw,
-      line.supplyAmountKrw,
-      quotation.quoteDomain === 'RENTAL' ? `${quotation.rentalMonths}개월 월임대료` : '납품조건',
-    ];
-    r.getCell(5).numFmt = '#,##0';
-    r.getCell(6).numFmt = '#,##0';
-    r.eachCell((c) => {
-      c.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+    // 반복 품목 마커({품명})가 있는 경우 해당 행부터 품목 목록 자동 채우기
+    let markerRowIdx = -1;
+    ws.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      if (markerRowIdx !== -1) return;
+      row.eachCell({ includeEmpty: false }, (cell) => {
+        if (typeof cell.value === 'string' && cell.value.includes('{품명}')) {
+          markerRowIdx = rowNumber;
+        }
+      });
     });
-  });
 
-  const sumRowIdx = 10 + quotation.lines.length;
-  ws.getCell(`D${sumRowIdx}`).value = '공급가액';
-  ws.getCell(`E${sumRowIdx}`).value = quotation.supplyAmountKrw;
-  ws.getCell(`E${sumRowIdx}`).numFmt = '#,##0';
-  ws.getCell(`D${sumRowIdx + 1}`).value = '부가세';
-  ws.getCell(`E${sumRowIdx + 1}`).value = quotation.vatAmountKrw;
-  ws.getCell(`E${sumRowIdx + 1}`).numFmt = '#,##0';
-  ws.getCell(`D${sumRowIdx + 2}`).value = '합계금액';
-  ws.getCell(`E${sumRowIdx + 2}`).value = quotation.totalAmountKrw;
-  ws.getCell(`E${sumRowIdx + 2}`).numFmt = '#,##0';
+    if (markerRowIdx !== -1) {
+      const templateRow = ws.getRow(markerRowIdx);
+      const colTemplates: { col: number; text: string }[] = [];
+      templateRow.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+        if (typeof cell.value === 'string') {
+          colTemplates.push({ col: colNumber, text: cell.value });
+        }
+      });
+      quotation.lines.forEach((line, idx) => {
+        const targetRow = ws.getRow(markerRowIdx + idx);
+        const lineTokens: Record<string, string> = {
+          '{순번}': String(idx + 1),
+          '{품명}': line.itemName,
+          '{규격}': line.optionSummary || line.sku,
+          '{옵션}': line.optionSummary || '',
+          '{수량}': line.qty.toLocaleString('ko-KR'),
+          '{단가}': line.unitPriceKrw.toLocaleString('ko-KR'),
+          '{행공급가액}': line.supplyAmountKrw.toLocaleString('ko-KR'),
+        };
+        for (const ct of colTemplates) {
+          let val = ct.text;
+          for (const [k, v] of Object.entries(lineTokens)) {
+            if (val.includes(k)) val = val.split(k).join(v);
+          }
+          targetRow.getCell(ct.col).value = val;
+        }
+      });
+    }
 
-  if (tplInfo?.headerNote || quotation.memo) {
-    ws.getCell(`A${sumRowIdx + 4}`).value = `특약·비고: ${tplInfo?.headerNote || ''} ${quotation.memo || ''}`.trim();
+    applyTokenReplacements(ws, tokens);
+    await embedCorporateStamp(wb, ws, tenant, 5.2, 3.2);
+  } else {
+    const ExcelJS = await loadExcelJs();
+    wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet(quotation.quoteDomain === 'TRADE' ? '유통견적서' : '렌탈견적서');
+    ws.columns = [
+      { width: 8 },
+      { width: 28 },
+      { width: 20 },
+      { width: 10 },
+      { width: 16 },
+      { width: 16 },
+      { width: 20 },
+    ];
+
+    ws.mergeCells('A1:G1');
+    ws.getCell('A1').value = quotation.quoteDomain === 'TRADE' ? '지 게 차  유 통  견 적 서' : '지 게 차  렌 탈  견 적 서';
+    ws.getCell('A1').font = { size: 16, bold: true };
+    ws.getCell('A1').alignment = { horizontal: 'center', vertical: 'middle' };
+    ws.getRow(1).height = 32;
+
+    ws.getCell('A3').value = '견적번호';
+    ws.getCell('B3').value = quotation.quoteNo;
+    ws.getCell('D3').value = '공급자 상호';
+    ws.getCell('E3').value = tenant.corporateName;
+
+    ws.getCell('A4').value = '수신 거래처';
+    ws.getCell('B4').value = quotation.partnerName;
+    ws.getCell('D4').value = '사업자번호';
+    ws.getCell('E4').value = tenant.businessNumber;
+
+    ws.getCell('A5').value = '견적일자';
+    ws.getCell('B5').value = quotation.quoteDate;
+    ws.getCell('D5').value = '대표자';
+    ws.getCell('E5').value = `${tenant.representativeName} (인)`;
+
+    ws.getCell('A6').value = '유효기한';
+    ws.getCell('B6').value = quotation.validUntil;
+    ws.getCell('D6').value = '수신처 사업자';
+    ws.getCell('E6').value = partner?.bizRegNo || '-';
+
+    const headerRow = ws.getRow(8);
+    headerRow.values = ['순번', '품명', '규격·옵션', '수량', '단가', '공급가액', '비고'];
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F4F8' } };
+      cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+    });
+
+    quotation.lines.forEach((line, idx) => {
+      const r = ws.getRow(9 + idx);
+      r.values = [
+        idx + 1,
+        line.itemName,
+        line.optionSummary || line.sku,
+        line.qty,
+        line.unitPriceKrw,
+        line.supplyAmountKrw,
+        quotation.quoteDomain === 'RENTAL' ? `${quotation.rentalMonths}개월 월임대료` : '납품조건',
+      ];
+      r.getCell(5).numFmt = '#,##0';
+      r.getCell(6).numFmt = '#,##0';
+      r.eachCell((c) => {
+        c.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+      });
+    });
+
+    const sumRowIdx = 10 + quotation.lines.length;
+    ws.getCell(`D${sumRowIdx}`).value = '공급가액';
+    ws.getCell(`E${sumRowIdx}`).value = quotation.supplyAmountKrw;
+    ws.getCell(`E${sumRowIdx}`).numFmt = '#,##0';
+    ws.getCell(`D${sumRowIdx + 1}`).value = '부가세';
+    ws.getCell(`E${sumRowIdx + 1}`).value = quotation.vatAmountKrw;
+    ws.getCell(`E${sumRowIdx + 1}`).numFmt = '#,##0';
+    ws.getCell(`D${sumRowIdx + 2}`).value = '합계금액';
+    ws.getCell(`E${sumRowIdx + 2}`).value = quotation.totalAmountKrw;
+    ws.getCell(`E${sumRowIdx + 2}`).numFmt = '#,##0';
+
+    if (tplInfo?.headerNote || quotation.memo) {
+      ws.getCell(`A${sumRowIdx + 4}`).value = `특약·비고: ${tplInfo?.headerNote || ''} ${quotation.memo || ''}`.trim();
+    }
+    if (tplInfo?.footerNote) {
+      ws.getCell(`A${sumRowIdx + 5}`).value = tplInfo.footerNote;
+    }
+
+    await embedCorporateStamp(wb, ws, tenant, 5.2, 3.2);
   }
-
-  await embedCorporateStamp(wb, ws, tenant, 5.2, 3.2);
 
   const ab = (await wb.xlsx.writeBuffer()) as ArrayBuffer;
   const bytes = new Uint8Array(ab);

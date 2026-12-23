@@ -14,7 +14,7 @@
 | 항목 | 집계 수치 | 설명 |
 |:---|---:|:---|
 | 총 활성 코드 파일 수 | 423개 | 빌드 산출물(dist), 외부 모델, node_modules 제외 전수 스캔 |
-| 총 소스 라인 / 용량 | 174,102줄 / 7.00 MB | AST 및 다중 언어 파서 기준 실측 |
+| 총 소스 라인 / 용량 | 174,204줄 / 7.01 MB | AST 및 다중 언어 파서 기준 실측 |
 | 초대형 모듈 (GOD_FILE) | 11개 | 1,500줄 이상 또는 80KB 초과 분할 우선 대상 |
 | 대형 모듈 (LARGE_FILE) | 22개 | 800줄~1,499줄 비대화 주의 대상 |
 | src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 5개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
@@ -115,8 +115,8 @@
 | `vite.config.ts` | 4 | 4 | - | Vite 8 Oxc·Rolldown 불변 벤더청크(vendor-react·vendor-supabase) 분리 빌드(포트 5174, 소스맵·콘솔 제거) 및 로컬 R2·국세청·환율·OCR·팝빌 미들웨어 설정 |
 | `scripts/seed_full_organic_fl_data.cjs` | 3 | 3 | - | eBroFL 전 도메인(매입·통관·수주·출고·렌탈·리스·정비·청구·수납) 유기적 실무 데이터셋 적재 및 대차 0원 검증 스크립트 |
 | `scripts/verify_full_organic_erp.cjs` | 3 | 3 | - | 전 원장 실데이터 기반 domainEngine 및 financialStatementEngine 대차·현금 0원 보존 법칙 검증 스크립트 |
-| `src/components/UiPrimitives.tsx` | 4 | 0 | `xlsx` | 공통 UI 프리미티브(VerticalField, 250행 점진 윈도잉·3단 정렬·동적 XLSX DataGrid, Memo StatusBadge, ConservationBar, ModalDialog) |
 | `src/services/documentService.ts` | 3 | 0 | `exceljs` | 동적 ExcelJS 기반 견적서·계약서·거래명세서 생성, 직인 합성 및 로컬 에이전트 PDF 변환·이메일 발송 서비스 |
+| `src/components/UiPrimitives.tsx` | 4 | 0 | `xlsx` | 공통 UI 프리미티브(VerticalField, 250행 점진 윈도잉·3단 정렬·동적 XLSX DataGrid, Memo StatusBadge, ConservationBar, ModalDialog) |
 | `src/services/catalogSpecDocumentService.ts` | 3 | 0 | `pdf-lib` | 제원 카탈로그 단건·비교표·호환부품·패키지 견적 Excel(ExcelJS) 및 PDF(pdf-lib) 문서 생성 전용 서비스 |
 | `src/pages/hr/hrHelpers.ts` | 4 | 0 | `exceljs` | 조직도 트리 정렬, 주민번호 마스킹, 스캔 첨부 및 동적 ExcelJS 임직원 내보내기 헬퍼 |
 | `src/pages/master/CatalogSubTabs.tsx` | 7 | 1 | - | 제원 카탈로그 멀티 기종 VDI 2198 비교표 및 클릭 시점 동적 비교표 엑셀·PDF 내보내기 지연로딩 탭 컴포넌트 |
@@ -274,7 +274,7 @@
 | `src/services/agentTransportCore.ts` | 526줄 (20.6KB) | - | `EXPECTED_AGENT_VERSION, EXPECTED_CORE_HASH, DEFAULT_GITHUB_RELEASE_BASE_URL, DEFAULT_CF_R2_BASE_URL, AGENT_INSTALLER_BASE_URL, AGENT_EXE_URL 외 35` | Out:0 / In:2 | 로컬 에이전트(포트 5175) 루프백·확장프록시 전송 계층, 설치 URL 생성 및 전역 상태 버스 코어 모듈 |
 | `src/services/businessLicenseOcrService.ts` | 323줄 (10.2KB) | - | `setR2TenantContext, BusinessLicenseOcrResult, uploadBusinessLicenseImageToR2, formatBizRegNo, uploadBankbookImageToR2, BankbookOcrResult 외 2` | Out:2 / In:1 · 동적패키지:pdfjs-dist | 사업자등록증·통장사본 이미지 및 동적 PDF 렌더링 Vision OCR 추출 및 Cloudflare R2 증빙 업로드 서비스 |
 | `src/services/catalogSpecDocumentService.ts` | 637줄 (23.6KB) | - | `generateModelSpecExcel, generateCompareSpecsExcel, downloadPdfFile, generateCompareSpecsPdf, generateModelSpecPdf` | Out:3 / In:2 · 동적패키지:pdf-lib | 제원 카탈로그 단건·비교표·호환부품·패키지 견적 Excel(ExcelJS) 및 PDF(pdf-lib) 문서 생성 전용 서비스 |
-| `src/services/documentService.ts` | 675줄 (24.4KB) | - | `loadExcelJs, generateQuotationExcel, generateContractExcel, generateTransactionStatementExcel, downloadExcelFile, openExcelInAgent 외 2` | Out:3 / In:7 · 동적패키지:exceljs | 동적 ExcelJS 기반 견적서·계약서·거래명세서 생성, 직인 합성 및 로컬 에이전트 PDF 변환·이메일 발송 서비스 |
+| `src/services/documentService.ts` | 777줄 (28.9KB) | - | `loadExcelJs, generateQuotationExcel, generateContractExcel, generateTransactionStatementExcel, downloadExcelFile, openExcelInAgent 외 2` | Out:3 / In:7 · 동적패키지:exceljs | 동적 ExcelJS 기반 견적서·계약서·거래명세서 생성, 직인 합성 및 로컬 에이전트 PDF 변환·이메일 발송 서비스 |
 | `src/services/domainAftercareMaintEngine.ts` | 300줄 (10.3KB) | - | `recordTradeAftercare, recordRentalMaintenance` | Out:3 / In:1 · DB:fl_ap_payables,fl_asset_events,fl_inventory_units,fl_rental_maintenances(+2) | 유통 사후처리(정비중개·반품환불·반품교환) 및 렌탈 정비 원가·재고차감·이력 기록 전용 엔진 |
 | `src/services/domainEngine.ts` | 6줄 (0.2KB) | - | `-` | Out:5 / In:3 | 분할된 도메인·재무수학·조달·입출고·인사·부트스트랩 서브엔진 통합 재노출(Barrel) 파사드 |
 | `src/services/domainFulfillmentEngine.ts` | 665줄 (22.3KB) | HIGH_COUPLING_HUB | `allocateNextFulfillmentNos, executeAccountTransfer, recordInternalConsumption, completeFulfillment, executeRentalExchange` | Out:4 / In:10 · DB:fl_asset_events,fl_contract_lines,fl_contracts,fl_fulfillments(+2) | 출고채번, 계정대체, 유통·렌탈 입출고 실행완료, 렌탈 교환(EXCHANGE) 및 사후정비 엔진 재노출(Barrel) |
