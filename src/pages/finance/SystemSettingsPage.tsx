@@ -10,6 +10,12 @@ import {
   testTenantOcrConnection,
 } from '../../services/tenantOcrConfigService';
 import {
+  createYardRecord,
+  deleteYardRecord,
+  setMainYardRecord,
+  updateYardRecord,
+} from '../../services/yardService';
+import {
   SectionPanel,
   StatusBadge,
   VerticalField,
@@ -20,6 +26,7 @@ import {
   getDocTypesForTenant,
   type DocumentTemplateType,
   type FlDocumentTemplate,
+  type FlYard,
   type OcrEngineType,
   type TenantOcrConfig,
 } from '../../types/domain';
@@ -57,6 +64,109 @@ export const SystemSettingsPage: React.FC = () => {
     message: string;
     testedAt: string;
   } | null>(null);
+
+  const [editingYardId, setEditingYardId] = useState<string | null>(null);
+  const [yardCodeInput, setYardCodeInput] = useState('');
+  const [yardNameInput, setYardNameInput] = useState('');
+  const [yardAddrInput, setYardAddrInput] = useState('');
+  const [yardMemoInput, setYardMemoInput] = useState('');
+  const [yardIsMainInput, setYardIsMainInput] = useState(false);
+  const [yardBusy, setYardBusy] = useState(false);
+
+  const sortedYards = useMemo(
+    () =>
+      [...datasets.yards].sort((a, b) => {
+        if (a.isMain !== b.isMain) return a.isMain ? -1 : 1;
+        return (a.yardCode || '').localeCompare(b.yardCode || '', 'ko');
+      }),
+    [datasets.yards]
+  );
+
+  const resetYardForm = () => {
+    setEditingYardId(null);
+    setYardCodeInput('');
+    setYardNameInput('');
+    setYardAddrInput('');
+    setYardMemoInput('');
+    setYardIsMainInput(false);
+  };
+
+  const handleStartEditYard = (y: FlYard) => {
+    setEditingYardId(y.id);
+    setYardCodeInput(y.yardCode || '');
+    setYardNameInput(y.name || '');
+    setYardAddrInput(y.address || '');
+    setYardMemoInput(y.memo || '');
+    setYardIsMainInput(Boolean(y.isMain));
+  };
+
+  const handleSaveYard = async () => {
+    if (!canEdit) return;
+    setYardBusy(true);
+    try {
+      if (editingYardId) {
+        const target = datasets.yards.find((y) => y.id === editingYardId);
+        if (!target) return;
+        await updateYardRecord({
+          yard: target,
+          yardCode: yardCodeInput,
+          name: yardNameInput,
+          address: yardAddrInput,
+          isMain: yardIsMainInput,
+          isActive: true,
+          memo: yardMemoInput,
+          existingYards: datasets.yards,
+        });
+        notifyToast('주기장 정보 수정 완료', 'success');
+      } else {
+        await createYardRecord({
+          tenantId: tenantProfile.id || DEFAULT_TENANT_ID,
+          yardCode: yardCodeInput,
+          name: yardNameInput,
+          address: yardAddrInput,
+          isMain: yardIsMainInput,
+          memo: yardMemoInput,
+          existingYards: datasets.yards,
+        });
+        notifyToast('신규 주기장 등록 완료', 'success');
+      }
+      resetYardForm();
+      await refreshAll();
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '주기장 저장 실패', 'error');
+    } finally {
+      setYardBusy(false);
+    }
+  };
+
+  const handleSetMainYard = async (y: FlYard) => {
+    if (!canEdit || y.isMain) return;
+    setYardBusy(true);
+    try {
+      await setMainYardRecord(y.id);
+      await refreshAll();
+      notifyToast(`${y.name} 주 주기장 지정 완료`, 'success');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '주 주기장 변경 실패', 'error');
+    } finally {
+      setYardBusy(false);
+    }
+  };
+
+  const handleDeleteYard = async (y: FlYard) => {
+    if (!canEdit) return;
+    setYardBusy(true);
+    try {
+      await deleteYardRecord(y);
+      if (editingYardId === y.id) resetYardForm();
+      await refreshAll();
+      notifyToast(`${y.name} 삭제 완료`, 'success');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '주기장 삭제 실패', 'error');
+    } finally {
+      setYardBusy(false);
+    }
+  };
 
   useEffect(() => {
     let alive = true;
@@ -606,6 +716,168 @@ export const SystemSettingsPage: React.FC = () => {
             <span style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>{ocrTestResult.testedAt}</span>
           </div>
         )}
+      </SectionPanel>
+
+      <SectionPanel
+        title={`주기장 마스터 · ${sortedYards.length}곳`}
+        rightSlot={
+          editingYardId ? (
+            <button type="button" onClick={resetYardForm} style={actionBtnStyle('secondary', true)}>
+              편집 취소
+            </button>
+          ) : undefined
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-stack-gap)' }}>
+          {canEdit && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '110px 160px 1.6fr 1fr 125px auto',
+                gap: 'var(--space-field-grid-gap)',
+                alignItems: 'end',
+              }}
+            >
+              <VerticalField label="주기장 코드" minWidth={0}>
+                <input
+                  type="text"
+                  value={yardCodeInput}
+                  onChange={(e) => setYardCodeInput(e.target.value)}
+                  placeholder="자동 채번"
+                  style={controlInputStyle}
+                />
+              </VerticalField>
+              <VerticalField label="주기장 명칭" minWidth={0} required>
+                <input
+                  type="text"
+                  value={yardNameInput}
+                  onChange={(e) => setYardNameInput(e.target.value)}
+                  placeholder="예: 화성 제2주기장"
+                  style={controlInputStyle}
+                />
+              </VerticalField>
+              <VerticalField label="주소" minWidth={0}>
+                <input
+                  type="text"
+                  value={yardAddrInput}
+                  onChange={(e) => setYardAddrInput(e.target.value)}
+                  placeholder={tenantProfile.businessAddress || '주기장 주소 입력'}
+                  style={controlInputStyle}
+                />
+              </VerticalField>
+              <VerticalField label="비고" minWidth={0}>
+                <input
+                  type="text"
+                  value={yardMemoInput}
+                  onChange={(e) => setYardMemoInput(e.target.value)}
+                  style={controlInputStyle}
+                />
+              </VerticalField>
+              <VerticalField label="주 주기장" minWidth={0}>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    height: 'var(--space-control-h)',
+                    padding: '0 var(--space-control-pad-x)',
+                    borderRadius: '6px',
+                    border: '1px solid var(--border-color)',
+                    backgroundColor: 'var(--bg-card)',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={yardIsMainInput}
+                    onChange={(e) => setYardIsMainInput(e.target.checked)}
+                  />
+                  <span>주 주기장</span>
+                </label>
+              </VerticalField>
+              <button
+                type="button"
+                disabled={yardBusy}
+                onClick={handleSaveYard}
+                style={actionBtnStyle('primary')}
+              >
+                {yardBusy ? '저장 중' : editingYardId ? '주기장 저장' : '주기장 추가'}
+              </button>
+            </div>
+          )}
+
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
+              <thead>
+                <tr style={{ backgroundColor: 'var(--bg-header)', borderBottom: '1px solid var(--border-color)' }}>
+                  <th style={{ padding: '7px 8px', textAlign: 'center', whiteSpace: 'nowrap', width: '95px' }}>구분</th>
+                  <th style={{ padding: '7px 8px', textAlign: 'left', whiteSpace: 'nowrap', width: '105px' }}>코드</th>
+                  <th style={{ padding: '7px 8px', textAlign: 'left', whiteSpace: 'nowrap', width: '165px' }}>주기장 명칭</th>
+                  <th style={{ padding: '7px 8px', textAlign: 'left', whiteSpace: 'nowrap' }}>주소</th>
+                  <th style={{ padding: '7px 8px', textAlign: 'left', whiteSpace: 'nowrap', width: '160px' }}>비고</th>
+                  {canEdit && (
+                    <th style={{ padding: '7px 8px', textAlign: 'center', whiteSpace: 'nowrap', width: '210px' }}>관리</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {sortedYards.map((y) => (
+                  <tr key={y.id} style={{ borderBottom: '1px solid var(--table-row-border)' }}>
+                    <td style={{ padding: '6px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                      <StatusBadge
+                        label={y.isMain ? '주 주기장' : '보조 주기장'}
+                        tone={y.isMain ? 'primary' : 'neutral'}
+                      />
+                    </td>
+                    <td style={{ padding: '6px 8px', whiteSpace: 'nowrap', fontWeight: 600 }}>{y.yardCode}</td>
+                    <td style={{ padding: '6px 8px', whiteSpace: 'nowrap', fontWeight: 700 }}>{y.name}</td>
+                    <td style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>{y.address || '-'}</td>
+                    <td style={{ padding: '6px 8px', whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>
+                      {y.memo || '-'}
+                    </td>
+                    {canEdit && (
+                      <td style={{ padding: '6px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', gap: '4px' }}>
+                          {!y.isMain && (
+                            <button
+                              type="button"
+                              disabled={yardBusy}
+                              onClick={() => handleSetMainYard(y)}
+                              style={actionBtnStyle('secondary', true)}
+                            >
+                              주 지정
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={yardBusy}
+                            onClick={() => handleStartEditYard(y)}
+                            style={actionBtnStyle('secondary', true)}
+                          >
+                            수정
+                          </button>
+                          {!y.isMain && (
+                            <button
+                              type="button"
+                              disabled={yardBusy}
+                              onClick={() => handleDeleteYard(y)}
+                              style={actionBtnStyle('danger', true)}
+                            >
+                              삭제
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </SectionPanel>
     </div>
   );

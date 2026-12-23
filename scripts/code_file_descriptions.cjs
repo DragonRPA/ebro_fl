@@ -519,6 +519,8 @@ const FILE_DESCRIPTIONS = {
   'supabase/migrations/20261223_fl_users_webapp_permissions.sql': '사용자별 웹앱 접속 허용(webapp_enabled) 및 기능별 권한(webapp_permissions JSONB) 컬럼 추가 마이그레이션 DDL',
   'src/services/webappPermissionService.ts': '모바일 웹앱 7대 기능 정의, 티어 기본값·개인별 권한 판정 및 DB 저장 서비스',
   'src/mobile/MobileWebAppShell.tsx': '모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트',
+  'supabase/migrations/20261223_fl_yards_master.sql': '테넌트별 주기장 마스터 테이블(fl_yards) 생성 및 본사 사업장 기본 주 주기장 시드 마이그레이션 DDL',
+  'src/services/yardService.ts': '테넌트별 주기장 마스터 기본 주 주기장 자동 시드, 조회, 등록·수정·주 주기장 변경·삭제 서비스',
 };
 
 module.exports = {

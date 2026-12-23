@@ -6,6 +6,7 @@ import {
   snakeToCamelRow,
 } from './supabase';
 import { ensureFlTenantBootstrapped } from '../services/tenantBootstrapService';
+import { ensureTenantDefaultMainYard } from '../services/yardService';
 import { decryptSecret } from '../utils/cryptoVault';
 import {
   ALL_FL_PAGE_IDS,
@@ -41,6 +42,7 @@ import {
   type FlTradeAftercareCase,
   type FlUser,
   type FlUserPermission,
+  type FlYard,
   type TenantProfile,
   type TierLevel,
 } from '../types/domain';
@@ -56,6 +58,7 @@ export function getTenantSessionStorageKey(tenantId: string): string {
 
 export interface FlDatasets {
   departments: FlDepartment[];
+  yards: FlYard[];
   users: FlUser[];
   userPermissions: FlUserPermission[];
   approvalPolicies: FlApprovalPolicy[];
@@ -89,6 +92,7 @@ export interface FlDatasets {
 
 export const EMPTY_DATASETS: FlDatasets = {
   departments: [],
+  yards: [],
   users: [],
   userPermissions: [],
   approvalPolicies: [],
@@ -371,6 +375,7 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
     flsRes,
     flschRes,
     hrHistRes,
+    yardsRes,
   ] = await Promise.all([
     selectAllFlRows('departments', { orderCol: 'id' }),
     selectAllFlRows('users', { orderCol: 'tier_level', ascending: false }),
@@ -402,7 +407,11 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
     selectAllFlRows('finance_leases', { orderCol: 'start_date', ascending: false }),
     selectAllFlRows('finance_lease_schedules', { orderCol: 'installment_no' }),
     selectAllFlRows('hr_histories', { orderCol: 'created_at', ascending: false }),
+    selectAllFlRows('yards', { orderCol: 'yard_code' }),
   ]);
+
+  const rawYards = mapRows<FlYard>(yardsRes.data);
+  const yards = await ensureTenantDefaultMainYard(resolvedProfile, rawYards);
 
   const hrHistories = mapRows<FlHrHistory>(hrHistRes.data);
   const { departments: depts, users } = parseDepartmentsAndUsers(deptRes.data, usrRes.data);
@@ -556,6 +565,7 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
 
   return {
     departments: depts,
+    yards,
     hrHistories,
     users,
     userPermissions: mapRows<FlUserPermission>(permRes.data, ['tierLevel']),

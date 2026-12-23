@@ -20,6 +20,7 @@ import {
   type ItemDomain,
   type ManagementType,
 } from '../../types/domain';
+import { buildYardNameOptions, resolveMainYardName } from '../../services/yardService';
 import { matchesKoreanQuery } from '../../utils/hangulSearch';
 
 const ITEM_CATEGORIES: ItemCategory[] = ['완제품', '부품', '소모품', '공구'];
@@ -31,7 +32,11 @@ const CATEGORY_PRIORITY: Record<ItemCategory, number> = {
 };
 
 const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ domainMode }) => {
-  const { isRentalEnabled, datasets, currentUser, formatMoney, refreshAll, notifyToast, canEditPage } = useAppShell();
+  const { isRentalEnabled, tenantProfile, datasets, currentUser, formatMoney, refreshAll, notifyToast, canEditPage } = useAppShell();
+  const defaultYardName = useMemo(
+    () => resolveMainYardName(datasets.yards, tenantProfile),
+    [datasets.yards, tenantProfile]
+  );
   const pageId = domainMode === 'TRADE' ? 'trade_item_masters' : 'rental_item_masters';
   const canEdit = canEditPage(pageId);
   const maskPrice = Boolean(currentUser?.maskSalesPrice);
@@ -103,7 +108,7 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
       standardDailyRentalKrw: 0,
       depreciationMonths: 60,
       residualValueKrw: 0,
-      warehouseLocation: '평택 주기장',
+      warehouseLocation: defaultYardName,
       isActive: true,
     });
   };
@@ -154,7 +159,7 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
         standardDailyRentalKrw: Math.round(Number(editing.standardDailyRentalKrw || 0)),
         depreciationMonths: Number(editing.depreciationMonths || 60),
         residualValueKrw: Math.round(Number(editing.residualValueKrw || 0)),
-        warehouseLocation: editing.warehouseLocation || '평택 주기장',
+        warehouseLocation: editing.warehouseLocation || defaultYardName,
         vdiSpecs: editing.vdiSpecs || [],
         mastSpecs: editing.mastSpecs || [],
         batteryOptions: editing.batteryOptions || [],
@@ -545,12 +550,19 @@ const ItemMastersWorkspace: React.FC<{ domainMode: 'TRADE' | 'RENTAL' }> = ({ do
                 />
               </VerticalField>
               <VerticalField label="보관창고">
-                <input
-                  type="text"
-                  value={editing.warehouseLocation || ''}
+                <select
+                  value={editing.warehouseLocation || defaultYardName}
                   onChange={(e) => setEditing((p) => ({ ...p, warehouseLocation: e.target.value }))}
                   style={controlInputStyle}
-                />
+                >
+                  {buildYardNameOptions(datasets.yards, editing.warehouseLocation || defaultYardName).map(
+                    (yn) => (
+                      <option key={yn} value={yn}>
+                        {yn}
+                      </option>
+                    )
+                  )}
+                </select>
               </VerticalField>
             </div>
 

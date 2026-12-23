@@ -3,6 +3,7 @@ import { useAppShell } from '../../core/AppShellContext';
 import { CommitActionButton } from '../../core/ActionCommandGateway';
 import { confirmPurchaseInbound } from '../../services/domainProcurementLeaseEngine';
 import { todayIso } from '../../services/domainMath';
+import { buildYardNameOptions, resolveMainYardName } from '../../services/yardService';
 import { resolveManagedRateForDate } from '../../utils/fxRateUtils';
 import {
   SearchableSelect,
@@ -44,8 +45,12 @@ interface DraftPurchaseLine {
  * 수입 통관 및 내수 매입 입고 등록, 환율·부대비용 원가배분과 품목 행 편집 패널을 렌더링한다.
  */
 export const PurchaseInboundFormPanel: React.FC = () => {
-  const { currentUser, isRentalEnabled, datasets, formatMoney, refreshAll, notifyToast } = useAppShell();
+  const { currentUser, tenantProfile, isRentalEnabled, datasets, formatMoney, refreshAll, notifyToast } = useAppShell();
   const today = todayIso();
+  const defaultYardName = useMemo(
+    () => resolveMainYardName(datasets.yards, tenantProfile),
+    [datasets.yards, tenantProfile]
+  );
 
   const tenantPartners = useMemo(
     () => filterPartnersForTenant(datasets.partners, isRentalEnabled),
@@ -126,7 +131,7 @@ export const PurchaseInboundFormPanel: React.FC = () => {
         foreignUnitPrice: firstItem.standardCostKrw || 10000,
         serialText: '',
         lotNo: '',
-        warehouseLocation: firstItem.warehouseLocation || '본사창고',
+        warehouseLocation: firstItem.warehouseLocation || defaultYardName,
       },
     ];
   });
@@ -190,7 +195,7 @@ export const PurchaseInboundFormPanel: React.FC = () => {
         foreignUnitPrice: item.standardCostKrw,
         serialText: '',
         lotNo: '',
-        warehouseLocation: item.warehouseLocation || '본사창고',
+        warehouseLocation: item.warehouseLocation || defaultYardName,
       },
     ]);
   };
@@ -223,7 +228,7 @@ export const PurchaseInboundFormPanel: React.FC = () => {
               itemCategory: fallbackItem.itemCategory,
               managementType: fallbackItem.managementType,
               foreignUnitPrice: fallbackItem.standardCostKrw || l.foreignUnitPrice,
-              warehouseLocation: fallbackItem.warehouseLocation || '본사창고',
+              warehouseLocation: fallbackItem.warehouseLocation || defaultYardName,
             }
       )
     );
@@ -238,7 +243,7 @@ export const PurchaseInboundFormPanel: React.FC = () => {
       itemName: item.name,
       itemCategory: item.itemCategory,
       managementType: item.managementType,
-      warehouseLocation: item.warehouseLocation || '본사창고',
+      warehouseLocation: item.warehouseLocation || defaultYardName,
     });
   };
 
@@ -309,7 +314,7 @@ export const PurchaseInboundFormPanel: React.FC = () => {
               .filter(Boolean)
           : [],
         lotNo: l.lotNo.trim() || undefined,
-        warehouseLocation: l.warehouseLocation || '본사창고',
+        warehouseLocation: l.warehouseLocation || defaultYardName,
       })),
     };
   };
@@ -562,12 +567,19 @@ export const PurchaseInboundFormPanel: React.FC = () => {
                 )}
               </VerticalField>
               <VerticalField label="입고창고" minWidth={0}>
-                <input
-                  type="text"
-                  value={l.warehouseLocation}
+                <select
+                  value={l.warehouseLocation || defaultYardName}
                   onChange={(e) => updateDraftLine(l.key, { warehouseLocation: e.target.value })}
                   style={controlInputStyle}
-                />
+                >
+                  {buildYardNameOptions(datasets.yards, l.warehouseLocation || defaultYardName).map(
+                    (yn) => (
+                      <option key={yn} value={yn}>
+                        {yn}
+                      </option>
+                    )
+                  )}
+                </select>
               </VerticalField>
               <button
                 type="button"

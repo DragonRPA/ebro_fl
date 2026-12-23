@@ -370,6 +370,19 @@ export type HrEventType =
   | '비밀번호초기화'
   | '인사정보수정';
 
+export interface FlYard {
+  id: string;
+  tenantId: string;
+  yardCode: string;
+  name: string;
+  address?: string | null;
+  isMain: boolean;
+  isActive: boolean;
+  memo?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
 export interface FlDepartment {
   id: string;
   tenantId: string;

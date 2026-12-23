@@ -255,7 +255,7 @@ export async function confirmPurchaseInbound(input: CreatePurchaseInput): Promis
       landedTotalCostKrw: lineTotalLanded,
       serialList,
       lotNo: l.lotNo || (l.managementType === 'LOT' ? `LOT-${purchaseId.slice(-6)}-${i + 1}` : null),
-      warehouseLocation: l.warehouseLocation || '평택 주기장',
+      warehouseLocation: l.warehouseLocation || '본사 주기장',
     };
     purchaseLines.push(lineRec);
 

@@ -13,11 +13,11 @@
 
 | 항목 | 집계 수치 | 설명 |
 |:---|---:|:---|
-| 총 활성 코드 파일 수 | 423개 | 빌드 산출물(dist), 외부 모델, node_modules 제외 전수 스캔 |
-| 총 소스 라인 / 용량 | 174,204줄 / 7.01 MB | AST 및 다중 언어 파서 기준 실측 |
+| 총 활성 코드 파일 수 | 425개 | 빌드 산출물(dist), 외부 모델, node_modules 제외 전수 스캔 |
+| 총 소스 라인 / 용량 | 174,776줄 / 7.03 MB | AST 및 다중 언어 파서 기준 실측 |
 | 초대형 모듈 (GOD_FILE) | 11개 | 1,500줄 이상 또는 80KB 초과 분할 우선 대상 |
-| 대형 모듈 (LARGE_FILE) | 22개 | 800줄~1,499줄 비대화 주의 대상 |
-| src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 5개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
+| 대형 모듈 (LARGE_FILE) | 23개 | 800줄~1,499줄 비대화 주의 대상 |
+| src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 6개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
 | 고결합 핵심 허브 (HIGH_COUPLING_HUB) | 10개 | 역참조(Fan-In) 8개 이상 공유 모듈 |
 | 정적 라우트 임포트 (EAGER_ROUTE_IMPORT) | 0개 | App.tsx 내 React.lazy 미적용 페이지 모듈 |
 | 동적 코드 스플리팅 호스트 | 18개 | 내부 동적 임포트 60건 · 외부 동적 패키지 임포트 6건 |
@@ -43,10 +43,10 @@
 | L04_TYPES_DATA_MANUAL | 제6장. 전사 도메인 타입 · 정적 제원/카탈로그 데이터 · 인앱 매뉴얼 레지스트리 (L04) | 14개 | L189 |
 | L05_PAGES | 제7장. 정규 28개 메뉴 도메인 페이지 스위트 (L05) | 39개 | L208 |
 | L06_COMPONENTS | 제8장. 공통 UI 프리미티브 · 레이아웃 셸 · 도메인 탭/모달 (L06) | 12개 | L252 |
-| L07_SERVICES_UTILS | 제9장. 도메인/재무제표 엔진 · 문서/OCR/국세청/에이전트 서비스 · 보안/검색 유틸리티 (L07) | 23개 | L269 |
-| L08_BACKEND_SQL_TEMPLATES | 제10장. 백엔드 서버리스 API · Edge Functions · SQL · 인쇄 양식 (L08) | 31개 | L297 |
-| L09_NATIVE_AGENTS_TOOLS | 제11장. 데스크톱 에이전트 · Python AI 코어 · 브라우저 확장 · 개발자 도구 (L09) | 51개 | L333 |
-| L10_TESTS_SCRIPTS | 제12장. 테스트(E2E·WTT·RWTT·보존법칙) · 마이그레이션 · DevOps 스크립트 (L10) | 219개 | L389 |
+| L07_SERVICES_UTILS | 제9장. 도메인/재무제표 엔진 · 문서/OCR/국세청/에이전트 서비스 · 보안/검색 유틸리티 (L07) | 24개 | L269 |
+| L08_BACKEND_SQL_TEMPLATES | 제10장. 백엔드 서버리스 API · Edge Functions · SQL · 인쇄 양식 (L08) | 32개 | L298 |
+| L09_NATIVE_AGENTS_TOOLS | 제11장. 데스크톱 에이전트 · Python AI 코어 · 브라우저 확장 · 개발자 도구 (L09) | 51개 | L335 |
+| L10_TESTS_SCRIPTS | 제12장. 테스트(E2E·WTT·RWTT·보존법칙) · 마이그레이션 · DevOps 스크립트 (L10) | 219개 | L391 |
 
 ---
 
@@ -72,10 +72,10 @@
 
 | 순위 | 파일 경로 | Fan-In (피참조 수) | Outbound | 줄수 | 주요 Export | 핵심 역할 |
 |---:|:---|---:|---:|---:|:---|:---|
-| 1 | `src/types/domain.ts` | 71 | 3 | 5 | `-` | 1단어 1뜻 전사 단일 도메인 타입(domainCoreTypes·domainLedgerTypes·domainFormatters) 통합 배럴 SSOT |
+| 1 | `src/types/domain.ts` | 72 | 3 | 5 | `-` | 1단어 1뜻 전사 단일 도메인 타입(domainCoreTypes·domainLedgerTypes·domainFormatters) 통합 배럴 SSOT |
 | 2 | `src/components/UiPrimitives.tsx` | 46 | 4 | 768 | `controlInputStyle, CommaNumberInputProps, CommaNumberInput, controlTextareaStyle, actionBtnStyle` | 공통 UI 프리미티브(VerticalField, 250행 점진 윈도잉·3단 정렬·동적 XLSX DataGrid, Memo StatusBadge, ConservationBar, ModalDialog) |
 | 3 | `src/core/AppShellContext.tsx` | 44 | 6 | 788 | `FlDatasets, ToastItem, AppShellContextValue, AppShellProvider, useAppShell` | 세션 기반 비로그인·본적재 분리 부트스트랩, 에이전트 상태 디듀플리케이션, O(1) 화면권한 맵 및 메모이즈드 셸 컨텍스트 |
-| 4 | `src/core/supabase.ts` | 30 | 1 | 233 | `DEFAULT_TENANT_ID, getActiveFlTenantId, setActiveFlTenantId, flSupabase, centralSupabase` | fl_* 자동 접두사 및 활성 tenant_id 행 격리 프록시(flSupabase), 페이지네이션 전수 로더, 키 캐시 행 변환 및 변이 래퍼 |
+| 4 | `src/core/supabase.ts` | 31 | 1 | 233 | `DEFAULT_TENANT_ID, getActiveFlTenantId, setActiveFlTenantId, flSupabase, centralSupabase` | fl_* 자동 접두사 및 활성 tenant_id 행 격리 프록시(flSupabase), 페이지네이션 전수 로더, 키 캐시 행 변환 및 변이 래퍼 |
 | 5 | `src/services/domainMath.ts` | 27 | 2 | 509 | `todayIso, currentYm, addDaysIso, getDaysInMonth, getMonthBounds` | 날짜·월경계 연산, 선입선출 정렬, 월별 감가상각, 금융리스 상환표 및 일할 렌탈 청구 계산 순수 엔진 |
 | 6 | `src/components/SearchableSelect.tsx` | 12 | 4 | 373 | `SearchableSelectOption, toPartnerSelectOptions, toItemMasterSelectOptions, SearchableSelectProps, SearchableSelect` | 사전 초성 인덱싱, O(1) 선택 조회, 키보드 탐색 및 거래처·품목 옵션 매핑 검색형 드롭다운 공통 컴포넌트 |
 | 7 | `src/core/ActionCommandGateway.tsx` | 11 | 3 | 110 | `CommitActionButtonProps, CommitActionButton` | 결재 티어 판별 후 즉시 실행 또는 결재 상신을 분기하는 CommitActionButton UI 컴포넌트 |
@@ -180,10 +180,10 @@
 | `src/core/ActionCommandGateway.tsx` | 110줄 (3.0KB) | HIGH_COUPLING_HUB | `CommitActionButtonProps, CommitActionButton` | Out:3 / In:11 | 결재 티어 판별 후 즉시 실행 또는 결재 상신을 분기하는 CommitActionButton UI 컴포넌트 |
 | `src/core/actionGatewayEngine.ts` | 486줄 (18.0KB) | - | `isActionPayloadRentalRelated, isApprovalRequestRentalRelated, useActionGateway, executeApprovedPayload` | Out:7(동적4) / In:3 · DB:fl_approval_policies,fl_approval_requests,fl_billings,fl_contracts(+1) | O(1) 결재정책 맵 기반 useActionGateway 훅 및 동적 도메인 엔진 분기 실행(executeApprovedPayload) 코어 |
 | `src/core/AppShellContext.tsx` | 788줄 (26.3KB) | HIGH_COUPLING_HUB | `FlDatasets, ToastItem, AppShellContextValue, AppShellProvider, useAppShell` | Out:6 / In:44 · DB:core_tenants,fl_hr_histories,fl_users | 세션 기반 비로그인·본적재 분리 부트스트랩, 에이전트 상태 디듀플리케이션, O(1) 화면권한 맵 및 메모이즈드 셸 컨텍스트 |
-| `src/core/flDatasetLoader.ts` | 629줄 (21.7KB) | - | `SESSION_STORAGE_KEY, TENANT_OVERRIDE_STORAGE_KEY, getTenantSessionStorageKey, FlDatasets, EMPTY_DATASETS, DEFAULT_TENANT_PROFILE 외 3` | Out:4 / In:1 · DB:core_tenants,fl_ap_payables,fl_approval_policies,fl_approval_requests(+27) | FL 테넌트 스코프 프로필 조회, 로그인전 사용자 경량 로더 및 30개 테이블 단일 병렬 스냅샷 조립 로더 모듈 |
+| `src/core/flDatasetLoader.ts` | 639줄 (22.1KB) | - | `SESSION_STORAGE_KEY, TENANT_OVERRIDE_STORAGE_KEY, getTenantSessionStorageKey, FlDatasets, EMPTY_DATASETS, DEFAULT_TENANT_PROFILE 외 3` | Out:5 / In:1 · DB:core_tenants,fl_ap_payables,fl_approval_policies,fl_approval_requests(+28) | FL 테넌트 스코프 프로필 조회, 로그인전 사용자 경량 로더 및 30개 테이블 단일 병렬 스냅샷 조립 로더 모듈 |
 | `src/core/PageActivityContext.tsx` | 15줄 (0.4KB) | - | `PageActivityProvider, usePageActive` | Out:0 / In:3 | KeepAlive 페이지 활성 여부에 따른 비활성 화면 이벤트 차단 컨텍스트 |
 | `src/core/r2TenantContext.ts` | 30줄 (0.8KB) | - | `ActiveR2TenantContext, setR2TenantContext, getR2TenantContext` | Out:2 / In:2 | Cloudflare R2 업로드 대상 활성 테넌트 컨텍스트 저장·조회 경량 모듈 |
-| `src/core/supabase.ts` | 233줄 (8.1KB) | HIGH_COUPLING_HUB | `DEFAULT_TENANT_ID, getActiveFlTenantId, setActiveFlTenantId, flSupabase, centralSupabase, registerErrorModalHandler 외 7` | Out:1 / In:30 | fl_* 자동 접두사 및 활성 tenant_id 행 격리 프록시(flSupabase), 페이지네이션 전수 로더, 키 캐시 행 변환 및 변이 래퍼 |
+| `src/core/supabase.ts` | 233줄 (8.1KB) | HIGH_COUPLING_HUB | `DEFAULT_TENANT_ID, getActiveFlTenantId, setActiveFlTenantId, flSupabase, centralSupabase, registerErrorModalHandler 외 7` | Out:1 / In:31 | fl_* 자동 접두사 및 활성 tenant_id 행 격리 프록시(flSupabase), 페이지네이션 전수 로더, 키 캐시 행 변환 및 변이 래퍼 |
 | `src/lib/supabasePrefixProxy.ts` | 204줄 (6.8KB) | - | `DRAGONRPA_HUB_SUPABASE, resolvePrefixedTableName, rewriteDdlStatementsWithPrefix, resolveHubUrlAndKey, createPrefixedSupabaseClient` | Out:0 / In:1 | 다중 테넌트 논리 테이블 접두사(fl_·core_) 자동 변환 및 DDL 접두사 재작성 Supabase 프록시 클라이언트 |
 
 ## 제6장. 전사 도메인 타입 · 정적 제원/카탈로그 데이터 · 인앱 매뉴얼 레지스트리 (L04) — 14개 파일
@@ -200,8 +200,8 @@
 | `src/manual/ManualOverlay.tsx` | 603줄 (23.8KB) | - | `ManualOverlay` | Out:3 / In:1 | data-manual-id DOM 좌표 추적 번호 배지, 단계별 조작 절차 안내 패널 및 매뉴얼 통합 검색 모달 오버레이 |
 | `src/manual/manualPageTitles.ts` | 37줄 (1.4KB) | - | `FL_PAGE_TITLES, getPageTitleForTenant` | Out:1 / In:3 | 28개 메뉴 키별 국문 타이틀 매핑 테이블 및 비렌탈 업종별 타이틀 치환 경량 헬퍼 모듈 |
 | `src/manual/manualRegistry.ts` | 685줄 (49.9KB) | - | `ManualAnchorDef, ManualProcessDef, ManualStepDef, ScreenManualEntry, FL_MANUAL_REGISTRY, ALL_MANUAL_ENTRIES 외 2` | Out:2 / In:3 | 전사 28개 메뉴 화면 영역·조작 절차 레지스트리 및 테넌트별 매뉴얼 조회 엔트리 SSOT |
-| `src/types/domain.ts` | 5줄 (0.2KB) | HIGH_COUPLING_HUB | `-` | Out:3 / In:71 | 1단어 1뜻 전사 단일 도메인 타입(domainCoreTypes·domainLedgerTypes·domainFormatters) 통합 배럴 SSOT |
-| `src/types/domainCoreTypes.ts` | 704줄 (20.5KB) | - | `TierLevel, TIER_LABELS, FlPageId, MenuGroupDef, FL_MENU_GROUPS, ALL_FL_PAGE_IDS 외 53` | Out:0 / In:3 | 테넌트 프로필·28개 메뉴 정의·티어 결재권한·거래처·품목·환율 핵심 도메인 타입 및 필터 SSOT 모듈 |
+| `src/types/domain.ts` | 5줄 (0.2KB) | HIGH_COUPLING_HUB | `-` | Out:3 / In:72 | 1단어 1뜻 전사 단일 도메인 타입(domainCoreTypes·domainLedgerTypes·domainFormatters) 통합 배럴 SSOT |
+| `src/types/domainCoreTypes.ts` | 717줄 (20.7KB) | - | `TierLevel, TIER_LABELS, FlPageId, MenuGroupDef, FL_MENU_GROUPS, ALL_FL_PAGE_IDS 외 54` | Out:0 / In:3 | 테넌트 프로필·28개 메뉴 정의·티어 결재권한·거래처·품목·환율 핵심 도메인 타입 및 필터 SSOT 모듈 |
 | `src/types/domainFormatters.ts` | 589줄 (18.3KB) | - | `ALL_PARTNER_ROLES, RENTAL_ONLY_PARTNER_ROLES, getPartnerRolesForTenant, EMPLOYMENT_STATUS_LABELS, normalizePaymentMethod, cycleToMonthOffset 외 47` | Out:2 / In:1 | 결제·국세청·한국어 상태/통화 포매터, 비렌탈 테넌트 도메인 필터, 거래처 기본결제 및 결재범위 판별 순수 헬퍼 모듈 |
 | `src/types/domainLedgerTypes.ts` | 493줄 (12.3KB) | - | `FlPurchase, FlPurchaseLine, FlLogisticsDispatch, FlApPayable, FlInventoryUnit, FlStockMovement 외 14` | Out:1 / In:2 | 매입·물류배차·채무·재고단위·수불·견적·계약·입출고·정비·청구·수납·금융리스 원장 도메인 타입 모듈 |
 
@@ -217,7 +217,7 @@
 | `src/pages/finance/FinancialStatementsPage.tsx` | 321줄 (12.3KB) | financial_statements (재무제표 조회) / load:lazy | `FinancialStatementsPage` | Out:6(동적1) / In:1 | 재무상태표·손익계산서·현금흐름표·리스명세 및 지연로딩 중소기업회계기준 조회 페이지 |
 | `src/pages/finance/OperationManualPage.tsx` | 181줄 (6.9KB) | operation_manual (업무 매뉴얼) / load:lazy | `OperationManualPage` | Out:5 / In:1 | 화면별 기본기능·조작순서·전사 매뉴얼 통합 검색 열람 페이지 |
 | `src/pages/finance/PermissionSettingsPage.tsx` | 987줄 (35.5KB) | permission_settings (권한 설정) / load:lazy / LARGE_FILE | `PermissionSettingsPage` | Out:7 / In:1 · DB:fl_approval_policies,fl_user_permissions | 7단계 티어 결재선 정책 및 O(1) 권한 맵 기반 티어별·개인별 메뉴 접근 권한·계정 관리 페이지 |
-| `src/pages/finance/SystemSettingsPage.tsx` | 613줄 (22.9KB) | system_settings (시스템 설정) / load:lazy | `SystemSettingsPage` | Out:5 / In:1 · DB:fl_document_templates | 테넌트 기업정보, 법인직인 도장 및 견적·계약·거래명세서 양식 파일 설정 페이지 |
+| `src/pages/finance/SystemSettingsPage.tsx` | 885줄 (33.3KB) | system_settings (시스템 설정) / load:lazy / LARGE_FILE | `SystemSettingsPage` | Out:6 / In:1 · DB:fl_document_templates | 테넌트 기업정보, 법인직인 도장 및 견적·계약·거래명세서 양식 파일 설정 페이지 |
 | `src/pages/hr/HrDepartmentTreePanel.tsx` | 409줄 (13.2KB) | subview:organization_hr (부서 계층 트리 사이드바 · 부서 현황 패널) | `HrDepartmentTreePanelProps, HrDepartmentTreePanel, HrDepartmentOrgPanelProps, HrDepartmentOrgPanel` | Out:3 / In:1 | 부서 계층 트리 사이드바, 부서별 인원 집계 및 부서 현황 그리드 패널 컴포넌트 |
 | `src/pages/hr/HrEmployeeDetailModal.tsx` | 733줄 (35.9KB) | subview:organization_hr (임직원 상세 인사·급여·발령 모달) | `HrEmployeeDetailModalProps, HrEmployeeDetailModal` | Out:5 / In:1 | 임직원 상세 인사·급여·연차·비밀번호·발령이력 관리 모달 컴포넌트 |
 | `src/pages/hr/hrHelpers.ts` | 546줄 (15.9KB) | subview:organization_hr (조직도 트리·마스킹·엑셀 내보내기 헬퍼) | `DeptNode, buildDeptTreeOrder, collectDescendantDeptIds, statusBadgeTone, statusLabel, PAYROLL_BANK_OPTIONS 외 15` | Out:4 / In:4 · 동적패키지:exceljs | 조직도 트리 정렬, 주민번호 마스킹, 스캔 첨부 및 동적 ExcelJS 임직원 내보내기 헬퍼 |
@@ -229,14 +229,14 @@
 | `src/pages/master/CatalogSubTabs.tsx` | 523줄 (23.2KB) | subview:catalogs (모델 제원 비교 하위 탭) | `CatalogCompareTab` | Out:7(동적1) / In:1 | 제원 카탈로그 멀티 기종 VDI 2198 비교표 및 클릭 시점 동적 비교표 엑셀·PDF 내보내기 지연로딩 탭 컴포넌트 |
 | `src/pages/master/ExchangeRateChartPanel.tsx` | 593줄 (21.9KB) | subview:exchange_rates (고시환율 현황 · SVG 추이 차트 패널) | `ForeignCurrencyCode, LiveRateEntry, FxChartPoint, FxChartStats, ExchangeRateMarketPanelProps, ExchangeRateMarketPanel 외 2` | Out:3 / In:1 | 통화별 고시환율 현황 카드, SVG 다중 라인 추이 차트 및 일자별 환율 변동 비교 패널 컴포넌트 |
 | `src/pages/master/ExchangeRatesPage.tsx` | 604줄 (21.2KB) | exchange_rates (환율 관리) / load:lazy | `ExchangeRatesPage` | Out:8 / In:1 · DB:fl_exchange_rates | 고시환율 API 조회, 3개월 동기화, 외화 환산 기준 원장 관리 및 차트 호스트 페이지 |
-| `src/pages/master/ItemMastersPages.tsx` | 681줄 (25.3KB) | trade_item_masters (유통 품목 관리), rental_item_masters (렌탈 품목 관리) / load:lazy | `TradeItemMastersPage, RentalItemMastersPage` | Out:5 / In:1 · DB:fl_item_masters | 유통 품목(판매가·부품) 및 렌탈 품목(임대기종·월일 단가·상각기준) 마스터 관리 페이지 |
+| `src/pages/master/ItemMastersPages.tsx` | 693줄 (25.8KB) | trade_item_masters (유통 품목 관리), rental_item_masters (렌탈 품목 관리) / load:lazy | `TradeItemMastersPage, RentalItemMastersPage` | Out:6 / In:1 · DB:fl_item_masters | 유통 품목(판매가·부품) 및 렌탈 품목(임대기종·월일 단가·상각기준) 마스터 관리 페이지 |
 | `src/pages/master/PartnerEditorPanel.tsx` | 645줄 (21.5KB) | subview:partners (거래처 상세 등록·수정 · 증빙 OCR 업로드 패널) | `PartnerNotifyToastFn, PartnerDocActions, PartnerEditorPanelProps, PartnerEditorPanel` | Out:5 / In:1 | 거래처 기본정보, 외화 결제계좌, 여신·결제조건, OCR 증빙 업로드·사업장 상세 에디터 패널 컴포넌트 |
 | `src/pages/master/PartnersPage.tsx` | 747줄 (25.2KB) | partners (거래처 관리) / load:lazy | `PartnersPage` | Out:8 / In:1 · DB:fl_partner_sites,fl_partners | 통합 거래처(매출처·매입처·금융사·운송사) 조회, 국세청 휴폐업 일괄 조회 및 상세 에디터 호스트 페이지 |
 | `src/pages/master/PartnerSubComponents.tsx` | 778줄 (21.9KB) | subview:partners (거래처 결제조건 · 증빙모달 하위 컴포넌트) | `PartnerPaymentTermsRow, PartnerDocViewerPane, PartnerDocDropButton, PartnerSiteDraft, PartnerSitesSection, PartnerBizCertModal 외 1` | Out:2 / In:2 | 거래처 결제조건 행, 사업자등록증·통장사본 뷰어 및 사업장·증빙 모달 하위 컴포넌트 |
 | `src/pages/portal/ApprovalInboxPage.tsx` | 463줄 (17.6KB) | approval_inbox (결재함) / load:lazy | `ApprovalInboxPage` | Out:4 / In:1 | 7단계 티어 전자결재 대기·승인·반려·이력 조회 결재함 페이지 |
 | `src/pages/portal/DashboardPage.tsx` | 231줄 (7.7KB) | dashboard (업무 대시보드) / load:lazy | `DashboardPage` | Out:4 / In:1 | 직무별 결재 대기·출고 의뢰·미수·만기 ToDo 피드 업무 대시보드 페이지 |
 | `src/pages/procurement/LogisticsCostsPage.tsx` | 495줄 (18.7KB) | logistics_costs (물류비 관리) / load:lazy | `LogisticsCostsPage` | Out:6 / In:1 | 배차 운송비 기록, 부담 주체 구분 및 물류 채무 정산 관리 페이지 |
-| `src/pages/procurement/PurchaseInboundFormPanel.tsx` | 612줄 (22.3KB) | subview:purchases (수입·내수 매입 입고 · 부대비용 배분 입력 패널) | `PurchaseInboundFormPanel` | Out:8 / In:1 | 발주·공급사 연동 수입·내수 매입 입고 입력, 환율 적용, 부대비용 배부 및 결재 상신 패널 컴포넌트 |
+| `src/pages/procurement/PurchaseInboundFormPanel.tsx` | 624줄 (22.8KB) | subview:purchases (수입·내수 매입 입고 · 부대비용 배분 입력 패널) | `PurchaseInboundFormPanel` | Out:9 / In:1 | 발주·공급사 연동 수입·내수 매입 입고 입력, 환율 적용, 부대비용 배부 및 결재 상신 패널 컴포넌트 |
 | `src/pages/procurement/PurchasesPage.tsx` | 427줄 (13.9KB) | purchases (매입 통관 관리) / load:lazy | `PurchasesPage` | Out:5 / In:1 | 수입·내수 매입 통관 원장 조회, 원가 배분 상세 모달 및 입고 입력 패널 호스트 페이지 |
 | `src/pages/rental/RentalAssetsPage.tsx` | 628줄 (25.2KB) | rental_assets (렌탈 자산 관리) / load:lazy | `RentalAssetsPage` | Out:9 / In:1 · DB:fl_inventory_units | 자사·금융리스·전대 렌탈 자산 등록, 월 감가상각 반영 및 계정대체 페이지 |
 | `src/pages/rental/RentalContractsPage.tsx` | 593줄 (22.2KB) | rental_contracts (렌탈 계약 관리) / load:lazy | `RentalContractsPage` | Out:11 / In:1 · DB:fl_contract_lines,fl_contracts,fl_fulfillments | 렌탈 계약 등록, 임대차계약서 발송 및 출고·회수 의뢰 페이지 |
@@ -266,7 +266,7 @@
 | `src/components/UiPrimitives.tsx` | 768줄 (26.5KB) | HIGH_COUPLING_HUB | `controlInputStyle, CommaNumberInputProps, CommaNumberInput, controlTextareaStyle, actionBtnStyle, VerticalFieldProps 외 12` | Out:4 / In:46 · 동적패키지:xlsx | 공통 UI 프리미티브(VerticalField, 250행 점진 윈도잉·3단 정렬·동적 XLSX DataGrid, Memo StatusBadge, ConservationBar, ModalDialog) |
 | `src/components/WeatherWidget.tsx` | 551줄 (19.8KB) | - | `WeatherWidget` | Out:1 / In:1 | 15분 세션 캐시·요청 취소 지원 전국 주요 권역 기상 데이터 조회 헤더 위젯 및 주간 예보·지역 선택 모달 |
 
-## 제9장. 도메인/재무제표 엔진 · 문서/OCR/국세청/에이전트 서비스 · 보안/검색 유틸리티 (L07) — 23개 파일
+## 제9장. 도메인/재무제표 엔진 · 문서/OCR/국세청/에이전트 서비스 · 보안/검색 유틸리티 (L07) — 24개 파일
 
 | 파일 경로 | 규모 | 메뉴ID·구분 | 주요 Export | 의존(Out/In)·DB테이블 | 핵심 기능 및 책임 명세 |
 |:---|---:|:---|:---|:---|:---|
@@ -290,11 +290,12 @@
 | `src/services/tenantBootstrapService.ts` | 250줄 (8.1KB) | - | `clearBootstrappedTenantCache, ensureFlTenantBootstrapped` | Out:3 / In:2 · DB:fl_approval_policies,fl_departments,fl_document_templates,fl_users | 신규 테넌트 기본 부서·결재정책·관리자 계정 멱등 부트스트랩 초기화 및 세션 캐시 서비스 |
 | `src/services/tenantOcrConfigService.ts` | 241줄 (6.6KB) | - | `OcrEngineOptionMeta, OCR_ENGINE_OPTIONS, getDefaultModelForOcrEngine, fetchTenantOcrConfig, saveTenantOcrConfig, testTenantOcrConnection 외 1` | Out:3 / In:1 · DB:core_tenant_ocr_configs | 테넌트별 OCR 엔진(Groq·Gemini·OpenAI·Upstage·Clova) 설정 조회·암호화 저장·연결 테스트 서비스 |
 | `src/services/webappPermissionService.ts` | 141줄 (4.2KB) | - | `WebAppFeatureDef, WEBAPP_FEATURES, getWebAppFeaturesForTenant, defaultWebAppFeaturePermission, isUserWebAppEnabled, resolveUserWebAppPermission 외 1` | Out:2 / In:3 · DB:fl_users | 모바일 웹앱 7대 기능 정의, 티어 기본값·개인별 권한 판정 및 DB 저장 서비스 |
+| `src/services/yardService.ts` | 193줄 (5.7KB) | - | `resolveMainYard, resolveMainYardName, buildYardNameOptions, ensureTenantDefaultMainYard, createYardRecord, updateYardRecord 외 2` | Out:2 / In:4 · DB:fl_yards | 테넌트별 주기장 마스터 기본 주 주기장 자동 시드, 조회, 등록·수정·주 주기장 변경·삭제 서비스 |
 | `src/utils/cryptoVault.ts` | 598줄 (20.7KB) | HIGH_COUPLING_HUB | `hashPassword, verifyPassword, encryptSecret, decryptSecret, ESSENTIAL_STORAGE_KEYS, purgeStorageQuotaOverflow 외 16` | Out:0 / In:8 | SHA-256 비밀번호 해싱·검증, 로컬스토리지 암복호화, 세션 서명 검증 및 개인정보 필드 암복호화 볼트 |
 | `src/utils/fxRateUtils.ts` | 75줄 (2.1KB) | - | `FX_CURRENCIES, FX_PERIOD_OPTIONS, DEFAULT_FX_RATES, formatFxRate, resolveManagedRateForDate` | Out:1 / In:3 | 주요 4대 통화(USD·CNY·EUR·JPY) 기본환율 상수, 환율 포매터 및 기준일자 환율 조회 유틸리티 |
 | `src/utils/hangulSearch.ts` | 159줄 (4.9KB) | - | `isChosungChar, decomposeCompoundConsonants, extractChosung, KoreanSearchIndex, buildKoreanSearchIndex, matchesIndexedKoreanQuery 외 1` | Out:0 / In:6 | 한국어 초성·복합자모 분해, 사전 검색 인덱스 빌더 및 무의존성 부분·초성 매칭 검색 유틸리티 |
 
-## 제10장. 백엔드 서버리스 API · Edge Functions · SQL · 인쇄 양식 (L08) — 31개 파일
+## 제10장. 백엔드 서버리스 API · Edge Functions · SQL · 인쇄 양식 (L08) — 32개 파일
 
 | 파일 경로 | 규모 | 메뉴ID·구분 | 주요 Export | 의존(Out/In)·DB테이블 | 핵심 기능 및 책임 명세 |
 |:---|---:|:---|:---|:---|:---|
@@ -323,6 +324,7 @@
 | `supabase/migrations/20261223_fl_purchases_fx_adjustment.sql` | 6줄 (0.2KB) | - | `-` | Out:0 / In:0 · DB:fl_purchases | 매입 통관 환율 시점·은행 환율 차이 보정값(fx_adjustment_krw) 컬럼 추가 마이그레이션 DDL |
 | `supabase/migrations/20261223_fl_users_menu_preferences.sql` | 6줄 (0.3KB) | - | `-` | Out:0 / In:0 · DB:fl_users | 사용자별 좌측 메뉴 개인화(순서·즐겨찾기·숨김·색상) menu_preferences JSONB 컬럼 추가 마이그레이션 DDL |
 | `supabase/migrations/20261223_fl_users_webapp_permissions.sql` | 9줄 (0.3KB) | - | `-` | Out:0 / In:0 · DB:fl_users | 사용자별 웹앱 접속 허용(webapp_enabled) 및 기능별 권한(webapp_permissions JSONB) 컬럼 추가 마이그레이션 DDL |
+| `supabase/migrations/20261223_fl_yards_master.sql` | 58줄 (2.0KB) | - | `-` | Out:0 / In:0 · DB:fl_yards | 테넌트별 주기장 마스터 테이블(fl_yards) 생성 및 본사 사업장 기본 주 주기장 시드 마이그레이션 DDL |
 | `supabase/migrations/20261223_item_category_labor_and_internal_use.sql` | 56줄 (2.0KB) | - | `-` | Out:0 / In:0 · DB:fl_inventory_units,fl_item_masters,fl_stock_movements | 물품 4분류(완제품·부품·소모품·공구) 통일, 표준 공임 컬럼 및 자체사용 수불유형(INTERNAL_USE) 추가 마이그레이션 DDL |
 | `templates/거래명세서_양식.html` | 139줄 (8.9KB) | - | `-` | Out:0 / In:0 | 표준 거래명세서 인쇄 및 PDF 생성용 HTML 마스터 템플릿 |
 | `templates/고소작업대_안전점검결과서_양식.html` | 175줄 (8.3KB) | - | `-` | Out:0 / In:0 | 고소작업대 안전점검결과서 인쇄용 HTML 마스터 템플릿 |
@@ -425,7 +427,7 @@
 | `scripts/check_stt_usage.cjs` | 104줄 (3.8KB) | - | `-` | Out:0 / In:0 | Groq Cloud Whisper STT API 상태 및 RateLimit 잔여량 점검 스크립트 |
 | `scripts/check-korean-ui.cjs` | 453줄 (16.0KB) | - | `-` | Out:0 / In:0 | 전사 UI 순수 한국어 표기(괄호 영문·이모지·금지 헤더 0건) 빌드 전 정적 검증 게이트 |
 | `scripts/clone_prod_to_demo_db.cjs` | 387줄 (14.5KB) | - | `-` | Out:0 / In:0 | 기연리프트 운영 DB 스키마·데이터를 데모 Supabase DB로 복제하는 스크립트 |
-| `scripts/code_file_descriptions.cjs` | 530줄 (64.0KB) | - | `PC_MOBILE_PAIRS, TRADE_RENTAL_PAIRS, MENU_ID_BY_FILE, FILE_DESCRIPTIONS` | Out:0 / In:1 | eBroFL 전사 코드 파일별 기능 명세 사전, 메뉴 매핑 및 기능 대칭 쌍 단일 원본(SSOT) |
+| `scripts/code_file_descriptions.cjs` | 532줄 (64.4KB) | - | `PC_MOBILE_PAIRS, TRADE_RENTAL_PAIRS, MENU_ID_BY_FILE, FILE_DESCRIPTIONS` | Out:0 / In:1 | eBroFL 전사 코드 파일별 기능 명세 사전, 메뉴 매핑 및 기능 대칭 쌍 단일 원본(SSOT) |
 | `scripts/create_agent_and_customization_tables.cjs` | 119줄 (4.2KB) | - | `-` | Out:0 / In:0 · DB:agent_heartbeats | 에이전트 하트비트·작업큐·테넌트 커스터마이징 테이블 생성 DDL 실행 스크립트 |
 | `scripts/create_approval_tables.cjs` | 136줄 (6.9KB) | - | `-` | Out:0 / In:0 | 전자결재 규칙·요청·이력 테이블 생성 DDL 일괄 실행 스크립트 |
 | `scripts/create_income_statements_table.cjs` | 73줄 (2.7KB) | - | `-` | Out:0 / In:0 · DB:monthly_income_statements | 월간 손익계산서 테이블(monthly_income_statements) 생성 DDL 실행 스크립트 |
