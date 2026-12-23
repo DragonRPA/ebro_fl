@@ -11,6 +11,9 @@ const LoginView = React.lazy(() =>
 const ShellLayout = React.lazy(() =>
   import('./components/ShellLayout').then((m) => ({ default: m.ShellLayout }))
 );
+const MobileWebAppShell = React.lazy(() =>
+  import('./mobile/MobileWebAppShell').then((m) => ({ default: m.MobileWebAppShell }))
+);
 const ManualOverlay = React.lazy(() =>
   import('./manual/ManualOverlay').then((m) => ({ default: m.ManualOverlay }))
 );
@@ -392,8 +395,53 @@ const ManualOverlayGate: React.FC = () => {
   );
 };
 
+function resolveInitialViewMode(): 'pc' | 'webapp' {
+  if (typeof window === 'undefined') return 'pc';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qMode = (params.get('mode') || '').toLowerCase();
+    if (qMode === 'webapp' || qMode === 'mobile' || params.get('mobile') === '1') {
+      return 'webapp';
+    }
+    if (qMode === 'pc' || qMode === 'desktop') {
+      return 'pc';
+    }
+    const stored = window.localStorage.getItem('ebro_fl_view_mode');
+    if (stored === 'webapp' || stored === 'pc') {
+      return stored;
+    }
+  } catch {
+    // ignore storage access errors
+  }
+  return window.innerWidth <= 768 ? 'webapp' : 'pc';
+}
+
 const AppRouter: React.FC = () => {
   const { isLoading, currentUser, activePage, canViewPage } = useAppShell();
+  const [viewMode, setViewMode] = useState<'pc' | 'webapp'>(resolveInitialViewMode);
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-mobile-view',
+      viewMode === 'webapp' ? 'true' : 'false'
+    );
+    try {
+      window.localStorage.setItem('ebro_fl_view_mode', viewMode);
+    } catch {
+      // ignore
+    }
+  }, [viewMode]);
+
+  useEffect(() => {
+    const handleSwitch = (e: Event) => {
+      const next = (e as CustomEvent<'pc' | 'webapp'>).detail;
+      if (next === 'pc' || next === 'webapp') {
+        setViewMode(next);
+      }
+    };
+    window.addEventListener('ebro-fl-switch-view-mode', handleSwitch);
+    return () => window.removeEventListener('ebro-fl-switch-view-mode', handleSwitch);
+  }, []);
 
   if (isLoading) {
     return (
@@ -424,6 +472,20 @@ const AppRouter: React.FC = () => {
         }
       >
         <LoginView />
+      </React.Suspense>
+    );
+  }
+
+  if (viewMode === 'webapp') {
+    return (
+      <React.Suspense
+        fallback={
+          <div style={{ padding: '20px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+            웹앱 화면 불러오는 중
+          </div>
+        }
+      >
+        <MobileWebAppShell onSwitchToPc={() => setViewMode('pc')} />
       </React.Suspense>
     );
   }

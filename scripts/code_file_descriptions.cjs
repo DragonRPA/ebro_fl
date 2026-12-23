@@ -516,6 +516,9 @@ const FILE_DESCRIPTIONS = {
   'supabase/migrations/20261223_fl_users_menu_preferences.sql': '사용자별 좌측 메뉴 개인화(순서·즐겨찾기·숨김·색상) menu_preferences JSONB 컬럼 추가 마이그레이션 DDL',
   'src/services/menuPreferencesService.ts': '좌측 메뉴 개인화 설정 정규화·DB 저장·로컬 캐시·그룹/항목 정렬 및 대비 색상 계산 서비스',
   'src/components/SidebarMenuCustomizerModal.tsx': '사용자별 좌측 메뉴 순서·즐겨찾기·숨김·사이드바 배경/강조/항목 색상 개인화 설정 모달 컴포넌트',
+  'supabase/migrations/20261223_fl_users_webapp_permissions.sql': '사용자별 웹앱 접속 허용(webapp_enabled) 및 기능별 권한(webapp_permissions JSONB) 컬럼 추가 마이그레이션 DDL',
+  'src/services/webappPermissionService.ts': '모바일 웹앱 7대 기능 정의, 티어 기본값·개인별 권한 판정 및 DB 저장 서비스',
+  'src/mobile/MobileWebAppShell.tsx': '모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트',
 };
 
 module.exports = {

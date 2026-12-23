@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
-  "totalFiles": 420,
-  "totalLines": 172315,
-  "totalBytes": 7274801,
+  "totalFiles": 423,
+  "totalLines": 173615,
+  "totalBytes": 7322503,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -47,14 +47,14 @@
     }
   ],
   "summaryByLayer": {
-    "L01_ROOT_BUILD": 20,
+    "L01_ROOT_BUILD": 21,
     "L02_APP_SHELL": 5,
     "L03_CORE_SHELL": 8,
     "L04_TYPES_DATA_MANUAL": 14,
     "L05_PAGES": 39,
     "L06_COMPONENTS": 12,
-    "L07_SERVICES_UTILS": 22,
-    "L08_BACKEND_SQL_TEMPLATES": 30,
+    "L07_SERVICES_UTILS": 23,
+    "L08_BACKEND_SQL_TEMPLATES": 31,
     "L09_NATIVE_AGENTS_TOOLS": 51,
     "L10_TESTS_SCRIPTS": 219
   },
@@ -2811,8 +2811,8 @@
       "path": "scripts/code_file_descriptions.cjs",
       "layer": "L10_TESTS_SCRIPTS",
       "ext": ".cjs",
-      "lines": 527,
-      "bytes": 65041,
+      "lines": 530,
+      "bytes": 65568,
       "menuInfo": null,
       "exports": [
         "PC_MOBILE_PAIRS",
@@ -7089,8 +7089,8 @@
       "path": "src/App.tsx",
       "layer": "L02_APP_SHELL",
       "ext": ".tsx",
-      "lines": 464,
-      "bytes": 15260,
+      "lines": 526,
+      "bytes": 17173,
       "menuInfo": null,
       "exports": [
         "App",
@@ -7103,6 +7103,7 @@
         "src/core/PageActivityContext.tsx",
         "src/manual/ManualContext.tsx",
         "src/manual/ManualOverlay.tsx",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/finance/ApSettlementsPage.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
         "src/pages/finance/BankMatchingPage.tsx",
@@ -7136,6 +7137,7 @@
         "src/components/LoginView.tsx",
         "src/components/ShellLayout.tsx",
         "src/manual/ManualOverlay.tsx",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/finance/ApSettlementsPage.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
         "src/pages/finance/BankMatchingPage.tsx",
@@ -7167,8 +7169,8 @@
       "importedBy": [
         "src/main.tsx"
       ],
-      "fanOut": 34,
-      "dynamicFanOut": 30,
+      "fanOut": 35,
+      "dynamicFanOut": 31,
       "fanIn": 1,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
@@ -7445,8 +7447,8 @@
       "path": "src/components/ShellLayout.tsx",
       "layer": "L06_COMPONENTS",
       "ext": ".tsx",
-      "lines": 1011,
-      "bytes": 38381,
+      "lines": 1026,
+      "bytes": 38906,
       "menuInfo": null,
       "exports": [
         "ShellLayout"
@@ -7459,13 +7461,14 @@
         "src/manual/ManualContext.tsx",
         "src/manual/manualPageTitles.ts",
         "src/services/menuPreferencesService.ts",
+        "src/services/webappPermissionService.ts",
         "src/types/domain.ts"
       ],
       "dynamicImports": [],
       "importedBy": [
         "src/App.tsx"
       ],
-      "fanOut": 8,
+      "fanOut": 9,
       "dynamicFanOut": 0,
       "fanIn": 1,
       "externalDynamicLibs": [],
@@ -7550,6 +7553,7 @@
         "src/components/ShellLayout.tsx",
         "src/components/SidebarMenuCustomizerModal.tsx",
         "src/components/WeatherWidget.tsx",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/finance/ApSettlementsPage.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
         "src/pages/finance/BankMatchingPage.tsx",
@@ -7591,7 +7595,7 @@
       ],
       "fanOut": 4,
       "dynamicFanOut": 0,
-      "fanIn": 45,
+      "fanIn": 46,
       "externalDynamicLibs": [
         "xlsx"
       ],
@@ -7705,11 +7709,12 @@
       ],
       "importedBy": [
         "src/core/ActionCommandGateway.tsx",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/portal/ApprovalInboxPage.tsx"
       ],
       "fanOut": 7,
       "dynamicFanOut": 4,
-      "fanIn": 2,
+      "fanIn": 3,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [
@@ -7759,6 +7764,7 @@
         "src/core/actionGatewayEngine.ts",
         "src/manual/ManualContext.tsx",
         "src/manual/ManualOverlay.tsx",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/finance/ApSettlementsPage.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
         "src/pages/finance/BankMatchingPage.tsx",
@@ -7794,7 +7800,7 @@
       ],
       "fanOut": 6,
       "dynamicFanOut": 0,
-      "fanIn": 43,
+      "fanIn": 44,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [
@@ -7997,11 +8003,12 @@
         "src/services/menuPreferencesService.ts",
         "src/services/popbillTaxInvoiceService.ts",
         "src/services/tenantBootstrapService.ts",
-        "src/services/tenantOcrConfigService.ts"
+        "src/services/tenantOcrConfigService.ts",
+        "src/services/webappPermissionService.ts"
       ],
       "fanOut": 1,
       "dynamicFanOut": 0,
-      "fanIn": 30,
+      "fanIn": 31,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -8451,6 +8458,41 @@
       "description": "전사 28개 메뉴 화면 영역·조작 절차 레지스트리 및 테넌트별 매뉴얼 조회 엔트리 SSOT"
     },
     {
+      "path": "src/mobile/MobileWebAppShell.tsx",
+      "layer": "L01_ROOT_BUILD",
+      "ext": ".tsx",
+      "lines": 798,
+      "bytes": 29899,
+      "menuInfo": null,
+      "exports": [
+        "MobileWebAppShell"
+      ],
+      "internalImports": [
+        "src/components/UiPrimitives.tsx",
+        "src/core/AppShellContext.tsx",
+        "src/core/actionGatewayEngine.ts",
+        "src/services/domainFulfillmentEngine.ts",
+        "src/services/domainMath.ts",
+        "src/services/webappPermissionService.ts",
+        "src/types/domain.ts",
+        "src/utils/hangulSearch.ts"
+      ],
+      "dynamicImports": [],
+      "importedBy": [
+        "src/App.tsx"
+      ],
+      "fanOut": 8,
+      "dynamicFanOut": 0,
+      "fanIn": 1,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트"
+    },
+    {
       "path": "src/pages/finance/ApSettlementsPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
@@ -8695,8 +8737,8 @@
       "path": "src/pages/finance/PermissionSettingsPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 731,
-      "bytes": 26404,
+      "lines": 987,
+      "bytes": 36351,
       "menuInfo": "permission_settings (권한 설정)",
       "exports": [
         "PermissionSettingsPage"
@@ -8707,13 +8749,14 @@
         "src/core/AppShellContext.tsx",
         "src/core/supabase.ts",
         "src/services/domainHrAdminEngine.ts",
+        "src/services/webappPermissionService.ts",
         "src/types/domain.ts"
       ],
       "dynamicImports": [],
       "importedBy": [
         "src/App.tsx"
       ],
-      "fanOut": 6,
+      "fanOut": 7,
       "dynamicFanOut": 0,
       "fanIn": 1,
       "externalDynamicLibs": [],
@@ -8724,7 +8767,9 @@
       ],
       "pcMobilePair": null,
       "loadMode": "lazy",
-      "optimizationFlags": [],
+      "optimizationFlags": [
+        "LARGE_FILE"
+      ],
       "description": "7단계 티어 결재선 정책 및 O(1) 권한 맵 기반 티어별·개인별 메뉴 접근 권한·계정 관리 페이지"
     },
     {
@@ -10172,6 +10217,7 @@
       "dynamicImports": [],
       "importedBy": [
         "src/core/actionGatewayEngine.ts",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/rental/RentalAssetsPage.tsx",
         "src/pages/rental/RentalContractsPage.tsx",
         "src/pages/rental/RentalFulfillmentPage.tsx",
@@ -10183,7 +10229,7 @@
       ],
       "fanOut": 4,
       "dynamicFanOut": 0,
-      "fanIn": 9,
+      "fanIn": 10,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [
@@ -10280,6 +10326,7 @@
       "dynamicImports": [],
       "importedBy": [
         "src/core/actionGatewayEngine.ts",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/finance/ApSettlementsPage.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
         "src/pages/finance/BankMatchingPage.tsx",
@@ -10308,7 +10355,7 @@
       ],
       "fanOut": 2,
       "dynamicFanOut": 0,
-      "fanIn": 26,
+      "fanIn": 27,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -10688,6 +10735,45 @@
       "description": "테넌트별 OCR 엔진(Groq·Gemini·OpenAI·Upstage·Clova) 설정 조회·암호화 저장·연결 테스트 서비스"
     },
     {
+      "path": "src/services/webappPermissionService.ts",
+      "layer": "L07_SERVICES_UTILS",
+      "ext": ".ts",
+      "lines": 139,
+      "bytes": 4100,
+      "menuInfo": null,
+      "exports": [
+        "WebAppFeatureDef",
+        "WEBAPP_FEATURES",
+        "getWebAppFeaturesForTenant",
+        "defaultWebAppFeaturePermission",
+        "isUserWebAppEnabled",
+        "resolveUserWebAppPermission",
+        "saveUserWebAppAccess"
+      ],
+      "internalImports": [
+        "src/core/supabase.ts",
+        "src/types/domain.ts"
+      ],
+      "dynamicImports": [],
+      "importedBy": [
+        "src/components/ShellLayout.tsx",
+        "src/mobile/MobileWebAppShell.tsx",
+        "src/pages/finance/PermissionSettingsPage.tsx"
+      ],
+      "fanOut": 2,
+      "dynamicFanOut": 0,
+      "fanIn": 3,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [
+        "fl_users"
+      ],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "모바일 웹앱 7대 기능 정의, 티어 기본값·개인별 권한 판정 및 DB 저장 서비스"
+    },
+    {
       "path": "src/styles/themeTokens.css",
       "layer": "L02_APP_SHELL",
       "ext": ".css",
@@ -10766,6 +10852,7 @@
         "src/manual/manualNonRentalOverrides.ts",
         "src/manual/manualPageTitles.ts",
         "src/manual/manualRegistry.ts",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/finance/ApSettlementsPage.tsx",
         "src/pages/finance/ArBillingCollectionPage.tsx",
         "src/pages/finance/BankMatchingPage.tsx",
@@ -10818,11 +10905,12 @@
         "src/services/popbillTaxInvoiceService.ts",
         "src/services/tenantBootstrapService.ts",
         "src/services/tenantOcrConfigService.ts",
+        "src/services/webappPermissionService.ts",
         "src/utils/fxRateUtils.ts"
       ],
       "fanOut": 3,
       "dynamicFanOut": 0,
-      "fanIn": 69,
+      "fanIn": 71,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -10837,8 +10925,8 @@
       "path": "src/types/domainCoreTypes.ts",
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
-      "lines": 686,
-      "bytes": 20515,
+      "lines": 704,
+      "bytes": 20966,
       "menuInfo": null,
       "exports": [
         "TierLevel",
@@ -10878,6 +10966,9 @@
         "getDepartmentFuncTagsForTenant",
         "HrEventType",
         "FlDepartment",
+        "WebAppFeatureId",
+        "WebAppFeaturePermission",
+        "UserWebAppPermissions",
         "UserMenuPreferences",
         "FlUser",
         "FlHrHistory",
@@ -11155,6 +11246,7 @@
       "dynamicImports": [],
       "importedBy": [
         "src/components/SearchableSelect.tsx",
+        "src/mobile/MobileWebAppShell.tsx",
         "src/pages/master/CatalogsPage.tsx",
         "src/pages/master/ItemMastersPages.tsx",
         "src/pages/trade/TradeFulfillmentPage.tsx",
@@ -11162,7 +11254,7 @@
       ],
       "fanOut": 0,
       "dynamicFanOut": 0,
-      "fanIn": 5,
+      "fanIn": 6,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -11342,6 +11434,30 @@
       "loadMode": null,
       "optimizationFlags": [],
       "description": "사용자별 좌측 메뉴 개인화(순서·즐겨찾기·숨김·색상) menu_preferences JSONB 컬럼 추가 마이그레이션 DDL"
+    },
+    {
+      "path": "supabase/migrations/20261223_fl_users_webapp_permissions.sql",
+      "layer": "L08_BACKEND_SQL_TEMPLATES",
+      "ext": ".sql",
+      "lines": 9,
+      "bytes": 340,
+      "menuInfo": null,
+      "exports": [],
+      "internalImports": [],
+      "dynamicImports": [],
+      "importedBy": [],
+      "fanOut": 0,
+      "dynamicFanOut": 0,
+      "fanIn": 0,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [
+        "fl_users"
+      ],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "사용자별 웹앱 접속 허용(webapp_enabled) 및 기능별 권한(webapp_permissions JSONB) 컬럼 추가 마이그레이션 DDL"
     },
     {
       "path": "supabase/migrations/20261223_item_category_labor_and_internal_use.sql",

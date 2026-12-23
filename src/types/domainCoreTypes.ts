@@ -383,6 +383,22 @@ export interface FlDepartment {
   isActive: boolean;
 }
 
+export type WebAppFeatureId =
+  | 'mobile_home'
+  | 'mobile_approvals'
+  | 'mobile_inventory'
+  | 'mobile_fulfillment'
+  | 'mobile_partners'
+  | 'mobile_quotations'
+  | 'mobile_rental';
+
+export interface WebAppFeaturePermission {
+  canView: boolean;
+  canExecute: boolean;
+}
+
+export type UserWebAppPermissions = Partial<Record<WebAppFeatureId, WebAppFeaturePermission>>;
+
 export interface UserMenuPreferences {
   groupOrder?: string[];
   itemOrderByGroup?: Record<string, FlPageId[]>;
@@ -401,6 +417,8 @@ export interface FlUser {
   passwordHash: string;
   name: string;
   menuPreferences?: UserMenuPreferences | null;
+  webappEnabled?: boolean;
+  webappPermissions?: UserWebAppPermissions | null;
   employeeNo?: string | null;
   departmentId?: string | null;
   departmentName?: string;

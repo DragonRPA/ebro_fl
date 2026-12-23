@@ -4,6 +4,13 @@ import { CommitActionButton } from '../../core/ActionCommandGateway';
 import { DEFAULT_TENANT_ID, camelToSnakeRow, execDbMutation, flSupabase, newId } from '../../core/supabase';
 import { createEmployeeUser, updateEmployeeHrRecord } from '../../services/domainHrAdminEngine';
 import {
+  defaultWebAppFeaturePermission,
+  getWebAppFeaturesForTenant,
+  isUserWebAppEnabled,
+  resolveUserWebAppPermission,
+  saveUserWebAppAccess,
+} from '../../services/webappPermissionService';
+import {
   DataGrid,
   SectionPanel,
   SegmentedTabs,
@@ -23,6 +30,8 @@ import {
   type FlUser,
   type FlUserPermission,
   type TierLevel,
+  type UserWebAppPermissions,
+  type WebAppFeatureId,
 } from '../../types/domain';
 
 export const PermissionSettingsPage: React.FC = () => {
@@ -54,8 +63,13 @@ export const PermissionSettingsPage: React.FC = () => {
     [isRentalEnabled]
   );
 
-  const [tab, setTab] = useState<'USERS' | 'POLICIES' | 'PERMS' | 'USER_PERMS'>('USERS');
+  const [tab, setTab] = useState<'USERS' | 'POLICIES' | 'PERMS' | 'USER_PERMS' | 'WEBAPP_PERMS'>('USERS');
   const [busy, setBusy] = useState(false);
+
+  const webappFeatures = useMemo(
+    () => getWebAppFeaturesForTenant(isRentalEnabled),
+    [isRentalEnabled]
+  );
 
   // 신규 사용자 등록
   const [newLoginId, setNewLoginId] = useState('');
@@ -282,10 +296,78 @@ export const PermissionSettingsPage: React.FC = () => {
     );
   };
 
+  const handleToggleWebAppEnabled = async (user: FlUser, nextEnabled: boolean) => {
+    setBusy(true);
+    try {
+      await saveUserWebAppAccess({
+        userId: user.id,
+        webappEnabled: nextEnabled,
+        webappPermissions: user.webappPermissions || {},
+      });
+      await refreshAll();
+      notifyToast(
+        `${user.name} 웹앱 접속 ${nextEnabled ? '허용' : '차단'} 저장 완료`,
+        'success'
+      );
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '웹앱 접속 권한 저장 실패', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleWebAppFeature = async (
+    user: FlUser,
+    featureId: WebAppFeatureId,
+    field: 'canView' | 'canExecute',
+    val: boolean
+  ) => {
+    setBusy(true);
+    try {
+      const current = resolveUserWebAppPermission(user, featureId, isRentalEnabled);
+      const nextFeature =
+        field === 'canView'
+          ? { canView: val, canExecute: val ? current.canExecute : false }
+          : { canView: val ? true : current.canView, canExecute: val };
+      const nextMap: UserWebAppPermissions = {
+        ...(user.webappPermissions || {}),
+        [featureId]: nextFeature,
+      };
+      await saveUserWebAppAccess({
+        userId: user.id,
+        webappEnabled: isUserWebAppEnabled(user),
+        webappPermissions: nextMap,
+      });
+      await refreshAll();
+      notifyToast(`${user.name} 웹앱 기능 권한 저장 완료`, 'success');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '웹앱 기능 권한 저장 실패', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResetWebAppPerms = async (user: FlUser) => {
+    setBusy(true);
+    try {
+      await saveUserWebAppAccess({
+        userId: user.id,
+        webappEnabled: true,
+        webappPermissions: {},
+      });
+      await refreshAll();
+      notifyToast(`${user.name} 웹앱 권한 기본값 복원 완료`, 'success');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '웹앱 권한 초기화 실패', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-page-gap)' }}>
       <SectionPanel
-        title="권한 설정 · 7단계 티어 · 결재선 · 화면 권한"
+        title="권한 설정 · 7단계 티어 · 결재선 · 화면 · 웹앱 권한"
         manualId="perm-tabs"
         rightSlot={
           <SegmentedTabs
@@ -294,6 +376,7 @@ export const PermissionSettingsPage: React.FC = () => {
               { id: 'POLICIES', label: '결재 기준 정책' },
               { id: 'PERMS', label: '티어별 화면 권한' },
               { id: 'USER_PERMS', label: '임직원 개인별 권한' },
+              { id: 'WEBAPP_PERMS', label: '웹앱 권한' },
             ]}
             activeId={tab}
             onChange={(id) => setTab(id as typeof tab)}
@@ -570,6 +653,179 @@ export const PermissionSettingsPage: React.FC = () => {
                   ]}
                   rows={tenantMenuRows}
                   rowKey={(r) => r.pageId}
+                  maxHeight="clamp(300px, calc(100vh - 320px), 760px)"
+                />
+              )}
+            </div>
+          )}
+
+          {tab === 'WEBAPP_PERMS' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-stack-gap)' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'flex-end',
+                  gap: 'var(--space-field-grid-gap)',
+                }}
+              >
+                <VerticalField label="대상 임직원" minWidth={240}>
+                  <select
+                    value={selectedPermUser?.id || ''}
+                    onChange={(e) => setPermUserId(e.target.value)}
+                    style={controlInputStyle}
+                  >
+                    {datasets.users.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name} · {u.loginId} · {TIER_LABELS[u.tierLevel]}
+                      </option>
+                    ))}
+                  </select>
+                </VerticalField>
+
+                {selectedPermUser && (
+                  <>
+                    <VerticalField label="웹앱 접속 허용">
+                      <label
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          height: 'var(--space-control-h)',
+                          padding: '0 var(--space-control-pad-x)',
+                          borderRadius: '6px',
+                          border: '1px solid var(--border-color)',
+                          backgroundColor: 'var(--bg-card)',
+                          fontSize: '12.5px',
+                          fontWeight: 700,
+                          cursor: canEdit ? 'pointer' : 'default',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          disabled={!canEdit || busy}
+                          checked={isUserWebAppEnabled(selectedPermUser)}
+                          onChange={(e) =>
+                            handleToggleWebAppEnabled(selectedPermUser, e.target.checked)
+                          }
+                        />
+                        <span>
+                          {isUserWebAppEnabled(selectedPermUser) ? '접속 허용' : '접속 차단'}
+                        </span>
+                      </label>
+                    </VerticalField>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleResetWebAppPerms(selectedPermUser)}
+                        style={actionBtnStyle('secondary')}
+                      >
+                        티어 기본값 복원
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {selectedPermUser && (
+                <DataGrid
+                  columns={[
+                    {
+                      key: 'label',
+                      header: '웹앱 기능',
+                      width: 155,
+                      render: (f) => <span style={{ fontWeight: 700 }}>{f.label}</span>,
+                    },
+                    {
+                      key: 'desc',
+                      header: '기능 설명',
+                      render: (f) => f.description,
+                    },
+                    {
+                      key: 'source',
+                      header: '적용 기준',
+                      width: 100,
+                      align: 'center',
+                      render: (f) => {
+                        const hasOverride = Boolean(selectedPermUser.webappPermissions?.[f.id]);
+                        return (
+                          <StatusBadge
+                            label={hasOverride ? '개별설정' : '티어기준'}
+                            tone={hasOverride ? 'primary' : 'neutral'}
+                          />
+                        );
+                      },
+                    },
+                    {
+                      key: 'view',
+                      header: '조회 허용',
+                      width: 90,
+                      align: 'center',
+                      render: (f) => {
+                        const enabled = isUserWebAppEnabled(selectedPermUser);
+                        const perm = enabled
+                          ? resolveUserWebAppPermission(selectedPermUser, f.id, isRentalEnabled)
+                          : defaultWebAppFeaturePermission(f.id, selectedPermUser.tierLevel);
+                        return (
+                          <input
+                            type="checkbox"
+                            disabled={!canEdit || busy || !enabled}
+                            checked={enabled && perm.canView}
+                            onChange={(e) =>
+                              handleToggleWebAppFeature(
+                                selectedPermUser,
+                                f.id,
+                                'canView',
+                                e.target.checked
+                              )
+                            }
+                          />
+                        );
+                      },
+                    },
+                    {
+                      key: 'exec',
+                      header: '실행 권한',
+                      width: 120,
+                      align: 'center',
+                      render: (f) => {
+                        if (!f.hasExecuteAction) return '-';
+                        const enabled = isUserWebAppEnabled(selectedPermUser);
+                        const perm = enabled
+                          ? resolveUserWebAppPermission(selectedPermUser, f.id, isRentalEnabled)
+                          : { canView: false, canExecute: false };
+                        return (
+                          <label
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              cursor: canEdit && enabled ? 'pointer' : 'default',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              disabled={!canEdit || busy || !enabled}
+                              checked={enabled && perm.canExecute}
+                              onChange={(e) =>
+                                handleToggleWebAppFeature(
+                                  selectedPermUser,
+                                  f.id,
+                                  'canExecute',
+                                  e.target.checked
+                                )
+                              }
+                            />
+                            <span style={{ fontSize: '12px' }}>{f.executeLabel}</span>
+                          </label>
+                        );
+                      },
+                    },
+                  ]}
+                  rows={webappFeatures}
+                  rowKey={(f) => f.id}
                   maxHeight="clamp(300px, calc(100vh - 320px), 760px)"
                 />
               )}

@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Search,
   SlidersHorizontal,
+  Smartphone,
   Star,
   UserCog,
 } from 'lucide-react';
@@ -33,6 +34,7 @@ import {
   normalizeMenuPreferences,
   saveUserMenuPreferences,
 } from '../services/menuPreferencesService';
+import { isUserWebAppEnabled } from '../services/webappPermissionService';
 import { SidebarMenuCustomizerModal } from './SidebarMenuCustomizerModal';
 import { ModalDialog, StatusBadge, VerticalField, actionBtnStyle, controlInputStyle } from './UiPrimitives';
 import { WeatherWidget } from './WeatherWidget';
@@ -677,6 +679,19 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               <RefreshCw size={13} />
               새로고침
             </button>
+
+            {isUserWebAppEnabled(currentUser) && (
+              <button
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent('ebro-fl-switch-view-mode', { detail: 'webapp' }))
+                }
+                style={actionBtnStyle('secondary', true)}
+              >
+                <Smartphone size={13} />
+                웹앱
+              </button>
+            )}
 
             <button
               type="button"

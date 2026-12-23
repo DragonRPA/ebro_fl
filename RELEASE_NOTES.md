@@ -1,3 +1,8 @@
+## [v2.2.3.Build.8] - 2026-12-23 20:15
+### 모바일 웹앱 버전 및 웹앱 권한제어 기능 구축
+- **웹앱 권한제어 DB · 관리 UI (20261223_fl_users_webapp_permissions.sql, webappPermissionService.ts, PermissionSettingsPage.tsx)**: l_users에 webapp_enabled·webapp_permissions 컬럼을 추가하고, 권한 설정의 '웹앱 권한' 탭에서 임직원별 웹앱 접속 허용/차단 및 7대 현장 기능별 조회/실행 권한을 개별 통제할 수 있도록 구현했습니다.
+- **모바일 웹앱 셸 · 현장 업무 화면 (MobileWebAppShell.tsx, App.tsx, ShellLayout.tsx)**: 모바일 화면 자동 진입(<=768px, ?mode=webapp) 및 PC 상단 헤더 '웹앱' 전환 버튼을 제공하고, 현장 홈·결재 승인/반려·재고 조회 및 소모품/공구 사용 차감·유통 출고 조회·거래처 전화 연결·견적 조회·렌탈 자산/정비 기능을 권한에 따라 동작하도록 구현했습니다.
+
 ## [v2.2.3.Build.7] - 2026-12-23 19:27
 ### 좌측 메뉴 개인화(표시 순서 · 즐겨찾기 · 숨김 · 배경/강조/항목 색상) 기능 구축
 - **사용자별 DB 저장 (20261223_fl_users_menu_preferences.sql, menuPreferencesService.ts)**: l_users.menu_preferences JSONB 컬럼을 추가해 로그인 계정별로 메뉴 그룹·항목 순서, 즐겨찾기 고정, 숨김, 접힘 상태, 사이드바 배경색·강조색·항목별 포인트 색상을 영구 저장합니다.
