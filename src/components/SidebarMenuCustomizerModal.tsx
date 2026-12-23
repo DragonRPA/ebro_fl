@@ -162,6 +162,7 @@ export const SidebarMenuCustomizerModal: React.FC<SidebarMenuCustomizerModalProp
               <div
                 key={grp.groupId}
                 style={{
+                  flexShrink: 0,
                   border: '1px solid var(--border-color)',
                   borderRadius: '8px',
                   backgroundColor: 'var(--bg-card)',

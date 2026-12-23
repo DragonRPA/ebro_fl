@@ -2,8 +2,8 @@
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
   "totalFiles": 425,
-  "totalLines": 174776,
-  "totalBytes": 7367691,
+  "totalLines": 174777,
+  "totalBytes": 7367724,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -7485,8 +7485,8 @@
       "path": "src/components/SidebarMenuCustomizerModal.tsx",
       "layer": "L06_COMPONENTS",
       "ext": ".tsx",
-      "lines": 569,
-      "bytes": 22228,
+      "lines": 570,
+      "bytes": 22261,
       "menuInfo": null,
       "exports": [
         "SidebarMenuCustomizerModal"
