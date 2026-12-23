@@ -2,8 +2,8 @@
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
   "totalFiles": 425,
-  "totalLines": 174777,
-  "totalBytes": 7367724,
+  "totalLines": 174955,
+  "totalBytes": 7374182,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -9719,8 +9719,8 @@
       "path": "src/pages/trade/QuotationsPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 935,
-      "bytes": 36518,
+      "lines": 1113,
+      "bytes": 42976,
       "menuInfo": "quotations (견적 관리)",
       "exports": [
         "QuotationsPage"

@@ -31,8 +31,17 @@ import {
   type FlContract,
   type FlContractLine,
   type FlQuotation,
+  type ItemCategory,
   type QuotationLine,
 } from '../../types/domain';
+
+const ITEM_CATEGORY_FILTER_TABS: Array<{ key: 'ALL' | ItemCategory; label: string }> = [
+  { key: 'ALL', label: '전체' },
+  { key: '완제품', label: '완제품' },
+  { key: '부품', label: '부품' },
+  { key: '소모품', label: '소모품' },
+  { key: '공구', label: '공구' },
+];
 
 export const QuotationsPage: React.FC = () => {
   const {
@@ -77,6 +86,7 @@ export const QuotationsPage: React.FC = () => {
   const [quoteDate, setQuoteDate] = useState(today);
   const [validUntil, setValidUntil] = useState(addDaysIso(today, 30));
   const [rentalMonths, setRentalMonths] = useState(12);
+  const [itemCategoryFilter, setItemCategoryFilter] = useState<'ALL' | ItemCategory>('ALL');
   const [itemId, setItemId] = useState(domainItems[0]?.id || '');
   const [qty, setQty] = useState(1);
   const [unitPriceKrw, setUnitPriceKrw] = useState<number>(
@@ -86,9 +96,43 @@ export const QuotationsPage: React.FC = () => {
   const [memo, setMemo] = useState('');
   const [draftLines, setDraftLines] = useState<QuotationLine[]>([]);
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<'ALL' | ItemCategory, number> = {
+      ALL: domainItems.length,
+      완제품: 0,
+      부품: 0,
+      소모품: 0,
+      공구: 0,
+    };
+    for (const it of domainItems) {
+      if (it.itemCategory in counts) {
+        counts[it.itemCategory] += 1;
+      }
+    }
+    return counts;
+  }, [domainItems]);
+
+  const categoryFilteredItems = useMemo(
+    () =>
+      itemCategoryFilter === 'ALL'
+        ? domainItems
+        : domainItems.filter((it) => it.itemCategory === itemCategoryFilter),
+    [domainItems, itemCategoryFilter]
+  );
+
+  const itemSelectOptions = useMemo(
+    () => toItemMasterSelectOptions(categoryFilteredItems),
+    [categoryFilteredItems]
+  );
+
+  const activeItemId = useMemo(() => {
+    if (categoryFilteredItems.some((x) => x.id === itemId)) return itemId;
+    return categoryFilteredItems[0]?.id || '';
+  }, [categoryFilteredItems, itemId]);
+
   const selectedMasterItem = useMemo(
-    () => domainItems.find((x) => x.id === (itemId || domainItems[0]?.id)) || null,
-    [domainItems, itemId]
+    () => categoryFilteredItems.find((x) => x.id === activeItemId) || null,
+    [activeItemId, categoryFilteredItems]
   );
 
   const hasFinishedGoodsInDraft = useMemo(
@@ -195,13 +239,27 @@ export const QuotationsPage: React.FC = () => {
       const isPartWithLabor = it.itemCategory === '부품' && Number(it.standardLaborCostKrw || 0) > 0;
       setIncludeInstallLabor(isPartWithLabor && hasFinishedGoodsInDraft);
     } else {
+      setUnitPriceKrw(0);
       setIncludeInstallLabor(false);
     }
   };
 
+  const handleSelectItemCategory = (nextCat: 'ALL' | ItemCategory) => {
+    setItemCategoryFilter(nextCat);
+    const nextPool =
+      nextCat === 'ALL'
+        ? domainItems
+        : domainItems.filter((it) => it.itemCategory === nextCat);
+    if (nextPool.some((it) => it.id === itemId)) return;
+    handleSelectItem(nextPool[0]?.id || '');
+  };
+
   const addLine = () => {
-    const it = domainItems.find((x) => x.id === (itemId || domainItems[0]?.id));
-    if (!it) return;
+    const it = selectedMasterItem;
+    if (!it) {
+      notifyToast('추가할 품목을 선택해 주세요.', 'error');
+      return;
+    }
     const lineQty = Math.max(1, Number(qty || 1));
     const supply = Math.round(lineQty * Number(unitPriceKrw || 0));
     const laborUnit = it.itemCategory === '부품' ? Math.round(Number(it.standardLaborCostKrw || 0)) : 0;
@@ -263,9 +321,7 @@ export const QuotationsPage: React.FC = () => {
       draftLines.length > 0
         ? draftLines
         : (() => {
-            const it = domainItems.find(
-              (x) => x.id === (itemId || domainItems[0]?.id)
-            );
+            const it = selectedMasterItem;
             if (!it) return [];
             const lineQty = Math.max(1, qty);
             const supply = Math.round(lineQty * Number(unitPriceKrw || 0));
@@ -470,22 +526,17 @@ export const QuotationsPage: React.FC = () => {
           title="신규 견적 작성"
           manualId="qt-create"
           rightSlot={
-            <div style={{ display: 'flex', gap: 'var(--space-inline-gap)' }}>
-              <button type="button" onClick={addLine} style={actionBtnStyle('secondary', true)}>
-                품목 행 추가
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={handleSaveQuote}
-                style={actionBtnStyle('primary', true)}
-              >
-                견적 저장
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleSaveQuote}
+              style={actionBtnStyle('primary', true)}
+            >
+              견적 저장
+            </button>
           }
         >
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 'var(--space-field-grid-gap)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--space-field-grid-gap)' }}>
             {isRentalEnabled && (
               <VerticalField label="견적 구분" required>
                 <select
@@ -496,8 +547,13 @@ export const QuotationsPage: React.FC = () => {
                     const nextItems = tenantItems.filter(
                       (it) => it.itemDomain === next || it.itemDomain === 'BOTH'
                     );
+                    const nextDomainPool = nextItems.length > 0 ? nextItems : tenantItems;
+                    const nextCategoryPool =
+                      itemCategoryFilter === 'ALL'
+                        ? nextDomainPool
+                        : nextDomainPool.filter((it) => it.itemCategory === itemCategoryFilter);
                     const candidate =
-                      nextItems.find((it) => it.id === itemId) || nextItems[0] || tenantItems[0];
+                      nextCategoryPool.find((it) => it.id === itemId) || nextCategoryPool[0];
                     handleSelectItem(candidate?.id || '', next);
                   }}
                   style={controlInputStyle}
@@ -542,56 +598,6 @@ export const QuotationsPage: React.FC = () => {
                 />
               </VerticalField>
             )}
-            <VerticalField label="품목" minWidth={220}>
-              <SearchableSelect
-                value={itemId || domainItems[0]?.id || ''}
-                options={toItemMasterSelectOptions(domainItems)}
-                onChange={(nextId) => handleSelectItem(nextId)}
-                placeholder="품목 선택"
-                searchPlaceholder="품명 · 초성 · 품번 · 제조사 검색"
-                minDropdownWidth={320}
-              />
-            </VerticalField>
-            <VerticalField label="수량">
-              <CommaNumberInput min={1} value={qty} onChange={setQty} />
-            </VerticalField>
-            <VerticalField label={effectiveQuoteDomain === 'RENTAL' ? '월 임대단가' : '판매단가'}>
-              <CommaNumberInput
-                disabled={Boolean(currentUser?.maskSalesPrice)}
-                value={currentUser?.maskSalesPrice ? 0 : unitPriceKrw}
-                onChange={setUnitPriceKrw}
-              />
-            </VerticalField>
-            {selectedMasterItem?.itemCategory === '부품' && (
-              <VerticalField label="장착 공임 포함" minWidth={145}>
-                <label
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    height: 'var(--space-control-h)',
-                    padding: '0 var(--space-control-pad-x)',
-                    borderRadius: '6px',
-                    border: '1px solid var(--border-color)',
-                    backgroundColor: 'var(--bg-card)',
-                    fontSize: '12.5px',
-                    fontWeight: 600,
-                    color: 'var(--text-main)',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={includeInstallLabor}
-                    onChange={(e) => setIncludeInstallLabor(e.target.checked)}
-                  />
-                  <span>
-                    공임 {formatMoney(Number(selectedMasterItem.standardLaborCostKrw || 0))}
-                  </span>
-                </label>
-              </VerticalField>
-            )}
             <VerticalField label="특이사항">
               <input
                 type="text"
@@ -600,6 +606,178 @@ export const QuotationsPage: React.FC = () => {
                 style={controlInputStyle}
               />
             </VerticalField>
+          </div>
+
+          <div
+            style={{
+              marginTop: 'var(--space-stack-gap)',
+              paddingTop: 'var(--space-stack-gap)',
+              borderTop: '1px solid var(--border-color)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 'var(--space-inline-gap)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  color: 'var(--text-muted)',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                }}
+              >
+                제품 유형
+              </span>
+              <div
+                role="tablist"
+                aria-label="제품 유형 구분"
+                style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap' }}
+              >
+                {ITEM_CATEGORY_FILTER_TABS.map((tab) => {
+                  const active = itemCategoryFilter === tab.key;
+                  const count = categoryCounts[tab.key];
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      data-testid={`quote-item-cat-${tab.key}`}
+                      onClick={() => handleSelectItemCategory(tab.key)}
+                      style={{
+                        height: '28px',
+                        padding: '0 10px',
+                        borderRadius: '6px',
+                        border: active
+                          ? '1px solid var(--primary)'
+                          : '1px solid var(--border-color)',
+                        backgroundColor: active ? 'var(--primary)' : 'var(--bg-card)',
+                        color: active ? '#ffffff' : 'var(--text-main)',
+                        fontSize: '12px',
+                        fontWeight: active ? 700 : 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <span>{tab.label}</span>
+                      <span
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          opacity: active ? 0.9 : 0.65,
+                        }}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'flex-end',
+                gap: 'var(--space-field-grid-gap)',
+              }}
+            >
+              <div style={{ flex: '1 1 360px', minWidth: '260px' }}>
+                <VerticalField
+                  label={
+                    itemCategoryFilter === 'ALL'
+                      ? '품목'
+                      : `품목 · ${itemCategoryFilter}`
+                  }
+                  minWidth={0}
+                >
+                  <SearchableSelect
+                    value={activeItemId}
+                    options={itemSelectOptions}
+                    onChange={(nextId) => handleSelectItem(nextId)}
+                    placeholder={
+                      categoryFilteredItems.length > 0 ? '품목 선택' : '해당 유형 품목 없음'
+                    }
+                    searchPlaceholder="품명 · 초성 · 품번 · 규격 검색"
+                    emptyText="해당 유형에 일치하는 품목이 없습니다."
+                    disabled={categoryFilteredItems.length === 0}
+                    dataTestId="quote-item-select"
+                    minDropdownWidth={440}
+                  />
+                </VerticalField>
+              </div>
+              <div style={{ width: '96px', flexShrink: 0 }}>
+                <VerticalField label="수량" minWidth={0}>
+                  <CommaNumberInput min={1} value={qty} onChange={setQty} />
+                </VerticalField>
+              </div>
+              <div style={{ width: '148px', flexShrink: 0 }}>
+                <VerticalField
+                  label={effectiveQuoteDomain === 'RENTAL' ? '월 임대단가' : '판매단가'}
+                  minWidth={0}
+                >
+                  <CommaNumberInput
+                    disabled={Boolean(currentUser?.maskSalesPrice)}
+                    value={currentUser?.maskSalesPrice ? 0 : unitPriceKrw}
+                    onChange={setUnitPriceKrw}
+                  />
+                </VerticalField>
+              </div>
+              {selectedMasterItem?.itemCategory === '부품' && (
+                <div style={{ flexShrink: 0 }}>
+                  <VerticalField label="장착 공임 포함" minWidth={145}>
+                    <label
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        height: 'var(--space-control-h)',
+                        padding: '0 var(--space-control-pad-x)',
+                        borderRadius: '6px',
+                        border: '1px solid var(--border-color)',
+                        backgroundColor: 'var(--bg-card)',
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        color: 'var(--text-main)',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={includeInstallLabor}
+                        onChange={(e) => setIncludeInstallLabor(e.target.checked)}
+                      />
+                      <span>
+                        공임 {formatMoney(Number(selectedMasterItem.standardLaborCostKrw || 0))}
+                      </span>
+                    </label>
+                  </VerticalField>
+                </div>
+              )}
+              <div style={{ flexShrink: 0 }}>
+                <button
+                  type="button"
+                  disabled={!selectedMasterItem}
+                  onClick={addLine}
+                  data-testid="quote-add-line-btn"
+                  style={{
+                    ...actionBtnStyle('secondary', false),
+                    height: 'var(--space-control-h)',
+                    padding: '0 14px',
+                  }}
+                >
+                  품목 추가
+                </button>
+              </div>
+            </div>
           </div>
 
           {draftLines.length > 0 && (

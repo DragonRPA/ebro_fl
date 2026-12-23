@@ -14,7 +14,7 @@
 | 항목 | 집계 수치 | 설명 |
 |:---|---:|:---|
 | 총 활성 코드 파일 수 | 425개 | 빌드 산출물(dist), 외부 모델, node_modules 제외 전수 스캔 |
-| 총 소스 라인 / 용량 | 174,777줄 / 7.03 MB | AST 및 다중 언어 파서 기준 실측 |
+| 총 소스 라인 / 용량 | 174,955줄 / 7.03 MB | AST 및 다중 언어 파서 기준 실측 |
 | 초대형 모듈 (GOD_FILE) | 11개 | 1,500줄 이상 또는 80KB 초과 분할 우선 대상 |
 | 대형 모듈 (LARGE_FILE) | 23개 | 800줄~1,499줄 비대화 주의 대상 |
 | src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 6개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
@@ -243,7 +243,7 @@
 | `src/pages/rental/RentalFulfillmentPage.tsx` | 392줄 (15.2KB) | rental_fulfillment (렌탈 입출고 관리) / load:lazy | `RentalFulfillmentPage` | Out:6 / In:1 | O(1) 계약·품목·자산 맵 기반 렌탈 출고·교환(EXCHANGE)·회수 실행완료 및 일수 정산 관리 페이지 |
 | `src/pages/rental/RentalMaintenancePage.tsx` | 295줄 (12.3KB) | rental_maintenance (렌탈 정비 관리) / load:lazy | `RentalMaintenancePage` | Out:6 / In:1 | 주기장·현장·순회정비 기록, 부품·공임 원가 및 가동시간 이력 페이지 |
 | `src/pages/rental/RentalPerformancePage.tsx` | 185줄 (6.6KB) | rental_performance (렌탈 실적 조회) / load:lazy | `RentalPerformancePage` | Out:3 / In:1 | 월별 일할 렌탈 매출, 감가상각비·정비원가 차감 실적 집계 페이지 |
-| `src/pages/trade/QuotationsPage.tsx` | 935줄 (35.7KB) | quotations (견적 관리) / load:lazy / LARGE_FILE | `QuotationsPage` | Out:9 / In:1 · DB:fl_contract_lines,fl_contracts,fl_quotations | 유통·렌탈 견적 작성, 견적서 문서 발송 및 계약 전환 페이지 |
+| `src/pages/trade/QuotationsPage.tsx` | 1,113줄 (42.0KB) | quotations (견적 관리) / load:lazy / LARGE_FILE | `QuotationsPage` | Out:9 / In:1 · DB:fl_contract_lines,fl_contracts,fl_quotations | 유통·렌탈 견적 작성, 견적서 문서 발송 및 계약 전환 페이지 |
 | `src/pages/trade/TradeContractsPage.tsx` | 732줄 (27.0KB) | trade_contracts (유통 계약 관리) / load:lazy | `TradeContractsPage` | Out:11 / In:1 · DB:fl_contract_lines,fl_contracts,fl_fulfillments | 유통 수주 계약 등록, 공급계약서 발송 및 출고 의뢰 생성 페이지 |
 | `src/pages/trade/TradeFulfillmentPage.tsx` | 758줄 (31.0KB) | trade_fulfillment (유통 출고 관리) / load:lazy | `TradeFulfillmentPage` | Out:8 / In:1 | O(1) 계약·품목·재고 인덱싱 기반 유통 출고 실행완료, 공급사 정비 중개 및 반품 환불·교환 사후처리 페이지 |
 | `src/pages/trade/TradeInventoryPage.tsx` | 780줄 (28.1KB) | trade_inventory (유통 재고 조회) / load:lazy | `TradeInventoryPage` | Out:9 / In:1 · DB:fl_inventory_units | 시리얼·로트 유통 재고 선입선출, 경과일수, 보증기간 조회 및 계정대체 페이지 |
