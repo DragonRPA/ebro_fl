@@ -511,6 +511,8 @@ const FILE_DESCRIPTIONS = {
   'scripts/wtt_webapp_apk_attendance_10.cjs': '모바일 웹앱 APK 다운로드·모니터링 및 출퇴근 동기화 10회 관통 WTT 스크립트',
   'supabase/migrations/20261223_fl_purchases_fx_adjustment.sql': '매입 통관 환율 시점·은행 환율 차이 보정값(fx_adjustment_krw) 컬럼 추가 마이그레이션 DDL',
   'supabase/migrations/20261223_item_category_labor_and_internal_use.sql': '물품 4분류(완제품·부품·소모품·공구) 통일, 표준 공임 컬럼 및 자체사용 수불유형(INTERNAL_USE) 추가 마이그레이션 DDL',
+  'supabase/migrations/20261223_core_tenant_ocr_configs.sql': '테넌트별 OCR 엔진 선택 및 암호화 API 키 저장 테이블(core_tenant_ocr_configs) 생성 마이그레이션 DDL',
+  'src/services/tenantOcrConfigService.ts': '테넌트별 OCR 엔진(Groq·Gemini·OpenAI·Upstage·Clova) 설정 조회·암호화 저장·연결 테스트 서비스',
 };
 
 module.exports = {

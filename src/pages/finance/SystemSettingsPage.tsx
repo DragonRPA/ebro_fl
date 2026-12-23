@@ -1,8 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAppShell } from '../../core/AppShellContext';
 import { DEFAULT_TENANT_ID, camelToSnakeRow, execDbMutation, flSupabase, newId } from '../../core/supabase';
 import {
+  OCR_ENGINE_OPTIONS,
+  fetchTenantOcrConfig,
+  getDefaultModelForOcrEngine,
+  saveTenantOcrConfig,
+  testTenantOcrConnection,
+} from '../../services/tenantOcrConfigService';
+import {
   SectionPanel,
+  StatusBadge,
   VerticalField,
   actionBtnStyle,
   controlInputStyle,
@@ -11,6 +19,8 @@ import {
   getDocTypesForTenant,
   type DocumentTemplateType,
   type FlDocumentTemplate,
+  type OcrEngineType,
+  type TenantOcrConfig,
 } from '../../types/domain';
 
 export const SystemSettingsPage: React.FC = () => {
@@ -29,6 +39,102 @@ export const SystemSettingsPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
 
   const [tplNotes, setTplNotes] = useState<Record<string, { headerNote: string; footerNote: string }>>({});
+
+  const [ocrConfig, setOcrConfig] = useState<TenantOcrConfig | null>(null);
+  const [ocrEngine, setOcrEngine] = useState<OcrEngineType>('GROQ');
+  const [ocrModelName, setOcrModelName] = useState(getDefaultModelForOcrEngine('GROQ'));
+  const [ocrPlainKey, setOcrPlainKey] = useState('');
+  const [ocrEndpoint, setOcrEndpoint] = useState('');
+  const [ocrActive, setOcrActive] = useState(true);
+  const [ocrSaving, setOcrSaving] = useState(false);
+  const [ocrTesting, setOcrTesting] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    const tid = tenantProfile.id || DEFAULT_TENANT_ID;
+    const tcode = tenantProfile.tenantCode || 'EBRO_FL';
+    void fetchTenantOcrConfig(tid, tcode)
+      .then((cfg) => {
+        if (!alive) return;
+        setOcrConfig(cfg);
+        setOcrEngine(cfg.engine);
+        setOcrModelName(cfg.modelName || getDefaultModelForOcrEngine(cfg.engine));
+        setOcrEndpoint(cfg.apiEndpoint || '');
+        setOcrActive(cfg.isActive);
+        setOcrPlainKey('');
+      })
+      .catch(() => {
+        // 초기 조회 실패 시 기본값 유지
+      });
+    return () => {
+      alive = false;
+    };
+  }, [tenantProfile.id, tenantProfile.tenantCode]);
+
+  const handleOcrEngineSelect = (nextEngine: OcrEngineType) => {
+    setOcrEngine(nextEngine);
+    const slot = ocrConfig?.engineConfigs?.[nextEngine];
+    setOcrModelName(slot?.modelName || getDefaultModelForOcrEngine(nextEngine));
+    setOcrEndpoint(slot?.apiEndpoint || '');
+    setOcrPlainKey('');
+  };
+
+  const selectedEngineHasSavedKey = Boolean(
+    ocrConfig?.engineConfigs?.[ocrEngine]?.apiKeyEncrypted ||
+      (ocrConfig?.engine === ocrEngine && ocrConfig?.apiKeyEncrypted)
+  );
+
+  const handleSaveOcrConfig = async () => {
+    if (!canEdit) return;
+    if (!ocrPlainKey.trim() && !selectedEngineHasSavedKey) {
+      notifyToast('선택한 엔진의 인증키를 입력해 주세요.', 'error');
+      return;
+    }
+    if (ocrEngine === 'CLOVA' && !ocrEndpoint.trim()) {
+      notifyToast('네이버 클로바는 호출 주소를 입력해야 합니다.', 'error');
+      return;
+    }
+    setOcrSaving(true);
+    try {
+      const saved = await saveTenantOcrConfig({
+        tenantId: tenantProfile.id || DEFAULT_TENANT_ID,
+        tenantCode: tenantProfile.tenantCode || 'EBRO_FL',
+        engine: ocrEngine,
+        modelName: ocrModelName,
+        plainApiKey: ocrPlainKey,
+        existingConfig: ocrConfig,
+        apiEndpoint: ocrEndpoint,
+        isActive: ocrActive,
+        updatedBy: currentUser?.name || '관리자',
+      });
+      setOcrConfig(saved);
+      setOcrPlainKey('');
+      notifyToast('문서판독 엔진 설정 저장 완료', 'success');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '문서판독 엔진 설정 저장 실패', 'error');
+    } finally {
+      setOcrSaving(false);
+    }
+  };
+
+  const handleTestOcrConnection = async () => {
+    setOcrTesting(true);
+    try {
+      const res = await testTenantOcrConnection({
+        tenantId: tenantProfile.id || DEFAULT_TENANT_ID,
+        tenantCode: tenantProfile.tenantCode || 'EBRO_FL',
+        engine: ocrEngine,
+        modelName: ocrModelName,
+        plainApiKey: ocrPlainKey.trim() || undefined,
+        apiEndpoint: ocrEndpoint.trim() || undefined,
+      });
+      notifyToast(res.message, res.success ? 'success' : 'error');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '연결 테스트 실패', 'error');
+    } finally {
+      setOcrTesting(false);
+    }
+  };
 
   const handleUploadTemplateFile = async (docType: DocumentTemplateType, file: File) => {
     const reader = new FileReader();
@@ -238,6 +344,122 @@ export const SystemSettingsPage: React.FC = () => {
               );
             })}
           </div>
+        </div>
+      </SectionPanel>
+
+      <SectionPanel
+        title="문서판독 엔진 설정"
+        rightSlot={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-inline-gap)' }}>
+            <StatusBadge
+              label={
+                !ocrActive
+                  ? '비활성'
+                  : selectedEngineHasSavedKey
+                    ? '인증키 등록됨'
+                    : '인증키 미등록'
+              }
+              tone={!ocrActive ? 'neutral' : selectedEngineHasSavedKey ? 'success' : 'warning'}
+            />
+            <button
+              type="button"
+              disabled={ocrTesting || ocrSaving}
+              onClick={handleTestOcrConnection}
+              style={actionBtnStyle('secondary', true)}
+            >
+              {ocrTesting ? '테스트 중' : '연결 테스트'}
+            </button>
+            {canEdit && (
+              <button
+                type="button"
+                disabled={ocrSaving || ocrTesting}
+                onClick={handleSaveOcrConfig}
+                style={actionBtnStyle('primary', true)}
+              >
+                {ocrSaving ? '저장 중' : '엔진 설정 저장'}
+              </button>
+            )}
+          </div>
+        }
+      >
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: 'var(--space-field-grid-gap)',
+            alignItems: 'end',
+          }}
+        >
+          <VerticalField label="판독 엔진" required>
+            <select
+              disabled={!canEdit}
+              value={ocrEngine}
+              onChange={(e) => handleOcrEngineSelect(e.target.value as OcrEngineType)}
+              style={controlInputStyle}
+            >
+              {OCR_ENGINE_OPTIONS.map((opt) => (
+                <option key={opt.engine} value={opt.engine}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </VerticalField>
+          <VerticalField label="모델명">
+            <input
+              type="text"
+              disabled={!canEdit}
+              value={ocrModelName}
+              onChange={(e) => setOcrModelName(e.target.value)}
+              placeholder={getDefaultModelForOcrEngine(ocrEngine)}
+              style={controlInputStyle}
+            />
+          </VerticalField>
+          <VerticalField label="전용 인증키" required={!selectedEngineHasSavedKey}>
+            <input
+              type="password"
+              disabled={!canEdit}
+              value={ocrPlainKey}
+              onChange={(e) => setOcrPlainKey(e.target.value)}
+              placeholder={selectedEngineHasSavedKey ? '저장된 키 유지 · 변경 시 입력' : '인증키 입력'}
+              style={controlInputStyle}
+            />
+          </VerticalField>
+          <VerticalField label="호출 주소" required={ocrEngine === 'CLOVA'}>
+            <input
+              type="text"
+              disabled={!canEdit}
+              value={ocrEndpoint}
+              onChange={(e) => setOcrEndpoint(e.target.value)}
+              placeholder={ocrEngine === 'CLOVA' ? '클로바 호출 주소 필수' : '기본 주소 사용'}
+              style={controlInputStyle}
+            />
+          </VerticalField>
+          <VerticalField label="사용 여부">
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                height: 'var(--space-control-h)',
+                padding: '0 var(--space-control-pad-x)',
+                borderRadius: '6px',
+                border: '1px solid var(--border-color)',
+                backgroundColor: 'var(--bg-card)',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                cursor: canEdit ? 'pointer' : 'default',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <input
+                type="checkbox"
+                disabled={!canEdit}
+                checked={ocrActive}
+                onChange={(e) => setOcrActive(e.target.checked)}
+              />
+              <span>{ocrActive ? '사용함' : '사용안함'}</span>
+            </label>
+          </VerticalField>
         </div>
       </SectionPanel>
     </div>

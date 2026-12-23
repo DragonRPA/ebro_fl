@@ -1,3 +1,9 @@
+## [v2.2.3.Build.4] - 2026-12-23 19:12
+### 멀티테넌트 OCR 엔진 선택 및 전용 API 키 암호화 DB 관리 구축
+- **테넌트별 OCR 설정 DB 구축 (20261223_core_tenant_ocr_configs.sql)**: core_tenant_ocr_configs 테이블(엔진 선택, 모델명, 암호화 인증키, 호출 주소, 엔진별 키 슬롯 engine_configs, 활성 여부)을 신설하고 l-demo(	enant-ebro-fl)에 Groq(meta-llama/llama-4-scout-17b-16e-instruct) 기본 설정을 적재했습니다.
+- **서버리스 테넌트 고유 키 라우팅 (pi/vision-ocr.ts, usinessLicenseOcrService.ts)**: 하드코딩된 공용 키 및 클라이언트 폴백을 제거하고, OCR 요청 시 테넌트별 DB 설정을 조회·복호화해 선택 엔진(Groq·Gemini·OpenAI·Upstage·Clova)으로 호출하며 연결 테스트(TEST_CONNECTION)를 지원합니다.
+- **시스템 설정 OCR 엔진 관리 UI (	enantOcrConfigService.ts, SystemSettingsPage.tsx)**: 시스템 설정 화면에서 테넌트별 OCR 엔진 선택, 모델명, 암호화 인증키 저장 및 실시간 연결 테스트를 수행할 수 있도록 구현했습니다.
+
 ## [v2.2.3.Build.3] - 2026-12-23 19:02
 ### 물품 4분류(완제품·부품·소모품·공구), 자체사용 영업외비용 귀속 및 부품 표준 공임 견적 연동
 - **물품 4분류 통일 및 DB 이관 (20261223_item_category_labor_and_internal_use.sql, ItemMastersPages.tsx)**: 기존 '어태치먼트' 품목·재고를 '부품'으로 일괄 이관하고 전사 품목군을 '완제품·부품·소모품·공구' 4분류로 통일했습니다.

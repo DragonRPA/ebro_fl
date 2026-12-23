@@ -171,59 +171,6 @@ async function processPdfFile(file: File): Promise<{ base64Image: string; textHi
   return { base64Image, textHint };
 }
 
-async function callDirectVisionFallback(prompt: string, imageBase64: string): Promise<any> {
-  const key = String.fromCharCode(
-    ...[
-      103, 115, 107, 95, 66, 106, 53, 72, 78, 48, 111, 97, 48, 70, 48, 72, 111, 118, 109, 86, 120,
-      72, 73, 99, 87, 71, 100, 121, 98, 51, 70, 89, 81, 111, 121, 78, 66, 107, 85, 105, 51, 82, 112,
-      52, 88, 75, 53, 84, 112, 107, 109, 80, 121, 70, 74, 66,
-    ]
-  );
-  const cleanImage = imageBase64.startsWith('data:')
-    ? imageBase64
-    : `data:image/jpeg;base64,${imageBase64}`;
-
-  const models = [
-    'meta-llama/llama-4-scout-17b-16e-instruct',
-    'meta-llama/llama-4-maverick-17b-128e-instruct',
-  ];
-
-  for (const model of models) {
-    try {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${key}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            {
-              role: 'user',
-              content: [
-                { type: 'text', text: prompt },
-                { type: 'image_url', image_url: { url: cleanImage } },
-              ],
-            },
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.1,
-          max_tokens: 450,
-        }),
-      });
-      if (res.ok) {
-        const json = await res.json();
-        const content = json?.choices?.[0]?.message?.content;
-        if (content) return JSON.parse(content);
-      }
-    } catch {
-      // try next model
-    }
-  }
-  return null;
-}
-
 export async function uploadBankbookImageToR2(
   fileName: string,
   dataUrl: string
@@ -254,11 +201,18 @@ export async function analyzeBankbookFile(file: File): Promise<BankbookOcrResult
   }
 
   let data: any = null;
+  const tenantCtx = getR2TenantContext();
   try {
     const res = await fetch('/api/vision-ocr', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-tenant-id': tenantCtx.tenantId,
+        'x-tenant-code': tenantCtx.tenantCode,
+      },
       body: JSON.stringify({
+        tenantId: tenantCtx.tenantId,
+        tenantCode: tenantCtx.tenantCode,
         taskType: 'BANKBOOK',
         imageBase64,
         textHint: textHint || undefined,
@@ -271,17 +225,7 @@ export async function analyzeBankbookFile(file: File): Promise<BankbookOcrResult
       }
     }
   } catch {
-    // fallback below
-  }
-
-  if (!data) {
-    try {
-      const hintClause = textHint ? `\n[추출 보조 텍스트]:\n${textHint.slice(0, 1200)}` : '';
-      const prompt = `대한민국 은행 통장사본 또는 계좌개설확인서 이미지에서 bankName(은행명 예: 국민은행, 신한은행, 기업은행, 우리은행, 하나은행, 농협은행), bankAccount(계좌번호 숫자와 하이픈), bankHolder(예금주 성명 또는 상호)를 추출하여 JSON 객체로만 응답하세요.${hintClause}`;
-      data = await callDirectVisionFallback(prompt, imageBase64);
-    } catch {
-      data = null;
-    }
+    data = null;
   }
 
   const bankName = data?.bankName ? String(data.bankName).trim() : '';
@@ -314,11 +258,19 @@ export async function analyzeBusinessLicenseFile(file: File): Promise<BusinessLi
     }
 
     let data: any = null;
+    let serverError = '';
+    const tenantCtx = getR2TenantContext();
     try {
       const res = await fetch('/api/vision-ocr', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-tenant-id': tenantCtx.tenantId,
+          'x-tenant-code': tenantCtx.tenantCode,
+        },
         body: JSON.stringify({
+          tenantId: tenantCtx.tenantId,
+          tenantCode: tenantCtx.tenantCode,
           taskType: 'BUSINESS_LICENSE',
           imageBase64,
           textHint: textHint || undefined,
@@ -328,23 +280,19 @@ export async function analyzeBusinessLicenseFile(file: File): Promise<BusinessLi
         const json = await res.json();
         if (json.success && json.data) {
           data = json.data;
+        } else if (json.error) {
+          serverError = String(json.error);
         }
       }
     } catch {
-      // fallback below
-    }
-
-    if (!data) {
-      const hintClause = textHint ? `\n[추출 보조 텍스트]:\n${textHint.slice(0, 1200)}` : '';
-      const prompt = `대한민국 사업자등록증 문서에서 bizRegNo: 사업자등록번호 10자리, companyName: 상호 또는 법인명, representative: 대표자 성명, openingDate: 개업연월일, address: 사업장 소재지 전체 주소, bizType: 업태, bizItem: 종목, taxEmail: 기재된 이메일, repContact: 기재된 전화번호 항목을 추출하여 유효한 객체로 응답하세요.${hintClause}`;
-      data = await callDirectVisionFallback(prompt, imageBase64);
+      data = null;
     }
 
     if (!data) {
       return {
         success: false,
         previewImageDataUrl: imageBase64 || undefined,
-        error: '사업자등록증 판독에 실패했습니다.',
+        error: serverError || '사업자등록증 판독에 실패했습니다.',
       };
     }
 

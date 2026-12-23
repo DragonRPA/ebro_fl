@@ -242,6 +242,27 @@ export interface TenantPopbillConfig {
   autoSendToNts?: boolean;
 }
 
+export type OcrEngineType = 'GROQ' | 'GEMINI' | 'OPENAI' | 'UPSTAGE' | 'CLOVA';
+
+export interface TenantOcrEngineSlot {
+  apiKeyEncrypted?: string;
+  modelName?: string;
+  apiEndpoint?: string;
+}
+
+export interface TenantOcrConfig {
+  tenantId: string;
+  tenantCode: string;
+  engine: OcrEngineType;
+  modelName: string;
+  apiKeyEncrypted: string;
+  apiEndpoint: string;
+  engineConfigs: Partial<Record<OcrEngineType, TenantOcrEngineSlot>>;
+  isActive: boolean;
+  updatedBy?: string | null;
+  updatedAt?: string | null;
+}
+
 export interface TenantFeatures {
   bankMatchingEnabled?: boolean;
   rentalEnabled?: boolean;

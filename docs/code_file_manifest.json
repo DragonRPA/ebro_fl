@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
-  "totalFiles": 415,
-  "totalLines": 170209,
-  "totalBytes": 7198902,
+  "totalFiles": 417,
+  "totalLines": 170927,
+  "totalBytes": 7221162,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -53,8 +53,8 @@
     "L04_TYPES_DATA_MANUAL": 14,
     "L05_PAGES": 39,
     "L06_COMPONENTS": 11,
-    "L07_SERVICES_UTILS": 20,
-    "L08_BACKEND_SQL_TEMPLATES": 28,
+    "L07_SERVICES_UTILS": 21,
+    "L08_BACKEND_SQL_TEMPLATES": 29,
     "L09_NATIVE_AGENTS_TOOLS": 51,
     "L10_TESTS_SCRIPTS": 219
   },
@@ -965,11 +965,12 @@
       "path": "api/vision-ocr.ts",
       "layer": "L08_BACKEND_SQL_TEMPLATES",
       "ext": ".ts",
-      "lines": 390,
-      "bytes": 18047,
+      "lines": 666,
+      "bytes": 26314,
       "menuInfo": null,
       "exports": [
         "VisionTaskType",
+        "OcrEngineType",
         "handler"
       ],
       "internalImports": [],
@@ -2808,8 +2809,8 @@
       "path": "scripts/code_file_descriptions.cjs",
       "layer": "L10_TESTS_SCRIPTS",
       "ext": ".cjs",
-      "lines": 522,
-      "bytes": 64120,
+      "lines": 524,
+      "bytes": 64479,
       "menuInfo": null,
       "exports": [
         "PC_MOBILE_PAIRS",
@@ -7957,11 +7958,12 @@
         "src/services/domainProcurementInboundEngine.ts",
         "src/services/domainProcurementLeaseEngine.ts",
         "src/services/popbillTaxInvoiceService.ts",
-        "src/services/tenantBootstrapService.ts"
+        "src/services/tenantBootstrapService.ts",
+        "src/services/tenantOcrConfigService.ts"
       ],
       "fanOut": 1,
       "dynamicFanOut": 0,
-      "fanIn": 28,
+      "fanIn": 29,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -8691,8 +8693,8 @@
       "path": "src/pages/finance/SystemSettingsPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 246,
-      "bytes": 9407,
+      "lines": 468,
+      "bytes": 17476,
       "menuInfo": "system_settings (시스템 설정)",
       "exports": [
         "SystemSettingsPage"
@@ -8701,13 +8703,14 @@
         "src/components/UiPrimitives.tsx",
         "src/core/AppShellContext.tsx",
         "src/core/supabase.ts",
+        "src/services/tenantOcrConfigService.ts",
         "src/types/domain.ts"
       ],
       "dynamicImports": [],
       "importedBy": [
         "src/App.tsx"
       ],
-      "fanOut": 4,
+      "fanOut": 5,
       "dynamicFanOut": 0,
       "fanIn": 1,
       "externalDynamicLibs": [],
@@ -9922,8 +9925,8 @@
       "path": "src/services/businessLicenseOcrService.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 375,
-      "bytes": 12688,
+      "lines": 323,
+      "bytes": 10445,
       "menuInfo": null,
       "exports": [
         "setR2TenantContext",
@@ -10566,6 +10569,43 @@
       "description": "신규 테넌트 기본 부서·결재정책·관리자 계정 멱등 부트스트랩 초기화 및 세션 캐시 서비스"
     },
     {
+      "path": "src/services/tenantOcrConfigService.ts",
+      "layer": "L07_SERVICES_UTILS",
+      "ext": ".ts",
+      "lines": 205,
+      "bytes": 5689,
+      "menuInfo": null,
+      "exports": [
+        "OcrEngineOptionMeta",
+        "OCR_ENGINE_OPTIONS",
+        "getDefaultModelForOcrEngine",
+        "fetchTenantOcrConfig",
+        "saveTenantOcrConfig",
+        "testTenantOcrConnection"
+      ],
+      "internalImports": [
+        "src/core/supabase.ts",
+        "src/types/domain.ts",
+        "src/utils/cryptoVault.ts"
+      ],
+      "dynamicImports": [],
+      "importedBy": [
+        "src/pages/finance/SystemSettingsPage.tsx"
+      ],
+      "fanOut": 3,
+      "dynamicFanOut": 0,
+      "fanIn": 1,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [
+        "core_tenant_ocr_configs"
+      ],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "테넌트별 OCR 엔진(Groq·Gemini·OpenAI·Upstage·Clova) 설정 조회·암호화 저장·연결 테스트 서비스"
+    },
+    {
       "path": "src/styles/themeTokens.css",
       "layer": "L02_APP_SHELL",
       "ext": ".css",
@@ -10693,11 +10733,12 @@
         "src/services/ntsBusinessService.ts",
         "src/services/popbillTaxInvoiceService.ts",
         "src/services/tenantBootstrapService.ts",
+        "src/services/tenantOcrConfigService.ts",
         "src/utils/fxRateUtils.ts"
       ],
       "fanOut": 3,
       "dynamicFanOut": 0,
-      "fanIn": 66,
+      "fanIn": 67,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
@@ -10712,8 +10753,8 @@
       "path": "src/types/domainCoreTypes.ts",
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
-      "lines": 652,
-      "bytes": 19615,
+      "lines": 673,
+      "bytes": 20137,
       "menuInfo": null,
       "exports": [
         "TierLevel",
@@ -10739,6 +10780,9 @@
         "TenantR2Config",
         "OfficialMailConfig",
         "TenantPopbillConfig",
+        "OcrEngineType",
+        "TenantOcrEngineSlot",
+        "TenantOcrConfig",
         "TenantFeatures",
         "isTenantRentalEnabled",
         "isTenantPopbillEnabled",
@@ -10956,17 +11000,20 @@
         "src/services/businessLicenseOcrService.ts",
         "src/services/documentService.ts",
         "src/services/domainHrAdminEngine.ts",
-        "src/services/tenantBootstrapService.ts"
+        "src/services/tenantBootstrapService.ts",
+        "src/services/tenantOcrConfigService.ts"
       ],
       "fanOut": 0,
       "dynamicFanOut": 0,
-      "fanIn": 7,
+      "fanIn": 8,
       "externalDynamicLibs": [],
       "heavyStaticLibs": [],
       "dbTables": [],
       "pcMobilePair": null,
       "loadMode": null,
-      "optimizationFlags": [],
+      "optimizationFlags": [
+        "HIGH_COUPLING_HUB"
+      ],
       "description": "SHA-256 비밀번호 해싱·검증, 로컬스토리지 암복호화, 세션 서명 검증 및 개인정보 필드 암복호화 볼트"
     },
     {
@@ -11138,6 +11185,30 @@
       "loadMode": null,
       "optimizationFlags": [],
       "description": "fl_billings 테이블 팝빌 전자세금계산서 관리번호·상태·채널·영수청구·이메일·국세청전송일시 확장 DDL"
+    },
+    {
+      "path": "supabase/migrations/20261223_core_tenant_ocr_configs.sql",
+      "layer": "L08_BACKEND_SQL_TEMPLATES",
+      "ext": ".sql",
+      "lines": 44,
+      "bytes": 1597,
+      "menuInfo": null,
+      "exports": [],
+      "internalImports": [],
+      "dynamicImports": [],
+      "importedBy": [],
+      "fanOut": 0,
+      "dynamicFanOut": 0,
+      "fanIn": 0,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [
+        "core_tenant_ocr_configs"
+      ],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "테넌트별 OCR 엔진 선택 및 암호화 API 키 저장 테이블(core_tenant_ocr_configs) 생성 마이그레이션 DDL"
     },
     {
       "path": "supabase/migrations/20261223_fl_purchases_fx_adjustment.sql",
