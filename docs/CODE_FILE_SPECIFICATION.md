@@ -14,7 +14,7 @@
 | 항목 | 집계 수치 | 설명 |
 |:---|---:|:---|
 | 총 활성 코드 파일 수 | 417개 | 빌드 산출물(dist), 외부 모델, node_modules 제외 전수 스캔 |
-| 총 소스 라인 / 용량 | 171,198줄 / 6.90 MB | AST 및 다중 언어 파서 기준 실측 |
+| 총 소스 라인 / 용량 | 171,275줄 / 6.90 MB | AST 및 다중 언어 파서 기준 실측 |
 | 초대형 모듈 (GOD_FILE) | 11개 | 1,500줄 이상 또는 80KB 초과 분할 우선 대상 |
 | 대형 모듈 (LARGE_FILE) | 19개 | 800줄~1,499줄 비대화 주의 대상 |
 | src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 2개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
@@ -216,7 +216,7 @@
 | `src/pages/finance/FinancialStatementsPage.tsx` | 321줄 (12.3KB) | financial_statements (재무제표 조회) / load:lazy | `FinancialStatementsPage` | Out:6(동적1) / In:1 | 재무상태표·손익계산서·현금흐름표·리스명세 및 지연로딩 중소기업회계기준 조회 페이지 |
 | `src/pages/finance/OperationManualPage.tsx` | 181줄 (6.9KB) | operation_manual (업무 매뉴얼) / load:lazy | `OperationManualPage` | Out:5 / In:1 | 화면별 기본기능·조작순서·전사 매뉴얼 통합 검색 열람 페이지 |
 | `src/pages/finance/PermissionSettingsPage.tsx` | 731줄 (25.8KB) | permission_settings (권한 설정) / load:lazy | `PermissionSettingsPage` | Out:6 / In:1 · DB:fl_approval_policies,fl_user_permissions | 7단계 티어 결재선 정책 및 O(1) 권한 맵 기반 티어별·개인별 메뉴 접근 권한·계정 관리 페이지 |
-| `src/pages/finance/SystemSettingsPage.tsx` | 536줄 (19.8KB) | system_settings (시스템 설정) / load:lazy | `SystemSettingsPage` | Out:5 / In:1 · DB:fl_document_templates | 테넌트 기업정보, 법인직인 도장 및 견적·계약·거래명세서 양식 파일 설정 페이지 |
+| `src/pages/finance/SystemSettingsPage.tsx` | 613줄 (22.9KB) | system_settings (시스템 설정) / load:lazy | `SystemSettingsPage` | Out:5 / In:1 · DB:fl_document_templates | 테넌트 기업정보, 법인직인 도장 및 견적·계약·거래명세서 양식 파일 설정 페이지 |
 | `src/pages/hr/HrDepartmentTreePanel.tsx` | 409줄 (13.2KB) | subview:organization_hr (부서 계층 트리 사이드바 · 부서 현황 패널) | `HrDepartmentTreePanelProps, HrDepartmentTreePanel, HrDepartmentOrgPanelProps, HrDepartmentOrgPanel` | Out:3 / In:1 | 부서 계층 트리 사이드바, 부서별 인원 집계 및 부서 현황 그리드 패널 컴포넌트 |
 | `src/pages/hr/HrEmployeeDetailModal.tsx` | 733줄 (35.9KB) | subview:organization_hr (임직원 상세 인사·급여·발령 모달) | `HrEmployeeDetailModalProps, HrEmployeeDetailModal` | Out:5 / In:1 | 임직원 상세 인사·급여·연차·비밀번호·발령이력 관리 모달 컴포넌트 |
 | `src/pages/hr/hrHelpers.ts` | 546줄 (15.9KB) | subview:organization_hr (조직도 트리·마스킹·엑셀 내보내기 헬퍼) | `DeptNode, buildDeptTreeOrder, collectDescendantDeptIds, statusBadgeTone, statusLabel, PAYROLL_BANK_OPTIONS 외 15` | Out:4 / In:4 · 동적패키지:exceljs | 조직도 트리 정렬, 주민번호 마스킹, 스캔 첨부 및 동적 ExcelJS 임직원 내보내기 헬퍼 |

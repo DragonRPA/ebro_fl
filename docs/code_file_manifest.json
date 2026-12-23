@@ -2,8 +2,8 @@
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
   "totalFiles": 417,
-  "totalLines": 171198,
-  "totalBytes": 7231189,
+  "totalLines": 171275,
+  "totalBytes": 7234383,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -8695,8 +8695,8 @@
       "path": "src/pages/finance/SystemSettingsPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 536,
-      "bytes": 20237,
+      "lines": 613,
+      "bytes": 23431,
       "menuInfo": "system_settings (시스템 설정)",
       "exports": [
         "SystemSettingsPage"

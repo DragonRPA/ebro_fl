@@ -52,6 +52,11 @@ export const SystemSettingsPage: React.FC = () => {
   const [ocrRefreshingModels, setOcrRefreshingModels] = useState(false);
   const [ocrAvailableModels, setOcrAvailableModels] = useState<string[]>([]);
   const [ocrManualModelInput, setOcrManualModelInput] = useState(false);
+  const [ocrTestResult, setOcrTestResult] = useState<{
+    ok: boolean;
+    message: string;
+    testedAt: string;
+  } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -86,6 +91,7 @@ export const SystemSettingsPage: React.FC = () => {
     setOcrPlainKey('');
     setOcrAvailableModels(slot?.cachedModels || []);
     setOcrManualModelInput(false);
+    setOcrTestResult(null);
   };
 
   const handleRefreshOcrModels = async () => {
@@ -147,7 +153,38 @@ export const SystemSettingsPage: React.FC = () => {
       });
       setOcrConfig(saved);
       setOcrPlainKey('');
-      notifyToast('문서판독 엔진 설정 저장 완료', 'success');
+
+      if (!saved.isActive) {
+        setOcrTestResult(null);
+        notifyToast('문서판독 엔진 설정 저장 완료', 'success');
+        return;
+      }
+
+      setOcrTesting(true);
+      try {
+        const testRes = await testTenantOcrConnection({
+          tenantId: saved.tenantId,
+          tenantCode: saved.tenantCode,
+          engine: saved.engine,
+          modelName: saved.modelName,
+          apiEndpoint: saved.apiEndpoint || undefined,
+        });
+        const testedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+        setOcrTestResult({ ok: testRes.success, message: testRes.message, testedAt });
+        notifyToast(
+          testRes.success
+            ? `엔진 설정 저장 및 연결 확인 완료 · ${testRes.message}`
+            : `엔진 설정 저장됨 · 연결 실패: ${testRes.message}`,
+          testRes.success ? 'success' : 'error'
+        );
+      } catch (testErr) {
+        const msg = testErr instanceof Error ? testErr.message : '연결 테스트 실패';
+        const testedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+        setOcrTestResult({ ok: false, message: msg, testedAt });
+        notifyToast(`엔진 설정 저장됨 · 연결 실패: ${msg}`, 'error');
+      } finally {
+        setOcrTesting(false);
+      }
     } catch (err) {
       notifyToast(err instanceof Error ? err.message : '문서판독 엔진 설정 저장 실패', 'error');
     } finally {
@@ -166,9 +203,14 @@ export const SystemSettingsPage: React.FC = () => {
         plainApiKey: ocrPlainKey.trim() || undefined,
         apiEndpoint: ocrEndpoint.trim() || undefined,
       });
+      const testedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+      setOcrTestResult({ ok: res.success, message: res.message, testedAt });
       notifyToast(res.message, res.success ? 'success' : 'error');
     } catch (err) {
-      notifyToast(err instanceof Error ? err.message : '연결 테스트 실패', 'error');
+      const msg = err instanceof Error ? err.message : '연결 테스트 실패';
+      const testedAt = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+      setOcrTestResult({ ok: false, message: msg, testedAt });
+      notifyToast(msg, 'error');
     } finally {
       setOcrTesting(false);
     }
@@ -393,15 +435,29 @@ export const SystemSettingsPage: React.FC = () => {
               label={
                 !ocrActive
                   ? '비활성'
-                  : selectedEngineHasSavedKey
-                    ? '인증키 등록됨'
-                    : '인증키 미등록'
+                  : ocrTestResult
+                    ? ocrTestResult.ok
+                      ? '연결 정상'
+                      : '연결 실패'
+                    : selectedEngineHasSavedKey
+                      ? '인증키 등록됨'
+                      : '인증키 미등록'
               }
-              tone={!ocrActive ? 'neutral' : selectedEngineHasSavedKey ? 'success' : 'warning'}
+              tone={
+                !ocrActive
+                  ? 'neutral'
+                  : ocrTestResult
+                    ? ocrTestResult.ok
+                      ? 'success'
+                      : 'danger'
+                    : selectedEngineHasSavedKey
+                      ? 'success'
+                      : 'warning'
+              }
             />
             <button
               type="button"
-              disabled={ocrRefreshingModels || ocrTesting || ocrSaving}
+              disabled={ocrRefreshingModels || ocrTesting || ocrSaving || (!selectedEngineHasSavedKey && !ocrPlainKey.trim())}
               onClick={handleRefreshOcrModels}
               style={actionBtnStyle('secondary', true)}
             >
@@ -409,7 +465,7 @@ export const SystemSettingsPage: React.FC = () => {
             </button>
             <button
               type="button"
-              disabled={ocrTesting || ocrSaving}
+              disabled={ocrTesting || ocrSaving || !selectedEngineHasSavedKey}
               onClick={handleTestOcrConnection}
               style={actionBtnStyle('secondary', true)}
             >
@@ -422,7 +478,7 @@ export const SystemSettingsPage: React.FC = () => {
                 onClick={handleSaveOcrConfig}
                 style={actionBtnStyle('primary', true)}
               >
-                {ocrSaving ? '저장 중' : '엔진 설정 저장'}
+                {ocrSaving ? '저장 중' : ocrTesting ? '연결 확인 중' : '저장 및 연결 테스트'}
               </button>
             )}
           </div>
@@ -529,6 +585,27 @@ export const SystemSettingsPage: React.FC = () => {
             </label>
           </VerticalField>
         </div>
+        {ocrTestResult && (
+          <div
+            style={{
+              marginTop: 'var(--space-inline-gap)',
+              padding: 'var(--space-compact-pad-y) var(--space-compact-pad-x)',
+              borderRadius: '6px',
+              border: `1px solid ${ocrTestResult.ok ? 'var(--success)' : 'var(--danger)'}`,
+              backgroundColor: ocrTestResult.ok ? 'var(--success-light)' : 'var(--danger-light)',
+              color: ocrTestResult.ok ? 'var(--success)' : 'var(--danger)',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 'var(--space-inline-gap)',
+            }}
+          >
+            <span>{ocrTestResult.message}</span>
+            <span style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>{ocrTestResult.testedAt}</span>
+          </div>
+        )}
       </SectionPanel>
     </div>
   );

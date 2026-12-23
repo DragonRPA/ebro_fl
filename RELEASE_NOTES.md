@@ -1,3 +1,7 @@
+## [v2.2.3.Build.6] - 2026-12-23 19:18
+### OCR 엔진·키 저장 즉시 연결 테스트 자동 실행 및 상태 표시
+- **저장 시점 자동 연결 검증 (SystemSettingsPage.tsx)**: 엔진 선택 및 인증키 저장 완료 즉시 DB 저장·복호화 경로 기준 연결 테스트를 자동 실행하고, 성공/실패 배지 및 결과 바를 화면에 표시하도록 개선했습니다.
+
 ## [v2.2.3.Build.5] - 2026-12-23 19:16
 ### OCR 엔진 모델 실시간 최신화 및 Groq 기본 모델 현행화
 - **실시간 활성 모델 목록 조회 (pi/vision-ocr.ts, 	enantOcrConfigService.ts, SystemSettingsPage.tsx)**: 코드 배포 없이 시스템 설정에서 공급사(Groq·Gemini·OpenAI·Upstage·Clova)의 현행 활성 모델 목록을 실시간 조회(모델 최신화)해 드롭다운으로 교체·캐시 저장할 수 있도록 구현했습니다.
