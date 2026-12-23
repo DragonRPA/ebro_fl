@@ -3,6 +3,7 @@ name: Vercel Deploy & Purge
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   deploy-and-purge:
