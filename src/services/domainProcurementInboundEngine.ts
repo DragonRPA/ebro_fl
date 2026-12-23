@@ -66,6 +66,7 @@ export interface CreatePurchaseInput {
   currencyCode: CurrencyCode;
   fxRate: number;
   fxDate?: string;
+  fxAdjustmentKrw?: number;
   customsDutyKrw: number;
   oceanFreightKrw: number;
   clearanceFeeKrw: number;
@@ -151,13 +152,18 @@ export async function confirmPurchaseInbound(input: CreatePurchaseInput): Promis
   const foreignMerchTotal = Number(foreignTotals.reduce((a, b) => a + b, 0).toFixed(2));
   const krwMerchTotal =
     input.currencyCode === 'KRW' ? Math.round(foreignMerchTotal) : Math.round(foreignMerchTotal * fx);
+  const fxAdjustmentKrw = Math.round(Number(input.fxAdjustmentKrw || 0));
+  const effectiveMerchTotal = krwMerchTotal + fxAdjustmentKrw;
+  if (effectiveMerchTotal < 0) {
+    throw new Error('보정값 적용 후 원화 물품액은 0원 이상이어야 합니다.');
+  }
   const ancillaryTotal = Math.round(
     (input.customsDutyKrw || 0) +
       (input.oceanFreightKrw || 0) +
       (input.clearanceFeeKrw || 0) +
       (input.inlandFreightKrw || 0)
   );
-  const totalLandedCostKrw = krwMerchTotal + ancillaryTotal;
+  const totalLandedCostKrw = effectiveMerchTotal + ancillaryTotal;
 
   const purchaseId = newId('PUR');
   const purchaseNo = purchaseId;
@@ -176,6 +182,7 @@ export async function confirmPurchaseInbound(input: CreatePurchaseInput): Promis
     currencyCode: input.currencyCode,
     fxRate: fx,
     fxDate: input.fxDate || input.effectiveDate,
+    fxAdjustmentKrw,
     foreignMerchandiseTotal: foreignMerchTotal,
     krwMerchandiseTotal: krwMerchTotal,
     customsDutyKrw: Math.round(input.customsDutyKrw || 0),
@@ -213,7 +220,9 @@ export async function confirmPurchaseInbound(input: CreatePurchaseInput): Promis
     const lineForeign = foreignTotals[i];
     const ratio = foreignMerchTotal > 0 ? lineForeign / foreignMerchTotal : 1 / input.lines.length;
 
-    const allocMerch = isLast ? krwMerchTotal - merchAllocatedSoFar : Math.round(krwMerchTotal * ratio);
+    const allocMerch = isLast
+      ? effectiveMerchTotal - merchAllocatedSoFar
+      : Math.round(effectiveMerchTotal * ratio);
     const allocAnc = isLast ? ancillaryTotal - ancAllocatedSoFar : Math.round(ancillaryTotal * ratio);
     merchAllocatedSoFar += allocMerch;
     ancAllocatedSoFar += allocAnc;
@@ -417,7 +426,7 @@ export async function confirmPurchaseInbound(input: CreatePurchaseInput): Promis
     );
   }
 
-  const vatAmt = input.purchaseType === 'DOMESTIC' ? Math.round(krwMerchTotal * 0.1) : 0;
+  const vatAmt = input.purchaseType === 'DOMESTIC' ? Math.round(effectiveMerchTotal * 0.1) : 0;
   const payable: FlApPayable = {
     id: newId('AP'),
     tenantId: DEFAULT_TENANT_ID,
@@ -430,9 +439,9 @@ export async function confirmPurchaseInbound(input: CreatePurchaseInput): Promis
     currencyCode: input.currencyCode,
     bookedFxRate: fx,
     foreignAmount: foreignMerchTotal,
-    supplyAmountKrw: krwMerchTotal,
+    supplyAmountKrw: effectiveMerchTotal,
     vatAmountKrw: vatAmt,
-    totalAmountKrw: krwMerchTotal + vatAmt,
+    totalAmountKrw: effectiveMerchTotal + vatAmt,
     paidAmountKrw: 0,
     settledFxRate: null,
     fxGainLossKrw: 0,

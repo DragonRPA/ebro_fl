@@ -23,33 +23,43 @@ function formatCommaDisplayValue(value: number, allowDecimal: boolean, maxDecima
   if (!Number.isFinite(value)) return '0';
   const decimals = allowDecimal ? maxDecimals : 0;
   const rounded = Number(value.toFixed(decimals));
-  const [intPart, decPart] = String(rounded).split('.');
+  const normalized = Object.is(rounded, -0) ? 0 : rounded;
+  const isNeg = normalized < 0;
+  const absStr = String(Math.abs(normalized));
+  const [intPart, decPart] = absStr.split('.');
   const formattedInt = Number(intPart || '0').toLocaleString('ko-KR');
-  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+  const sign = isNeg ? '-' : '';
+  return decPart !== undefined ? `${sign}${formattedInt}.${decPart}` : `${sign}${formattedInt}`;
 }
 
 function parseAndFormatCommaDraft(
   raw: string,
   allowDecimal: boolean,
-  maxDecimals: number
+  maxDecimals: number,
+  allowNegative = false
 ): { display: string; numeric: number } {
-  const cleaned = raw.replace(/[^\d.]/g, '');
-  if (!cleaned) return { display: '', numeric: 0 };
+  const trimmed = raw.trim();
+  const isNeg = allowNegative && trimmed.startsWith('-');
+  const unsignedRaw = isNeg ? trimmed.slice(1) : trimmed;
+  const cleaned = unsignedRaw.replace(/[^\d.]/g, '');
+  if (!cleaned) return { display: isNeg ? '-' : '', numeric: 0 };
+  const sign = isNeg ? '-' : '';
+  const signMult = isNeg ? -1 : 1;
   if (!allowDecimal) {
     const digits = cleaned.replace(/\./g, '');
-    if (!digits) return { display: '', numeric: 0 };
+    if (!digits) return { display: sign, numeric: 0 };
     const n = Number(digits);
     return {
-      display: Number.isFinite(n) ? n.toLocaleString('ko-KR') : '',
-      numeric: Number.isFinite(n) ? n : 0,
+      display: Number.isFinite(n) ? `${sign}${n.toLocaleString('ko-KR')}` : sign,
+      numeric: Number.isFinite(n) ? (n === 0 ? 0 : n * signMult) : 0,
     };
   }
   const dotIdx = cleaned.indexOf('.');
   if (dotIdx === -1) {
     const n = Number(cleaned);
     return {
-      display: Number.isFinite(n) ? n.toLocaleString('ko-KR') : '',
-      numeric: Number.isFinite(n) ? n : 0,
+      display: Number.isFinite(n) ? `${sign}${n.toLocaleString('ko-KR')}` : sign,
+      numeric: Number.isFinite(n) ? (n === 0 ? 0 : n * signMult) : 0,
     };
   }
   const intRaw = cleaned.slice(0, dotIdx);
@@ -58,8 +68,8 @@ function parseAndFormatCommaDraft(
   const formattedInt = Number.isFinite(intNum) ? intNum.toLocaleString('ko-KR') : '0';
   const parsed = Number(`${intRaw || '0'}.${decRaw || '0'}`);
   return {
-    display: `${formattedInt}.${decRaw}`,
-    numeric: Number.isFinite(parsed) ? parsed : 0,
+    display: `${sign}${formattedInt}.${decRaw}`,
+    numeric: Number.isFinite(parsed) ? (parsed === 0 ? 0 : parsed * signMult) : 0,
   };
 }
 
@@ -67,6 +77,7 @@ export interface CommaNumberInputProps {
   value: number;
   onChange: (nextValue: number) => void;
   allowDecimal?: boolean;
+  allowNegative?: boolean;
   maxDecimals?: number;
   min?: number;
   disabled?: boolean;
@@ -80,6 +91,7 @@ export const CommaNumberInput: React.FC<CommaNumberInputProps> = ({
   value,
   onChange,
   allowDecimal = false,
+  allowNegative = false,
   maxDecimals = 4,
   min,
   disabled = false,
@@ -98,7 +110,7 @@ export const CommaNumberInput: React.FC<CommaNumberInputProps> = ({
   return (
     <input
       type="text"
-      inputMode={allowDecimal ? 'decimal' : 'numeric'}
+      inputMode={allowNegative ? 'text' : allowDecimal ? 'decimal' : 'numeric'}
       disabled={disabled}
       placeholder={placeholder}
       data-testid={dataTestId}
@@ -112,7 +124,8 @@ export const CommaNumberInput: React.FC<CommaNumberInputProps> = ({
         const { display, numeric } = parseAndFormatCommaDraft(
           e.target.value,
           allowDecimal,
-          maxDecimals
+          maxDecimals,
+          allowNegative
         );
         setDraft(display);
         onChange(numeric);

@@ -102,6 +102,7 @@ export const PurchaseInboundFormPanel: React.FC = () => {
   const fxRateManuallyEdited = useRef(false);
   const fxFetchSeqRef = useRef(0);
   const [effectiveDate, setEffectiveDate] = useState(today);
+  const [fxAdjustmentKrw, setFxAdjustmentKrw] = useState(0);
   const [blNo, setBlNo] = useState('');
   const [lcNo, setLcNo] = useState('');
   const [customsDutyKrw, setCustomsDutyKrw] = useState(0);
@@ -248,6 +249,7 @@ export const PurchaseInboundFormPanel: React.FC = () => {
       0
     );
     const krwMerchandise = Math.round(foreignTotal * effFx);
+    const fxAdjustment = Math.round(fxAdjustmentKrw || 0);
     const ancillary =
       Math.round(customsDutyKrw || 0) +
       Math.round(oceanFreightKrw || 0) +
@@ -256,10 +258,11 @@ export const PurchaseInboundFormPanel: React.FC = () => {
     return {
       foreignTotal,
       krwMerchandise,
+      fxAdjustment,
       ancillary,
-      totalLanded: krwMerchandise + ancillary,
+      totalLanded: krwMerchandise + fxAdjustment + ancillary,
     };
-  }, [clearanceFeeKrw, currencyCode, customsDutyKrw, fxRate, inlandFreightKrw, lines, oceanFreightKrw]);
+  }, [clearanceFeeKrw, currencyCode, customsDutyKrw, fxAdjustmentKrw, fxRate, inlandFreightKrw, lines, oceanFreightKrw]);
 
   const buildPayload = () => {
     const sup = suppliers.find((s) => s.id === (supplierId || suppliers[0]?.id));
@@ -271,6 +274,10 @@ export const PurchaseInboundFormPanel: React.FC = () => {
       notifyToast('최소 1개 이상의 입고 품목을 추가해 주세요.', 'error');
       return null;
     }
+    if (summary.krwMerchandise + summary.fxAdjustment < 0) {
+      notifyToast('보정값 적용 후 원화물품액은 0원 이상이어야 합니다.', 'error');
+      return null;
+    }
     return {
       purchaseType,
       supplierId: sup.id,
@@ -280,6 +287,7 @@ export const PurchaseInboundFormPanel: React.FC = () => {
       currencyCode,
       fxRate: currencyCode === 'KRW' ? 1 : Number(fxRate || 1),
       fxDate: currencyCode === 'KRW' ? effectiveDate : fxDate || effectiveDate,
+      fxAdjustmentKrw: Math.round(fxAdjustmentKrw || 0),
       customsDutyKrw: Math.round(customsDutyKrw || 0),
       oceanFreightKrw: Math.round(oceanFreightKrw || 0),
       clearanceFeeKrw: Math.round(clearanceFeeKrw || 0),
@@ -413,6 +421,15 @@ export const PurchaseInboundFormPanel: React.FC = () => {
                 fxRateManuallyEdited.current = true;
                 setFxRate(val);
               }}
+            />
+          </VerticalField>
+          <VerticalField label="보정값" minWidth={0}>
+            <CommaNumberInput
+              dataTestId="pur-fx-adjustment"
+              allowDecimal={false}
+              allowNegative
+              value={fxAdjustmentKrw}
+              onChange={setFxAdjustmentKrw}
             />
           </VerticalField>
           <VerticalField label="선하증권 번호" minWidth={0}>
@@ -568,6 +585,11 @@ export const PurchaseInboundFormPanel: React.FC = () => {
           items={[
             { label: `외화물품액 · ${formatKoCurrency(currencyCode)}`, value: summary.foreignTotal.toLocaleString('ko-KR') },
             { label: '원화환산물품액', value: formatMoney(summary.krwMerchandise) },
+            {
+              label: '보정값',
+              value: formatMoney(summary.fxAdjustment),
+              tone: summary.fxAdjustment > 0 ? 'warning' : summary.fxAdjustment < 0 ? 'success' : undefined,
+            },
             { label: '부대비용합계', value: formatMoney(summary.ancillary), tone: 'warning' },
             { label: '총입고원가', value: formatMoney(summary.totalLanded), tone: 'primary' },
           ]}

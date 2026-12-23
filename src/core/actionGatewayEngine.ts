@@ -206,6 +206,7 @@ export async function executeApprovedPayload(
         currencyCode: (p.currencyCode as 'KRW' | 'USD' | 'CNY' | 'EUR' | 'JPY') || 'KRW',
         fxRate: Number(p.fxRate || 1),
         fxDate: p.fxDate as string | undefined,
+        fxAdjustmentKrw: Number(p.fxAdjustmentKrw || 0),
         customsDutyKrw: Number(p.customsDutyKrw || 0),
         oceanFreightKrw: Number(p.oceanFreightKrw || 0),
         clearanceFeeKrw: Number(p.clearanceFeeKrw || 0),

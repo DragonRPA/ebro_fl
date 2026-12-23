@@ -509,6 +509,7 @@ const FILE_DESCRIPTIONS = {
   'scripts/wtt_contract_events.cjs': '계약 교환·단축·연장 4대 계약변경 이벤트 Supabase WTT 검증 스크립트',
   'scripts/wtt_full_business_activity_suite.cjs': '16대 전사 업무활동 파이프라인 데이터·규칙 종합 검증 WTT 스위트',
   'scripts/wtt_webapp_apk_attendance_10.cjs': '모바일 웹앱 APK 다운로드·모니터링 및 출퇴근 동기화 10회 관통 WTT 스크립트',
+  'supabase/migrations/20261223_fl_purchases_fx_adjustment.sql': '매입 통관 환율 시점·은행 환율 차이 보정값(fx_adjustment_krw) 컬럼 추가 마이그레이션 DDL',
 };
 
 module.exports = {

@@ -420,6 +420,7 @@ export async function loadAllFlDatasets(resolvedProfile: TenantProfile): Promise
 
   const purchases = mapRows<FlPurchase>(purRes.data, [
     'fxRate',
+    'fxAdjustmentKrw',
     'foreignMerchandiseTotal',
     'krwMerchandiseTotal',
     'customsDutyKrw',

@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
-  "totalFiles": 413,
-  "totalLines": 169624,
-  "totalBytes": 7175455,
+  "totalFiles": 414,
+  "totalLines": 169688,
+  "totalBytes": 7178039,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -54,7 +54,7 @@
     "L05_PAGES": 39,
     "L06_COMPONENTS": 11,
     "L07_SERVICES_UTILS": 20,
-    "L08_BACKEND_SQL_TEMPLATES": 26,
+    "L08_BACKEND_SQL_TEMPLATES": 27,
     "L09_NATIVE_AGENTS_TOOLS": 51,
     "L10_TESTS_SCRIPTS": 219
   },
@@ -2808,8 +2808,8 @@
       "path": "scripts/code_file_descriptions.cjs",
       "layer": "L10_TESTS_SCRIPTS",
       "ext": ".cjs",
-      "lines": 520,
-      "bytes": 63702,
+      "lines": 521,
+      "bytes": 63886,
       "menuInfo": null,
       "exports": [
         "PC_MOBILE_PAIRS",
@@ -7475,8 +7475,8 @@
       "path": "src/components/UiPrimitives.tsx",
       "layer": "L06_COMPONENTS",
       "ext": ".tsx",
-      "lines": 755,
-      "bytes": 26431,
+      "lines": 768,
+      "bytes": 27098,
       "menuInfo": null,
       "exports": [
         "controlInputStyle",
@@ -7641,8 +7641,8 @@
       "path": "src/core/actionGatewayEngine.ts",
       "layer": "L03_CORE_SHELL",
       "ext": ".ts",
-      "lines": 485,
-      "bytes": 18425,
+      "lines": 486,
+      "bytes": 18482,
       "menuInfo": null,
       "exports": [
         "isActionPayloadRentalRelated",
@@ -7775,8 +7775,8 @@
       "path": "src/core/flDatasetLoader.ts",
       "layer": "L03_CORE_SHELL",
       "ext": ".ts",
-      "lines": 625,
-      "bytes": 22109,
+      "lines": 626,
+      "bytes": 22132,
       "menuInfo": null,
       "exports": [
         "SESSION_STORAGE_KEY",
@@ -8159,7 +8159,7 @@
       "layer": "L02_APP_SHELL",
       "ext": ".css",
       "lines": 766,
-      "bytes": 22668,
+      "bytes": 22807,
       "menuInfo": null,
       "exports": [],
       "internalImports": [
@@ -9380,8 +9380,8 @@
       "path": "src/pages/procurement/PurchaseInboundFormPanel.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 590,
-      "bytes": 21835,
+      "lines": 612,
+      "bytes": 22800,
       "menuInfo": "subview:purchases (수입·내수 매입 입고 · 부대비용 배분 입력 패널)",
       "exports": [
         "PurchaseInboundFormPanel"
@@ -9415,8 +9415,8 @@
       "path": "src/pages/procurement/PurchasesPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 418,
-      "bytes": 14017,
+      "lines": 427,
+      "bytes": 14271,
       "menuInfo": "purchases (매입 통관 관리)",
       "exports": [
         "PurchasesPage"
@@ -10279,8 +10279,8 @@
       "path": "src/services/domainProcurementInboundEngine.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 457,
-      "bytes": 15983,
+      "lines": 466,
+      "bytes": 16351,
       "menuInfo": null,
       "exports": [
         "syncRentalAssetsDepreciationInDb",
@@ -10378,8 +10378,8 @@
       "path": "src/services/financialStatementEngine.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 582,
-      "bytes": 21002,
+      "lines": 583,
+      "bytes": 21079,
       "menuInfo": null,
       "exports": [
         "generateFinancialStatements"
@@ -10567,7 +10567,7 @@
       "layer": "L02_APP_SHELL",
       "ext": ".css",
       "lines": 601,
-      "bytes": 18962,
+      "bytes": 18558,
       "menuInfo": null,
       "exports": [],
       "internalImports": [],
@@ -10868,8 +10868,8 @@
       "path": "src/types/domainLedgerTypes.ts",
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
-      "lines": 488,
-      "bytes": 12458,
+      "lines": 489,
+      "bytes": 12486,
       "menuInfo": null,
       "exports": [
         "FlPurchase",
@@ -11134,6 +11134,30 @@
       "loadMode": null,
       "optimizationFlags": [],
       "description": "fl_billings 테이블 팝빌 전자세금계산서 관리번호·상태·채널·영수청구·이메일·국세청전송일시 확장 DDL"
+    },
+    {
+      "path": "supabase/migrations/20261223_fl_purchases_fx_adjustment.sql",
+      "layer": "L08_BACKEND_SQL_TEMPLATES",
+      "ext": ".sql",
+      "lines": 6,
+      "bytes": 226,
+      "menuInfo": null,
+      "exports": [],
+      "internalImports": [],
+      "dynamicImports": [],
+      "importedBy": [],
+      "fanOut": 0,
+      "dynamicFanOut": 0,
+      "fanIn": 0,
+      "externalDynamicLibs": [],
+      "heavyStaticLibs": [],
+      "dbTables": [
+        "fl_purchases"
+      ],
+      "pcMobilePair": null,
+      "loadMode": null,
+      "optimizationFlags": [],
+      "description": "매입 통관 환율 시점·은행 환율 차이 보정값(fx_adjustment_krw) 컬럼 추가 마이그레이션 DDL"
     },
     {
       "path": "templates/거래명세서_양식.html",

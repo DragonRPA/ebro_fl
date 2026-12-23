@@ -76,6 +76,7 @@ export function generateFinancialStatements(
     if (p.status !== 'CONFIRMED') continue;
     if (!includeRental && p.targetDomain === 'RENTAL') continue;
     const ym = p.effectiveDate.slice(0, 7);
+    const effectiveMerchTotal = Math.round(Number(p.krwMerchandiseTotal || 0) + Number(p.fxAdjustmentKrw || 0));
     const lines = data.purchaseLines.filter((l) => l.purchaseId === p.id);
     if (lines.length > 0) {
       let postedMerch = 0;
@@ -91,7 +92,7 @@ export function generateFinancialStatements(
             : '상품재고(유통)';
         const cfTag = acct === '기계장치(렌탈자산)' ? 'INV_CF' : 'OP_CF';
         const merchAmt = isLast
-          ? Math.round(p.krwMerchandiseTotal) - postedMerch
+          ? effectiveMerchTotal - postedMerch
           : Math.round(l.allocatedMerchandiseKrw);
         const ancAmt = isLast
           ? Math.round(p.customsDutyKrw + p.oceanFreightKrw + p.clearanceFeeKrw + p.inlandFreightKrw) - postedAnc
@@ -119,12 +120,12 @@ export function generateFinancialStatements(
           });
         }
       }
-      if (p.purchaseType === 'DOMESTIC' && p.krwMerchandiseTotal > 0) {
+      if (p.purchaseType === 'DOMESTIC' && effectiveMerchTotal > 0) {
         postings.push({
           ym,
           debitAccount: '부가세대급금',
           creditAccount: '외상매입금',
-          amount: Math.round(p.krwMerchandiseTotal * 0.1),
+          amount: Math.round(effectiveMerchTotal * 0.1),
           categoryTag: 'NON_CASH',
           memo: `${p.purchaseNo} 내수 매입세액`,
         });
@@ -133,13 +134,13 @@ export function generateFinancialStatements(
     }
 
     const assetAcct = p.targetDomain === 'RENTAL' ? '기계장치(렌탈자산)' : '상품재고(유통)';
-    if (p.krwMerchandiseTotal > 0) {
-      const vat = p.purchaseType === 'DOMESTIC' ? Math.round(p.krwMerchandiseTotal * 0.1) : 0;
+    if (effectiveMerchTotal > 0) {
+      const vat = p.purchaseType === 'DOMESTIC' ? Math.round(effectiveMerchTotal * 0.1) : 0;
       postings.push({
         ym,
         debitAccount: assetAcct,
         creditAccount: '외상매입금',
-        amount: Math.round(p.krwMerchandiseTotal),
+        amount: effectiveMerchTotal,
         categoryTag: 'NON_CASH',
         memo: `${p.purchaseNo} 매입물품대`,
       });

@@ -22,6 +22,7 @@ export interface FlPurchase {
   currencyCode: CurrencyCode;
   fxRate: number;
   fxDate?: string | null;
+  fxAdjustmentKrw?: number;
   foreignMerchandiseTotal: number;
   krwMerchandiseTotal: number;
   customsDutyKrw: number;

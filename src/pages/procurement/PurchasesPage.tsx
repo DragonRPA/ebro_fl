@@ -252,6 +252,15 @@ export const PurchasesPage: React.FC = () => {
       render: (r) => Number(r.fxRate).toLocaleString('ko-KR', { maximumFractionDigits: 4 }),
     },
     {
+      key: 'fxAdjustmentKrw',
+      header: '보정값',
+      width: 110,
+      align: 'right',
+      sortable: true,
+      sortValue: (r) => Number(r.fxAdjustmentKrw || 0),
+      render: (r) => formatMoney(Number(r.fxAdjustmentKrw || 0)),
+    },
+    {
       key: 'totalLandedCostKrw',
       header: '총입고원가',
       width: 135,

@@ -1,3 +1,8 @@
+## [v2.2.3.Build.2] - 2026-12-23 18:36
+### 매입 통관 환율 차이 보정값 항목 및 원가배분 반영
+- **매입 통관 등록·원장 UI 및 음수 입력 지원 (PurchaseInboundFormPanel.tsx, PurchasesPage.tsx, UiPrimitives.tsx)**: 적용환율 우측에 원화 보정값(± 입력 가능) 항목을 추가하고, 하단 합계 검증 바 및 매입 통관 원장 테이블에 보정값을 표시하도록 반영했습니다.
+- **DB 스키마·원가배분·매입채무·재무제표 연동 (20261223_fl_purchases_fx_adjustment.sql, domainProcurementInboundEngine.ts, ctionGatewayEngine.ts, lDatasetLoader.ts, inancialStatementEngine.ts)**: l_purchases.fx_adjustment_krw 컬럼을 추가하고 총입고원가(원화환산물품액 + 보정값 + 부대비용합계), 품목별 원가배분(1원 단수 일치), 매입채무, 재무제표 분개까지 전 계층 0원 대차 일치를 유지하도록 구현했습니다.
+
 ## [v2.2.3.Build.1] - 2026-12-23 18:40
 ### 전사 디자인 재구성
 - **코튼 페이퍼 → 클린 뉴트럴 팔레트 전환 (src/styles/themeTokens.css, src/index.css, DESIGN.md)**: 캔버스 #f3f5f8, 표면 #ffffff, 표 머리글 #f1f4f8, 경계선 #dde3ea, 본문 #111827. 종이 질감 제거, 모서리 반경 축소, 스크롤바 중립색 전환. 엑셀 머리글 채움색 동기화.
