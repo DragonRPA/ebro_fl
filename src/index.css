@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
 @import url('./styles/themeTokens.css');
 
-/* 버튼 기본 및 엔터프라이즈 통합 버튼 시스템 (-2pt 고밀도 적용) */
+/* 踰꾪듉 湲곕낯 諛??뷀꽣?꾨씪?댁쫰 ?듯빀 踰꾪듉 ?쒖뒪??(-2pt 怨좊????곸슜) */
 button {
   font-family: inherit;
   font-weight: 500;
@@ -47,7 +47,7 @@ button {
   line-height: 1 !important;
 }
 
-/* 1. 조회 기능 */
+/* 1. 議고쉶 湲곕뒫 */
 .btn-query,
 .btn-search {
   background-color: #1d4ed8 !important;
@@ -67,7 +67,7 @@ button {
   color: #ffffff !important;
 }
 
-/* 2. 저장/등록 기능 */
+/* 2. ????깅줉 湲곕뒫 */
 .btn-save,
 .btn-submit,
 .btn-register {
@@ -82,7 +82,7 @@ button {
   border-color: #172554 !important;
 }
 
-/* 3. 엑셀 업로드 기능 */
+/* 3. ?묒? ?낅줈??湲곕뒫 */
 .btn-excel-upload,
 .btn-upload {
   background-color: #047857 !important;
@@ -95,10 +95,10 @@ button {
   border-color: #064e3b !important;
 }
 
-/* 4. 엑셀 다운로드 기능 */
+/* 4. ?묒? ?ㅼ슫濡쒕뱶 湲곕뒫 */
 .btn-excel-download,
 .btn-download {
-  background-color: var(--bg-app) !important;
+  background-color: var(--bg-card) !important;
   background-image: var(--paper-texture) !important;
   background-repeat: repeat !important;
   color: #047857 !important;
@@ -106,15 +106,15 @@ button {
 }
 .btn-excel-download:hover,
 .btn-download:hover {
-  background-color: #e2dbcd !important;
+  background-color: var(--bg-hover) !important;
   color: #047857 !important;
   border-color: #047857 !important;
 }
 
-/* 5. 초기화/취소/보조 기능 */
+/* 5. 珥덇린??痍⑥냼/蹂댁“ 湲곕뒫 */
 .btn-reset,
 .btn-cancel {
-  background-color: var(--bg-app) !important;
+  background-color: var(--bg-card) !important;
   background-image: var(--paper-texture) !important;
   background-repeat: repeat !important;
   color: #0f172a !important;
@@ -122,12 +122,12 @@ button {
 }
 .btn-reset:hover,
 .btn-cancel:hover {
-  background-color: #e2dbcd !important;
+  background-color: var(--bg-hover) !important;
   color: #0f172a !important;
   border-color: #94a3b8 !important;
 }
 
-/* 6. 삭제/위험 기능 */
+/* 6. ??젣/?꾪뿕 湲곕뒫 */
 .btn-danger {
   height: var(--space-control-h);
   padding: 0 var(--space-btn-pad-x);
@@ -142,7 +142,7 @@ button {
   background-color: #b91c1c !important;
 }
 
-/* 소형 컴팩트 버튼 */
+/* ?뚰삎 而댄뙥??踰꾪듉 */
 .btn-sm {
   height: var(--space-control-h-sm) !important;
   padding: 0 var(--space-btn-sm-pad-x) !important;
@@ -150,7 +150,7 @@ button {
   gap: 3px !important;
 }
 
-/* 툴바 버튼 그룹 컨테이너 */
+/* ?대컮 踰꾪듉 洹몃９ 而⑦뀒?대꼫 */
 .toolbar-actions {
   display: flex !important;
   align-items: center !important;
@@ -168,7 +168,7 @@ button.btn-primary {
   background-color: var(--primary-hover);
 }
 
-/* 파란계열 바탕색 UI 요소 순백 텍스트 및 아이콘 보장 */
+/* ?뚮?怨꾩뿴 諛뷀깢??UI ?붿냼 ?쒕갚 ?띿뒪??諛??꾩씠肄?蹂댁옣 */
 :root [style*="background-color: var(--primary)"],
 :root [style*="background-color:var(--primary)"],
 :root [style*="background: var(--primary)"],
@@ -332,7 +332,7 @@ button.btn-primary,
 }
 
 .btn-secondary {
-  background-color: var(--bg-app) !important;
+  background-color: var(--bg-card) !important;
   background-image: var(--paper-texture) !important;
   background-repeat: repeat !important;
   border: 1px solid var(--border-color) !important;
@@ -356,7 +356,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* 테이블 공통 스타일 & -2pt 고밀도 정책 적용 */
+/* ?뚯씠釉?怨듯넻 ?ㅽ???& -2pt 怨좊????뺤콉 ?곸슜 */
 .table-container {
   width: 100%;
   overflow-x: auto !important;
@@ -385,7 +385,7 @@ table thead th {
   position: sticky;
   top: 0;
   z-index: 5;
-  background-color: var(--bg-app);
+  background-color: var(--bg-header);
   background-image: var(--paper-texture);
   background-repeat: repeat;
   border-bottom: 2px solid var(--table-border-color) !important;
@@ -405,7 +405,7 @@ table {
 }
 
 th {
-  background-color: var(--bg-app);
+  background-color: var(--bg-header);
   color: var(--text-secondary);
   font-weight: 700;
   padding: calc(8px - 2pt) calc(12px - 2pt);
@@ -445,7 +445,7 @@ tr:hover td,
   transition: background-color var(--transition-fast);
 }
 
-/* 카드 컴포넌트 (-2pt 내·외 패딩·마진 축소 적용) */
+/* 移대뱶 而댄룷?뚰듃 (-2pt ?는룹쇅 ?⑤뵫쨌留덉쭊 異뺤냼 ?곸슜) */
 .card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -468,7 +468,7 @@ tr:hover td,
   color: var(--text-main);
 }
 
-/* 전사 엔터프라이즈 모달 표준 시스템 */
+/* ?꾩궗 ?뷀꽣?꾨씪?댁쫰 紐⑤떖 ?쒖? ?쒖뒪??*/
 .modal-overlay,
 .modal-backdrop,
 div[style*="position: fixed"][style*="rgba(0,0,0"],
@@ -483,7 +483,7 @@ div[style*="position: fixed"][style*="rgba(0, 0, 0"] {
 .modal-body,
 div[style*="position: fixed"] > div:not([style*="position: fixed"]):not(.modal-overlay):not(.modal-backdrop),
 div[style*="position:fixed"] > div:not([style*="position:fixed"]):not(.modal-overlay):not(.modal-backdrop) {
-  background-color: var(--bg-app) !important;
+  background-color: var(--bg-card) !important;
   background-image: var(--paper-texture) !important;
   background-repeat: repeat !important;
   color: var(--text-main) !important;
@@ -538,7 +538,7 @@ button.modal-close:hover {
   font-weight: 700 !important;
 }
 
-/* 전사 배지 표준 (-2pt 고밀도 적용) */
+/* ?꾩궗 諛곗? ?쒖? (-2pt 怨좊????곸슜) */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -601,7 +601,7 @@ button.modal-close:hover {
   background-color: var(--bg-hover) !important;
 }
 
-/* 모바일 반응형 헬퍼 (-2pt 축소 반영) */
+/* 紐⑤컮??諛섏쓳???ы띁 (-2pt 異뺤냼 諛섏쁺) */
 @media (max-width: 640px) {
   .mobile-grid-1col {
     grid-template-columns: 1fr !important;
@@ -662,10 +662,10 @@ button.modal-close:hover {
 }
 
 .table-container table thead th:hover {
-  background-color: var(--bg-app) !important;
+  background-color: var(--bg-header) !important;
 }
 
-/* 토글 스위치 */
+/* ?좉? ?ㅼ쐞移?*/
 .toggle-switch-container {
   display: inline-flex;
   align-items: center;
@@ -719,7 +719,7 @@ button.modal-close:hover {
   width: 18px;
   left: 3px;
   bottom: 3px;
-  background-color: #fbf9f5;
+  background-color: var(--bg-card);
   transition: .25s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50%;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -759,7 +759,7 @@ button.modal-close:hover {
   }
 }
 
-/* 사이드바 메뉴 호버 스타일 (단일 라이트 모드) */
+/* ?ъ씠?쒕컮 硫붾돱 ?몃쾭 ?ㅽ???(?⑥씪 ?쇱씠??紐⑤뱶) */
 .sidebar-nav button:hover:not([style*="background-color: var(--primary)"]):not([style*="background: var(--primary)"]) {
   background-color: rgba(0, 0, 0, 0.04) !important;
 }

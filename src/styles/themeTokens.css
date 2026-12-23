@@ -2,19 +2,19 @@
   color-scheme: light;
 
   /* 전사 단일 Warm Cotton Paper 표준 토큰 */
-  --bg-app: #ebe5d8;
-  --bg-sidebar: #e2dbcd;
-  --bg-card: #ebe5d8;
-  --bg-header: #e2dbcd;
-  --bg-hover: #e2dbcd;
-  --border-color: #b5a894;
-  --table-border-color: #a89a84;
-  --table-row-border: #c4b6a0;
+  --bg-app: #f3f5f8;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-header: #f1f4f8;
+  --bg-hover: #eef2f7;
+  --border-color: #dde3ea;
+  --table-border-color: #dde3ea;
+  --table-row-border: #e8ecf1;
 
-  --scrollbar-track: #ded8cb;
-  --scrollbar-thumb: #928a7b;
-  --scrollbar-thumb-hover: #504a3f;
-  --scrollbar-thumb-border: #ebe5d8;
+  --scrollbar-track: #eef1f5;
+  --scrollbar-thumb: #c3cbd6;
+  --scrollbar-thumb-hover: #8794a6;
+  --scrollbar-thumb-border: #f3f5f8;
 
   /* 5색 표준 */
   --primary: #1d4ed8;
@@ -36,9 +36,9 @@
   --info: #0284c7;
   --info-light: #f0f9ff;
 
-  --text-main: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #475569;
+  --text-main: #111827;
+  --text-secondary: #374151;
+  --text-muted: #5b6472;
   --text-on-primary: #ffffff;
 
   /* 무그림자 표준 */
@@ -47,27 +47,27 @@
   --shadow-lg: none;
 
   --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
   --font-sans: 'Outfit', 'Noto Sans KR', sans-serif;
   --transition-fast: 0.15s ease;
   --transition-normal: 0.25s ease;
 
   /* Warm Cotton Paper 노이즈 텍스처 */
-  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0.038 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E");
+  --paper-texture: none;
 
   /* 별칭 토큰 */
   --text-primary: #0f172a;
-  --border: #b5a894;
-  --bg-body: #ebe5d8;
-  --bg-main: #ebe5d8;
-  --bg-secondary: #e2dbcd;
-  --bg-surface: #ebe5d8;
-  --card-bg: #ebe5d8;
-  --body-bg: #ebe5d8;
-  --bg-card-header: #e2dbcd;
-  --bg-active: #e0e7ff;
+  --border: #dde3ea;
+  --bg-body: #f3f5f8;
+  --bg-main: #f3f5f8;
+  --bg-secondary: #f1f4f8;
+  --bg-surface: #ffffff;
+  --card-bg: #ffffff;
+  --body-bg: #f3f5f8;
+  --bg-card-header: #f1f4f8;
+  --bg-active: #e8eefc;
   --primary-rgb: 29, 78, 216;
   --primary-border: #1d4ed8;
   --accent: #1d4ed8;
@@ -160,7 +160,7 @@
 .card,
 .kpi-card,
 .panel {
-  background-color: var(--bg-app) !important;
+  background-color: var(--bg-card) !important;
   background-image: var(--paper-texture) !important;
   background-repeat: repeat !important;
   border-color: var(--border-color) !important;
@@ -209,8 +209,8 @@
 [style*="background: rgb(248, 250, 252)"],
 [style*="background-color: rgb(241, 245, 249)"],
 [style*="background: rgb(241, 245, 249)"] {
-  background-color: var(--bg-app) !important;
-  background-image: var(--paper-texture) !important;
+  background-color: var(--bg-header) !important;
+  background-image: none !important;
   background-repeat: repeat !important;
 }
 
@@ -465,7 +465,7 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea {
 :root:not([data-mobile-view='true']) input:not([type="checkbox"]):not([type="radio"]):not(.system-error-terminal),
 :root:not([data-mobile-view='true']) select,
 :root:not([data-mobile-view='true']) textarea:not(.system-error-terminal) {
-  background-color: var(--bg-app) !important;
+  background-color: var(--bg-card) !important;
   background-image: var(--paper-texture) !important;
   background-repeat: repeat !important;
   color: var(--text-main) !important;
@@ -485,7 +485,7 @@ pre.system-error-terminal {
 }
 
 :root:not([data-mobile-view='true']) select option {
-  background-color: #ebe5d8 !important;
+  background-color: var(--bg-card) !important;
   color: #0f172a !important;
 }
 
@@ -551,7 +551,7 @@ input:focus, select:focus, textarea:focus {
 input:disabled, select:disabled, textarea:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  background-color: var(--bg-app);
+  background-color: var(--bg-header);
 }
 
 label {

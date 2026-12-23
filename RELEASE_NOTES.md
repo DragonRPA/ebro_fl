@@ -1,3 +1,7 @@
+## [v2.2.3.Build.1] - 2026-12-23 18:40
+### 전사 디자인 재구성
+- **코튼 페이퍼 → 클린 뉴트럴 팔레트 전환 (src/styles/themeTokens.css, src/index.css, DESIGN.md)**: 캔버스 #f3f5f8, 표면 #ffffff, 표 머리글 #f1f4f8, 경계선 #dde3ea, 본문 #111827. 종이 질감 제거, 모서리 반경 축소, 스크롤바 중립색 전환. 엑셀 머리글 채움색 동기화.
+
 ## [v2.2.2.Build.2] - 2026-11-19 15:04
 ### 팝빌 테스트 모드(`isTest: true`) 세금계산서 수신 이메일 개발자 고정 강제 가드
 - **서버 API 강제 개발자 이메일 고정 (`api/popbill-taxinvoice.ts`)**: `ctx.isTest === true`일 때 `invoicerEmail`·`invoiceeEmail1` 및 `SEND_EMAIL`/`RESEND_EMAIL` 수신 이메일을 개발자 주소(`77.victor.lee@gmail.com`)로 하드코딩 고정하고 참조 이메일(`invoiceeEmail2`)을 공란 처리해 테스트 발행 시 고객사 오발송을 원천 차단했습니다.

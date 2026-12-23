@@ -252,7 +252,7 @@ export async function generateQuotationExcel(params: {
   headerRow.values = ['순번', '품명', '규격·옵션', '수량', '단가', '공급가액', '비고'];
   headerRow.eachCell((cell) => {
     cell.font = { bold: true };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2DBCD' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F4F8' } };
     cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
   });
 
@@ -359,7 +359,7 @@ export async function generateContractExcel(params: {
     hRow.values = ['번호', '품목명', '시리얼·옵션', '수량', '계약단가', '공급가액', '비고'];
     hRow.eachCell((c) => {
       c.font = { bold: true };
-      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2DBCD' } };
+      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F4F8' } };
       c.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
     });
 

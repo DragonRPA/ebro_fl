@@ -1,7 +1,7 @@
 # DESIGN.md — 무진글로벌(주) 지게차 렌탈·유통 ERP 디자인 시스템 (Design SSOT)
 
 ## 1. 디자인 철학 및 핵심 정체성 (Core Aesthetic Identity)
-- **Warm Cotton Paper Single Ledger (단일 라이트 모드 표준)**: 장시간 고밀도 데이터를 대사·검토하는 렌탈·물류·회계 실무자의 시각 피로도를 최소화하기 위해, 반사광을 억제한 따뜻한 코튼 페이퍼(`#ebe5d8` / `#e2dbcd`) 단일 라이트 모드를 전사 표준으로 운영한다. (다크모드 및 모드 전환 UI/CSS는 전사 정책으로 영구 배제한다.)
+- **Clean Neutral Single Ledger (단일 라이트 모드 표준)**: 고밀도 데이터를 대사·검토하는 실무자의 가독성을 위해, 차분한 쿨 뉴트럴 캔버스(`#f3f5f8`)와 백색 표면(`#ffffff`) 위에 1px 헤어라인(`#dde3ea`)으로 구획하는 단일 라이트 모드를 전사 표준으로 운영한다. (다크모드 및 모드 전환 UI/CSS는 전사 정책으로 영구 배제한다.)
 - **고밀도 `-2pt` 박스 내·외 패딩·마진 CSS 정책**: 전체 UI 구조의 모든 박스·패널·카드·테이블·입력창·버튼 내·외부 패딩과 마진/간격은 기준 치수 대비 `2pt` (`--density-trim: 2pt`, 약 `2.67px`)를 일괄 축소하여 한 화면의 정보 표시량을 극대화한다.
 - **무수식어 건조 명사·동사 표기 (Charter 3.1 & 3.7)**: 모든 타이틀, 탭, 버튼, 테이블 헤더, 배지에는 감성적·과장적 수식어와 `한국어(English)` 괄호 영문 병기를 일절 배제하고, 건조하고 명확한 순수 한국어 명사·동사만을 사용한다.
 
@@ -9,14 +9,14 @@
 
 ## 2. 전사 컬러 토큰 체계 (5-Color Core Token System · Single Light Mode)
 
-| 토큰 구분 | CSS 변수명 | 표준 값 (Warm Cotton Paper) | 용도 |
+| 토큰 구분 | CSS 변수명 | 표준 값 (Clean Neutral) | 용도 |
 | :--- | :--- | :--- | :--- |
-| **배경 (Canvas)** | `--bg-app` | `#ebe5d8` | 전체 워크스페이스 기본 배경 |
-| **패널/카드 (Surface)** | `--bg-card` | `#ebe5d8` | 테이블, 카드, 필터 컨테이너 표면 |
-| **헤더/사이드바 (Header)** | `--bg-header` / `--bg-sidebar` | `#e2dbcd` | 상단 헤더, 사이드바, 테이블 헤더, 하단 검증 바 |
-| **본문 텍스트 (Primary Ink)** | `--text-main` | `#0f172a` | 핵심 데이터, 타이틀, 금액 |
-| **보조 텍스트 (Secondary Ink)** | `--text-secondary` | `#334155` | 필드 레이블, 부가 메타데이터 |
-| **경계선 (Hairline Border)** | `--border-color` | `#b5a894` | 1px 솔리드 컨테이너·그리드 구분선 |
+| **배경 (Canvas)** | `--bg-app` | `#f3f5f8` | 전체 워크스페이스 기본 배경 |
+| **패널/카드 (Surface)** | `--bg-card` | `#ffffff` | 테이블, 카드, 필터 컨테이너 표면 |
+| **헤더/사이드바 (Header)** | `--bg-header` / `--bg-sidebar` | `#f1f4f8` / `#ffffff` | 테이블 헤더, 하단 검증 바 / 사이드바 |
+| **본문 텍스트 (Primary Ink)** | `--text-main` | `#111827` | 핵심 데이터, 타이틀, 금액 |
+| **보조 텍스트 (Secondary Ink)** | `--text-secondary` | `#374151` | 필드 레이블, 부가 메타데이터 |
+| **경계선 (Hairline Border)** | `--border-color` | `#dde3ea` | 1px 솔리드 컨테이너·그리드 구분선 |
 | **주 강조색 (Primary Accent)** | `--primary` | `#1d4ed8` | 주요 완결 버튼, 활성 탭, 핵심 금액 |
 | **시맨틱 상태색 (Status)** | `--success` / `--warning` / `--danger` | `#047857` / `#b45309` / `#dc2626` | 정상·완료 / 대기·주의 / 연체·차단 |
 
