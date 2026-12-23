@@ -17,6 +17,13 @@ import { useActionGateway } from '../core/actionGatewayEngine';
 import { recordInternalConsumption } from '../services/domainFulfillmentEngine';
 import { diffDaysInclusive, todayIso } from '../services/domainMath';
 import {
+  APP_COLOR_PALETTES,
+  applyColorPaletteToDocument,
+  loadLocalColorPalette,
+  saveLocalColorPalette,
+  type AppColorPaletteId,
+} from '../services/menuPreferencesService';
+import {
   getWebAppFeaturesForTenant,
   isUserWebAppEnabled,
   resolveUserWebAppPermission,
@@ -101,6 +108,25 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
 
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [colorPalette, setColorPalette] = useState<AppColorPaletteId>('clean-slate');
+
+  useEffect(() => {
+    if (!currentUser) return;
+    const saved = loadLocalColorPalette(tenantProfile.id, currentUser.id);
+    setColorPalette(saved);
+    applyColorPaletteToDocument(saved);
+  }, [currentUser, tenantProfile.id]);
+
+  const handleCyclePalette = () => {
+    const idx = APP_COLOR_PALETTES.findIndex((p) => p.id === colorPalette);
+    const next = APP_COLOR_PALETTES[(idx + 1) % APP_COLOR_PALETTES.length];
+    setColorPalette(next.id);
+    if (currentUser) {
+      saveLocalColorPalette(tenantProfile.id, currentUser.id, next.id);
+    } else {
+      applyColorPaletteToDocument(next.id);
+    }
+  };
 
   const allowedFeatures = useMemo(() => {
     const all = getWebAppFeaturesForTenant(isRentalEnabled);
@@ -511,6 +537,13 @@ export const MobileWebAppShell: React.FC<MobileWebAppShellProps> = ({ onSwitchTo
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+          <button
+            type="button"
+            onClick={handleCyclePalette}
+            style={{ ...actionBtnStyle('secondary', true), padding: '0 8px' }}
+          >
+            {APP_COLOR_PALETTES.find((p) => p.id === colorPalette)?.label || '슬레이트'}
+          </button>
           <button
             type="button"
             disabled={refreshing}

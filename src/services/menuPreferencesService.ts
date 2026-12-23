@@ -1,5 +1,58 @@
-import { execDbMutation, flSupabase } from '../core/supabase';
 import type { FlPageId, MenuGroupDef, UserMenuPreferences } from '../types/domain';
+
+export type AppColorPaletteId = 'clean-slate' | 'warm-ivory' | 'soft-sage';
+
+export interface AppColorPaletteMeta {
+  id: AppColorPaletteId;
+  label: string;
+  canvasHex: string;
+  accentHex: string;
+}
+
+export const APP_COLOR_PALETTES: readonly AppColorPaletteMeta[] = [
+  { id: 'clean-slate', label: '슬레이트', canvasHex: '#f3f5f8', accentHex: '#1d4ed8' },
+  { id: 'warm-ivory', label: '아이보리', canvasHex: '#f5f2ea', accentHex: '#0f766e' },
+  { id: 'soft-sage', label: '세이지', canvasHex: '#eef4f1', accentHex: '#047857' },
+] as const;
+
+function paletteStorageKeyFor(tenantId: string, userId: string): string {
+  return `ebro_fl_palette_v1_${tenantId}_${userId}`;
+}
+
+export function loadLocalColorPalette(tenantId: string, userId: string): AppColorPaletteId {
+  try {
+    const val = localStorage.getItem(paletteStorageKeyFor(tenantId, userId));
+    if (val === 'clean-slate' || val === 'warm-ivory' || val === 'soft-sage') {
+      return val;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'clean-slate';
+}
+
+export function applyColorPaletteToDocument(palette: AppColorPaletteId): void {
+  if (typeof document === 'undefined') return;
+  if (palette === 'clean-slate') {
+    document.documentElement.removeAttribute('data-palette');
+  } else {
+    document.documentElement.setAttribute('data-palette', palette);
+  }
+}
+
+export function saveLocalColorPalette(
+  tenantId: string,
+  userId: string,
+  palette: AppColorPaletteId
+): AppColorPaletteId {
+  try {
+    localStorage.setItem(paletteStorageKeyFor(tenantId, userId), palette);
+  } catch {
+    // ignore storage errors
+  }
+  applyColorPaletteToDocument(palette);
+  return palette;
+}
 
 export interface ColorPresetOption {
   label: string;
@@ -129,15 +182,6 @@ export async function saveUserMenuPreferences(
 ): Promise<Required<UserMenuPreferences>> {
   const normalized = normalizeMenuPreferences(prefs);
   cacheMenuPreferences(tenantId, userId, normalized);
-  await execDbMutation('좌측 메뉴 개인화 저장', () =>
-    flSupabase
-      .from('users')
-      .update({
-        menu_preferences: normalized,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', userId)
-  );
   return normalized;
 }
 

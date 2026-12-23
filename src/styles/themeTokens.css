@@ -140,6 +140,88 @@
   --space-badge-pad-x: calc(8px - 2pt);
 }
 
+/* 팔레트 2: 웜 아이보리 (Warm Ivory · Deep Teal) */
+:root[data-palette='warm-ivory'] {
+  --bg-app: #f5f2ea;
+  --bg-sidebar: #fbf9f4;
+  --bg-card: #fdfcf9;
+  --bg-header: #ede8dc;
+  --bg-hover: #e6e0d2;
+  --border-color: #d6cec0;
+  --table-border-color: #cfc6b6;
+  --table-row-border: #e5dfd2;
+
+  --scrollbar-track: #ebe6da;
+  --scrollbar-thumb: #bfb6a6;
+  --scrollbar-thumb-hover: #8d8372;
+  --scrollbar-thumb-border: #f5f2ea;
+
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-light: #f0fdfa;
+
+  --text-main: #1c1917;
+  --text-secondary: #44403c;
+  --text-muted: #6b645c;
+
+  --text-primary: #1c1917;
+  --border: #d6cec0;
+  --bg-body: #f5f2ea;
+  --bg-main: #f5f2ea;
+  --bg-secondary: #ede8dc;
+  --bg-surface: #fdfcf9;
+  --card-bg: #fdfcf9;
+  --body-bg: #f5f2ea;
+  --bg-card-header: #ede8dc;
+  --bg-active: #e2f5f2;
+  --primary-rgb: 15, 118, 110;
+  --primary-border: #0f766e;
+  --accent: #0f766e;
+  --accent-bg: #f0fdfa;
+  --accent-border: #0f766e;
+}
+
+/* 팔레트 3: 소프트 민트 (Soft Sage · Forest Green) */
+:root[data-palette='soft-sage'] {
+  --bg-app: #eef4f1;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-header: #e3ece8;
+  --bg-hover: #d9e6e0;
+  --border-color: #c8d9d2;
+  --table-border-color: #c1d4cc;
+  --table-row-border: #dce8e3;
+
+  --scrollbar-track: #e4ede9;
+  --scrollbar-thumb: #acc3b9;
+  --scrollbar-thumb-hover: #739385;
+  --scrollbar-thumb-border: #eef4f1;
+
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --primary-light: #ecfdf5;
+
+  --text-main: #0f1f1c;
+  --text-secondary: #2c423c;
+  --text-muted: #526a63;
+
+  --text-primary: #0f1f1c;
+  --border: #c8d9d2;
+  --bg-body: #eef4f1;
+  --bg-main: #eef4f1;
+  --bg-secondary: #e3ece8;
+  --bg-surface: #ffffff;
+  --card-bg: #ffffff;
+  --body-bg: #eef4f1;
+  --bg-card-header: #e3ece8;
+  --bg-active: #dbf4ea;
+  --primary-rgb: 4, 120, 87;
+  --primary-border: #047857;
+  --accent: #047857;
+  --accent-bg: #ecfdf5;
+  --accent-border: #047857;
+}
+
 /* 전사 무그림자 평면 장부 표준 */
 *,
 *::before,

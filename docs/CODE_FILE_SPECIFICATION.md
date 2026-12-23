@@ -14,7 +14,7 @@
 | 항목 | 집계 수치 | 설명 |
 |:---|---:|:---|
 | 총 활성 코드 파일 수 | 423개 | 빌드 산출물(dist), 외부 모델, node_modules 제외 전수 스캔 |
-| 총 소스 라인 / 용량 | 173,874줄 / 7.00 MB | AST 및 다중 언어 파서 기준 실측 |
+| 총 소스 라인 / 용량 | 174,102줄 / 7.00 MB | AST 및 다중 언어 파서 기준 실측 |
 | 초대형 모듈 (GOD_FILE) | 11개 | 1,500줄 이상 또는 80KB 초과 분할 우선 대상 |
 | 대형 모듈 (LARGE_FILE) | 22개 | 800줄~1,499줄 비대화 주의 대상 |
 | src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 5개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
@@ -75,7 +75,7 @@
 | 1 | `src/types/domain.ts` | 71 | 3 | 5 | `-` | 1단어 1뜻 전사 단일 도메인 타입(domainCoreTypes·domainLedgerTypes·domainFormatters) 통합 배럴 SSOT |
 | 2 | `src/components/UiPrimitives.tsx` | 46 | 4 | 768 | `controlInputStyle, CommaNumberInputProps, CommaNumberInput, controlTextareaStyle, actionBtnStyle` | 공통 UI 프리미티브(VerticalField, 250행 점진 윈도잉·3단 정렬·동적 XLSX DataGrid, Memo StatusBadge, ConservationBar, ModalDialog) |
 | 3 | `src/core/AppShellContext.tsx` | 44 | 6 | 788 | `FlDatasets, ToastItem, AppShellContextValue, AppShellProvider, useAppShell` | 세션 기반 비로그인·본적재 분리 부트스트랩, 에이전트 상태 디듀플리케이션, O(1) 화면권한 맵 및 메모이즈드 셸 컨텍스트 |
-| 4 | `src/core/supabase.ts` | 31 | 1 | 233 | `DEFAULT_TENANT_ID, getActiveFlTenantId, setActiveFlTenantId, flSupabase, centralSupabase` | fl_* 자동 접두사 및 활성 tenant_id 행 격리 프록시(flSupabase), 페이지네이션 전수 로더, 키 캐시 행 변환 및 변이 래퍼 |
+| 4 | `src/core/supabase.ts` | 30 | 1 | 233 | `DEFAULT_TENANT_ID, getActiveFlTenantId, setActiveFlTenantId, flSupabase, centralSupabase` | fl_* 자동 접두사 및 활성 tenant_id 행 격리 프록시(flSupabase), 페이지네이션 전수 로더, 키 캐시 행 변환 및 변이 래퍼 |
 | 5 | `src/services/domainMath.ts` | 27 | 2 | 509 | `todayIso, currentYm, addDaysIso, getDaysInMonth, getMonthBounds` | 날짜·월경계 연산, 선입선출 정렬, 월별 감가상각, 금융리스 상환표 및 일할 렌탈 청구 계산 순수 엔진 |
 | 6 | `src/components/SearchableSelect.tsx` | 12 | 4 | 373 | `SearchableSelectOption, toPartnerSelectOptions, toItemMasterSelectOptions, SearchableSelectProps, SearchableSelect` | 사전 초성 인덱싱, O(1) 선택 조회, 키보드 탐색 및 거래처·품목 옵션 매핑 검색형 드롭다운 공통 컴포넌트 |
 | 7 | `src/core/ActionCommandGateway.tsx` | 11 | 3 | 110 | `CommitActionButtonProps, CommitActionButton` | 결재 티어 판별 후 즉시 실행 또는 결재 상신을 분기하는 CommitActionButton UI 컴포넌트 |
@@ -156,7 +156,7 @@
 | `run_test.bat` | 26줄 (0.8KB) | - | `-` | Out:0 / In:0 | 로컬 개발 테스트 환경 의존성 확인 및 Vite 서버 실행 배치 파일 |
 | `schema.sql` | 836줄 (35.4KB) | LARGE_FILE | `-` | Out:0 / In:0 · DB:fl_ap_payables,fl_approval_policies,fl_approval_requests,fl_asset_events(+27) | eBroFL 전사 30개 fl_* 정규화 운영 테이블, 멀티테넌트 복합 유니크 제약 및 RLS 통합 마스터 DDL |
 | `setup_memories_table.sql` | 18줄 (0.7KB) | - | `-` | Out:0 / In:0 · DB:tenant_memories | 테넌트별 메모리 저장 테이블(tenant_memories) DDL 정의 |
-| `src/mobile/MobileWebAppShell.tsx` | 1,055줄 (41.8KB) | LARGE_FILE | `MobileWebAppShell` | Out:8 / In:1 | 모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트 |
+| `src/mobile/MobileWebAppShell.tsx` | 1,088줄 (42.9KB) | LARGE_FILE | `MobileWebAppShell` | Out:9 / In:1 | 모바일 웹앱 전용 셸 및 현장 홈·결재 처리·재고/사용 차감·출고·거래처·견적·렌탈 뷰 컴포넌트 |
 | `tsconfig.app.json` | 27줄 (0.7KB) | - | `-` | Out:0 / In:0 | 프론트엔드 앱(src/) 대상 TypeScript 컴파일러 옵션 설정 |
 | `tsconfig.json` | 8줄 (0.1KB) | - | `-` | Out:0 / In:0 | TypeScript Project References(tsconfig.app, tsconfig.node) 루트 참조 설정 |
 | `tsconfig.node.json` | 24줄 (0.6KB) | - | `-` | Out:0 / In:0 | Vite 설정 등 Node 환경 스크립트 대상 TypeScript 컴파일러 옵션 설정 |
@@ -170,7 +170,7 @@
 | `src/App.tsx` | 526줄 (16.8KB) | - | `App, default` | Out:35(동적31) / In:1 | 메인 앱 루트, 지연로딩 28개 메뉴·로그인·셸·매뉴얼 게이트 라우터 및 KeepAlive LRU(최대 8화면) 호스트 |
 | `src/index.css` | 766줄 (22.3KB) | - | `-` | Out:2 / In:1 | 버튼·엔터프라이즈 폼·세로 스택·테이블 nowrap·모달 전역 컴포넌트 스타일시트(themeTokens.css 임포트) |
 | `src/main.tsx` | 104줄 (2.7KB) | - | `-` | Out:2 / In:1 | React 앱 마운트, 캐시버스팅 쿼리 정리 및 전역 미처리 Promise 거부 예외 포획 핸들러 등록 |
-| `src/styles/themeTokens.css` | 601줄 (18.1KB) | - | `-` | Out:0 / In:1 | 전사 라이트·다크 CSS 변수, 타이포그래피, 반응형 및 고밀도 데이터 그리드 토큰 정의 스타일시트 |
+| `src/styles/themeTokens.css` | 683줄 (20.0KB) | - | `-` | Out:0 / In:1 | 전사 라이트·다크 CSS 변수, 타이포그래피, 반응형 및 고밀도 데이터 그리드 토큰 정의 스타일시트 |
 | `src/tailwind_polyfill.css` | 492줄 (26.5KB) | - | `-` | Out:0 / In:1 | 단일 라이트 모드 CSS 변수 매핑 및 레이아웃·그리드·간격 유틸리티 폴리필 스타일시트 |
 
 ## 제5장. 코어 상태 컨텍스트 · 액션 게이트웨이 · 멀티테넌트 DB 프록시 (L03) — 8개 파일
@@ -183,7 +183,7 @@
 | `src/core/flDatasetLoader.ts` | 629줄 (21.7KB) | - | `SESSION_STORAGE_KEY, TENANT_OVERRIDE_STORAGE_KEY, getTenantSessionStorageKey, FlDatasets, EMPTY_DATASETS, DEFAULT_TENANT_PROFILE 외 3` | Out:4 / In:1 · DB:core_tenants,fl_ap_payables,fl_approval_policies,fl_approval_requests(+27) | FL 테넌트 스코프 프로필 조회, 로그인전 사용자 경량 로더 및 30개 테이블 단일 병렬 스냅샷 조립 로더 모듈 |
 | `src/core/PageActivityContext.tsx` | 15줄 (0.4KB) | - | `PageActivityProvider, usePageActive` | Out:0 / In:3 | KeepAlive 페이지 활성 여부에 따른 비활성 화면 이벤트 차단 컨텍스트 |
 | `src/core/r2TenantContext.ts` | 30줄 (0.8KB) | - | `ActiveR2TenantContext, setR2TenantContext, getR2TenantContext` | Out:2 / In:2 | Cloudflare R2 업로드 대상 활성 테넌트 컨텍스트 저장·조회 경량 모듈 |
-| `src/core/supabase.ts` | 233줄 (8.1KB) | HIGH_COUPLING_HUB | `DEFAULT_TENANT_ID, getActiveFlTenantId, setActiveFlTenantId, flSupabase, centralSupabase, registerErrorModalHandler 외 7` | Out:1 / In:31 | fl_* 자동 접두사 및 활성 tenant_id 행 격리 프록시(flSupabase), 페이지네이션 전수 로더, 키 캐시 행 변환 및 변이 래퍼 |
+| `src/core/supabase.ts` | 233줄 (8.1KB) | HIGH_COUPLING_HUB | `DEFAULT_TENANT_ID, getActiveFlTenantId, setActiveFlTenantId, flSupabase, centralSupabase, registerErrorModalHandler 외 7` | Out:1 / In:30 | fl_* 자동 접두사 및 활성 tenant_id 행 격리 프록시(flSupabase), 페이지네이션 전수 로더, 키 캐시 행 변환 및 변이 래퍼 |
 | `src/lib/supabasePrefixProxy.ts` | 204줄 (6.8KB) | - | `DRAGONRPA_HUB_SUPABASE, resolvePrefixedTableName, rewriteDdlStatementsWithPrefix, resolveHubUrlAndKey, createPrefixedSupabaseClient` | Out:0 / In:1 | 다중 테넌트 논리 테이블 접두사(fl_·core_) 자동 변환 및 DDL 접두사 재작성 Supabase 프록시 클라이언트 |
 
 ## 제6장. 전사 도메인 타입 · 정적 제원/카탈로그 데이터 · 인앱 매뉴얼 레지스트리 (L04) — 14개 파일
@@ -261,7 +261,7 @@
 | `src/components/PopbillTaxInvoiceModal.tsx` | 351줄 (13.8KB) | - | `PopbillTaxInvoiceModal` | Out:3 / In:1 | 청구 원장 기반 팝빌 전자세금계산서 공급받는자·품목 확인 및 즉시 발행 모달 컴포넌트 |
 | `src/components/PrivacyPolicyModal.tsx` | 362줄 (15.2KB) | - | `PrivacyPolicyModal` | Out:1 / In:1 | 테넌트별 개인정보 처리방침 열람 및 보호책임자 지정·편집 저장 모달 |
 | `src/components/SearchableSelect.tsx` | 373줄 (11.8KB) | HIGH_COUPLING_HUB | `SearchableSelectOption, toPartnerSelectOptions, toItemMasterSelectOptions, SearchableSelectProps, SearchableSelect` | Out:4 / In:12 | 사전 초성 인덱싱, O(1) 선택 조회, 키보드 탐색 및 거래처·품목 옵션 매핑 검색형 드롭다운 공통 컴포넌트 |
-| `src/components/ShellLayout.tsx` | 1,026줄 (38.0KB) | LARGE_FILE | `ShellLayout` | Out:9 / In:1 | 좌측 그룹 사이드바, 상단 헤더(뒤로/앞으로·테넌트·기상·에이전트·매뉴얼), 전역 오류 모달·토스트 및 내 정보 수정 셸 레이아웃 |
+| `src/components/ShellLayout.tsx` | 1,095줄 (40.4KB) | LARGE_FILE | `ShellLayout` | Out:9 / In:1 | 좌측 그룹 사이드바, 상단 헤더(뒤로/앞으로·테넌트·기상·에이전트·매뉴얼), 전역 오류 모달·토스트 및 내 정보 수정 셸 레이아웃 |
 | `src/components/SidebarMenuCustomizerModal.tsx` | 569줄 (21.7KB) | - | `SidebarMenuCustomizerModal` | Out:3 / In:1 | 사용자별 좌측 메뉴 순서·즐겨찾기·숨김·사이드바 배경/강조/항목 색상 개인화 설정 모달 컴포넌트 |
 | `src/components/UiPrimitives.tsx` | 768줄 (26.5KB) | HIGH_COUPLING_HUB | `controlInputStyle, CommaNumberInputProps, CommaNumberInput, controlTextareaStyle, actionBtnStyle, VerticalFieldProps 외 12` | Out:4 / In:46 · 동적패키지:xlsx | 공통 UI 프리미티브(VerticalField, 250행 점진 윈도잉·3단 정렬·동적 XLSX DataGrid, Memo StatusBadge, ConservationBar, ModalDialog) |
 | `src/components/WeatherWidget.tsx` | 551줄 (19.8KB) | - | `WeatherWidget` | Out:1 / In:1 | 15분 세션 캐시·요청 취소 지원 전국 주요 권역 기상 데이터 조회 헤더 위젯 및 주간 예보·지역 선택 모달 |
@@ -284,7 +284,7 @@
 | `src/services/domainProcurementLeaseEngine.ts` | 414줄 (13.4KB) | HIGH_COUPLING_HUB | `settleApPayable, createFinanceLeaseWithAsset, payLeaseInstallment, recordBillingCollection, recordLogisticsDispatch` | Out:4 / In:11 · DB:fl_ap_payables,fl_asset_events,fl_bank_transactions,fl_billings(+5) | 외화 매입채무 결제, 금융리스 상환, 수납, 물류배차 및 매입입고 엔진 재노출(Barrel) |
 | `src/services/financialStatementEngine.ts` | 607줄 (21.3KB) | - | `generateFinancialStatements` | Out:3 / In:4 | 전 원장 복식부기 분개 생성기(비렌탈 격리 지원) 및 재무제표 포매터 재노출(Barrel) 엔진 |
 | `src/services/financialStatementFormatter.ts` | 405줄 (15.4KB) | - | `JournalPosting, StatementLineItem, AssetScheduleRow, LeaseScheduleSummaryRow, FinancialStatementsReport, FinancialDatasetInput 외 3` | Out:1 / In:1 | 복식부기 분개 집계 기반 재무상태표·손익계산서·현금흐름표·리스명세 조립 및 대차 차액 0원 검증 포매터 |
-| `src/services/menuPreferencesService.ts` | 189줄 (6.1KB) | - | `ColorPresetOption, SIDEBAR_BG_PRESETS, SIDEBAR_ACCENT_PRESETS, MENU_ITEM_COLOR_PRESETS, DEFAULT_USER_MENU_PREFERENCES, normalizeMenuPreferences 외 6` | Out:2 / In:2 · DB:fl_users | 좌측 메뉴 개인화 설정 정규화·DB 저장·로컬 캐시·그룹/항목 정렬 및 대비 색상 계산 서비스 |
+| `src/services/menuPreferencesService.ts` | 233줄 (7.4KB) | - | `AppColorPaletteId, AppColorPaletteMeta, APP_COLOR_PALETTES, loadLocalColorPalette, applyColorPaletteToDocument, saveLocalColorPalette 외 12` | Out:1 / In:3 | 좌측 메뉴 개인화 설정 정규화·DB 저장·로컬 캐시·그룹/항목 정렬 및 대비 색상 계산 서비스 |
 | `src/services/ntsBusinessService.ts` | 212줄 (6.3KB) | - | `PartnerNtsCheckItem, formatNtsYmd, validateBizRegNoChecksum, parseRawNtsItem, queryBatchPartnerNtsStatus, querySinglePartnerNtsStatus` | Out:1 / In:2 | 국세청 사업자등록번호 체크섬 검증 및 휴폐업·과세유형 단건/다건(100건 청크) 상태조회 클라이언트 서비스 |
 | `src/services/popbillTaxInvoiceService.ts` | 476줄 (15.0KB) | - | `POPBILL_TEST_DEVELOPER_EMAIL, PopbillLiveStatus, PopbillLineDraft, PopbillIssueDraft, PopbillIssueResult, formatPopbillStatusLabel 외 11` | Out:2 / In:2 · DB:fl_billings | 팝빌 전자세금계산서 연동 상태 조회, 단건/일괄 발행, 국세청 즉시전송, 상태 동기화, 포털/뷰어 열기 및 DB 저장 서비스 |
 | `src/services/tenantBootstrapService.ts` | 250줄 (8.1KB) | - | `clearBootstrappedTenantCache, ensureFlTenantBootstrapped` | Out:3 / In:2 · DB:fl_approval_policies,fl_departments,fl_document_templates,fl_users | 신규 테넌트 기본 부서·결재정책·관리자 계정 멱등 부트스트랩 초기화 및 세션 캐시 서비스 |

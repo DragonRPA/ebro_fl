@@ -25,14 +25,19 @@ import {
   type UserMenuPreferences,
 } from '../types/domain';
 import {
+  APP_COLOR_PALETTES,
   DEFAULT_USER_MENU_PREFERENCES,
+  applyColorPaletteToDocument,
   applyMenuPreferencesToGroups,
   cacheMenuPreferences,
   hexToRgba,
   isDarkHexColor,
   loadCachedMenuPreferences,
+  loadLocalColorPalette,
   normalizeMenuPreferences,
+  saveLocalColorPalette,
   saveUserMenuPreferences,
+  type AppColorPaletteId,
 } from '../services/menuPreferencesService';
 import { isUserWebAppEnabled } from '../services/webappPermissionService';
 import { SidebarMenuCustomizerModal } from './SidebarMenuCustomizerModal';
@@ -74,21 +79,30 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const [menuPrefs, setMenuPrefs] = useState<Required<UserMenuPreferences>>(
     DEFAULT_USER_MENU_PREFERENCES
   );
+  const [colorPalette, setColorPalette] = useState<AppColorPaletteId>('clean-slate');
 
   useEffect(() => {
     if (!currentUser) {
       setMenuPrefs(DEFAULT_USER_MENU_PREFERENCES);
+      setColorPalette('clean-slate');
+      applyColorPaletteToDocument('clean-slate');
       return;
     }
-    const dbPrefs = currentUser.menuPreferences;
-    const hasDbPrefs = dbPrefs && typeof dbPrefs === 'object' && Object.keys(dbPrefs).length > 0;
     const cached = loadCachedMenuPreferences(tenantProfile.id, currentUser.id);
-    const resolved = normalizeMenuPreferences(hasDbPrefs ? dbPrefs : cached);
-    setMenuPrefs(resolved);
-    if (hasDbPrefs) {
-      cacheMenuPreferences(tenantProfile.id, currentUser.id, resolved);
-    }
+    setMenuPrefs(normalizeMenuPreferences(cached));
+    const savedPalette = loadLocalColorPalette(tenantProfile.id, currentUser.id);
+    setColorPalette(savedPalette);
+    applyColorPaletteToDocument(savedPalette);
   }, [currentUser, tenantProfile.id]);
+
+  const handleSelectColorPalette = (nextPalette: AppColorPaletteId) => {
+    setColorPalette(nextPalette);
+    if (currentUser) {
+      saveLocalColorPalette(tenantProfile.id, currentUser.id, nextPalette);
+    } else {
+      applyColorPaletteToDocument(nextPalette);
+    }
+  };
 
   const personalizedMenu = useMemo(
     () => applyMenuPreferencesToGroups(visibleMenuGroups, menuPrefs),
@@ -665,6 +679,61 @@ export const ShellLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               overflowX: 'auto',
             }}
           >
+            <div
+              role="group"
+              aria-label="컬러 팔레트 선택"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '2px',
+                padding: '2px',
+                borderRadius: '6px',
+                border: '1px solid var(--border-color)',
+                backgroundColor: 'var(--bg-card)',
+                flexShrink: 0,
+              }}
+            >
+              {APP_COLOR_PALETTES.map((pal) => {
+                const active = colorPalette === pal.id;
+                return (
+                  <button
+                    key={pal.id}
+                    type="button"
+                    onClick={() => handleSelectColorPalette(pal.id)}
+                    title={`색상 테마 · ${pal.label}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      height: '22px',
+                      padding: '0 7px',
+                      borderRadius: '4px',
+                      border: 'none',
+                      backgroundColor: active ? 'var(--bg-active)' : 'transparent',
+                      color: active ? 'var(--primary)' : 'var(--text-secondary)',
+                      fontSize: '11.5px',
+                      fontWeight: active ? 700 : 500,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '10px',
+                        height: '10px',
+                        borderRadius: '50%',
+                        backgroundColor: pal.accentHex,
+                        border: `2px solid ${pal.canvasHex}`,
+                        boxSizing: 'border-box',
+                        flexShrink: 0,
+                      }}
+                    />
+                    {pal.label}
+                  </button>
+                );
+              })}
+            </div>
+
             <StatusBadge
               label={agentOnline ? '에이전트 연결' : '에이전트 미연결'}
               tone={agentOnline ? 'success' : 'neutral'}
