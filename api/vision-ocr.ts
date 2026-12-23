@@ -86,7 +86,7 @@ const ocrConfigCache = new Map<string, { expiresAt: number; row: TenantOcrConfig
 function defaultModelForEngine(engine: OcrEngineType): string {
   switch (engine) {
     case 'GROQ':
-      return 'meta-llama/llama-4-scout-17b-16e-instruct';
+      return 'qwen/qwen3.8-27b';
     case 'GEMINI':
       return 'gemini-2.0-flash';
     case 'OPENAI':
@@ -194,6 +194,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const tenantId = String(body.tenantId || req.headers['x-tenant-id'] || '').trim() || undefined;
   const tenantCode = String(body.tenantCode || req.headers['x-tenant-code'] || '').trim() || undefined;
   const t0 = Date.now();
+
+  // ── 실시간 사용 가능 모델 목록 조회 액션 (엔진 최신화) ──
+  if (body.action === 'LIST_MODELS') {
+    try {
+      let engine: OcrEngineType;
+      let apiKey: string;
+
+      if (body.testApiKey && String(body.testApiKey).trim()) {
+        engine = (String(body.testEngine || 'GROQ').toUpperCase() as OcrEngineType) || 'GROQ';
+        apiKey = decryptVaultSecret(String(body.testApiKey).trim());
+      } else {
+        const runtime = await resolveTenantOcrRuntime(tenantId, tenantCode, true);
+        engine = (String(body.testEngine || runtime.engine).toUpperCase() as OcrEngineType) || runtime.engine;
+        apiKey = runtime.apiKey;
+      }
+
+      const models = await fetchLiveModelsForEngine(engine, apiKey);
+      return res.status(200).json({
+        success: true,
+        engine,
+        models,
+        elapsedMs: Date.now() - t0,
+      });
+    } catch (err: any) {
+      return res.status(200).json({
+        success: false,
+        error: err?.message || '사용 가능 모델 목록 조회 실패',
+        models: [],
+        elapsedMs: Date.now() - t0,
+      });
+    }
+  }
 
   // ── 연결 테스트 액션 (신규 서버리스 함수 추가 없이 통합 처리) ──
   if (body.action === 'TEST_CONNECTION') {
@@ -382,6 +414,140 @@ function parseJsonResponseText(raw: string): any {
   return JSON.parse(cleaned);
 }
 
+async function fetchLiveModelsForEngine(
+  engine: OcrEngineType,
+  apiKey: string
+): Promise<{ id: string; recommended: boolean }[]> {
+  if (engine === 'CLOVA') {
+    return [
+      { id: 'general', recommended: true },
+      { id: 'template', recommended: false },
+    ];
+  }
+  if (!apiKey) {
+    throw new Error('인증키가 입력되어 있지 않습니다.');
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    if (engine === 'GROQ') {
+      const r = await fetch('https://api.groq.com/openai/v1/models', {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: controller.signal,
+      });
+      if (!r.ok) {
+        const txt = await r.text().catch(() => '');
+        throw new Error(`Groq 모델 조회 실패 (HTTP ${r.status}): ${txt.slice(0, 160)}`);
+      }
+      const json = (await r.json()) as { data?: { id?: string; active?: boolean }[] };
+      const excluded = ['whisper', 'tts', 'playai', 'guard', 'embed', 'orpheus', 'allam', 'distil'];
+      const visionHints = ['qwen', 'vision', 'vl', 'scout', 'maverick', 'pixtral', 'multimodal', 'llava'];
+      const list = (json.data || [])
+        .filter((m) => m.id && m.active !== false)
+        .map((m) => String(m.id))
+        .filter((id) => !excluded.some((ex) => id.toLowerCase().includes(ex)));
+
+      const scored = list.map((id) => {
+        const lower = id.toLowerCase();
+        const recommended = visionHints.some((h) => lower.includes(h));
+        return { id, recommended };
+      });
+      scored.sort((a, b) => {
+        if (a.recommended !== b.recommended) return a.recommended ? -1 : 1;
+        return b.id.localeCompare(a.id);
+      });
+      return scored;
+    }
+
+    if (engine === 'GEMINI') {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+        { signal: controller.signal }
+      );
+      if (!r.ok) {
+        const txt = await r.text().catch(() => '');
+        throw new Error(`Gemini 모델 조회 실패 (HTTP ${r.status}): ${txt.slice(0, 160)}`);
+      }
+      const json = (await r.json()) as {
+        models?: { name?: string; supportedGenerationMethods?: string[] }[];
+      };
+      const list = (json.models || [])
+        .filter(
+          (m) =>
+            m.name &&
+            m.name.toLowerCase().includes('gemini') &&
+            !m.name.toLowerCase().includes('embedding') &&
+            (m.supportedGenerationMethods || []).includes('generateContent')
+        )
+        .map((m) => String(m.name).replace(/^models\//, ''));
+
+      const scored = list.map((id) => ({
+        id,
+        recommended: id.includes('flash') && !id.includes('8b') && !id.includes('exp'),
+      }));
+      scored.sort((a, b) => {
+        if (a.recommended !== b.recommended) return a.recommended ? -1 : 1;
+        return b.id.localeCompare(a.id);
+      });
+      return scored;
+    }
+
+    if (engine === 'OPENAI') {
+      const r = await fetch('https://api.openai.com/v1/models', {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: controller.signal,
+      });
+      if (!r.ok) {
+        const txt = await r.text().catch(() => '');
+        throw new Error(`OpenAI 모델 조회 실패 (HTTP ${r.status}): ${txt.slice(0, 160)}`);
+      }
+      const json = (await r.json()) as { data?: { id?: string }[] };
+      const excluded = ['audio', 'realtime', 'transcribe', 'tts', 'search', 'embed', 'instruct', 'whisper', 'dall', 'moderation'];
+      const allowedPrefix = ['gpt-5', 'gpt-4.1', 'gpt-4o', 'o4-mini', 'o3'];
+      const list = (json.data || [])
+        .map((m) => String(m.id || ''))
+        .filter(
+          (id) =>
+            id &&
+            allowedPrefix.some((p) => id.startsWith(p)) &&
+            !excluded.some((ex) => id.includes(ex))
+        );
+      const scored = list.map((id) => ({
+        id,
+        recommended: id === 'gpt-4o-mini' || id === 'gpt-4.1-mini' || id === 'gpt-5-mini' || id === 'gpt-4o',
+      }));
+      scored.sort((a, b) => {
+        if (a.recommended !== b.recommended) return a.recommended ? -1 : 1;
+        return b.id.localeCompare(a.id);
+      });
+      return scored;
+    }
+
+    if (engine === 'UPSTAGE') {
+      const r = await fetch('https://api.upstage.ai/v1/models', {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: controller.signal,
+      });
+      const base = [
+        { id: 'ocr', recommended: true },
+        { id: 'document-parse', recommended: true },
+      ];
+      if (!r.ok) return base;
+      const json = (await r.json()) as { data?: { id?: string }[] };
+      const extra = (json.data || [])
+        .map((m) => String(m.id || ''))
+        .filter((id) => id && !base.some((b) => b.id === id))
+        .map((id) => ({ id, recommended: false }));
+      return [...base, ...extra];
+    }
+
+    return [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function testEngineConnection(params: {
   engine: OcrEngineType;
   modelName: string;
@@ -470,8 +636,8 @@ async function callTenantVisionEngine(
     const modelsToTry = Array.from(
       new Set([
         modelName,
-        'meta-llama/llama-4-scout-17b-16e-instruct',
-        'meta-llama/llama-4-maverick-17b-128e-instruct',
+        'qwen/qwen3.8-27b',
+        'qwen/qwen3.6-27b',
       ].filter(Boolean))
     );
     let lastError = 'Groq Vision API 응답 없음';

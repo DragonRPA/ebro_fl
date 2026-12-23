@@ -248,6 +248,7 @@ export interface TenantOcrEngineSlot {
   apiKeyEncrypted?: string;
   modelName?: string;
   apiEndpoint?: string;
+  cachedModels?: string[];
 }
 
 export interface TenantOcrConfig {

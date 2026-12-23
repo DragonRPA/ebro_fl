@@ -14,9 +14,9 @@
 | 항목 | 집계 수치 | 설명 |
 |:---|---:|:---|
 | 총 활성 코드 파일 수 | 417개 | 빌드 산출물(dist), 외부 모델, node_modules 제외 전수 스캔 |
-| 총 소스 라인 / 용량 | 170,927줄 / 6.89 MB | AST 및 다중 언어 파서 기준 실측 |
+| 총 소스 라인 / 용량 | 171,198줄 / 6.90 MB | AST 및 다중 언어 파서 기준 실측 |
 | 초대형 모듈 (GOD_FILE) | 11개 | 1,500줄 이상 또는 80KB 초과 분할 우선 대상 |
-| 대형 모듈 (LARGE_FILE) | 18개 | 800줄~1,499줄 비대화 주의 대상 |
+| 대형 모듈 (LARGE_FILE) | 19개 | 800줄~1,499줄 비대화 주의 대상 |
 | src/ 비데이터 대형 모듈 (SRC_LARGE_FILE) | 2개 | src/ 하위(src/data 정적 데이터 제외) 800줄 이상 모듈 |
 | 고결합 핵심 허브 (HIGH_COUPLING_HUB) | 10개 | 역참조(Fan-In) 8개 이상 공유 모듈 |
 | 정적 라우트 임포트 (EAGER_ROUTE_IMPORT) | 0개 | App.tsx 내 React.lazy 미적용 페이지 모듈 |
@@ -200,7 +200,7 @@
 | `src/manual/manualPageTitles.ts` | 37줄 (1.4KB) | - | `FL_PAGE_TITLES, getPageTitleForTenant` | Out:1 / In:3 | 28개 메뉴 키별 국문 타이틀 매핑 테이블 및 비렌탈 업종별 타이틀 치환 경량 헬퍼 모듈 |
 | `src/manual/manualRegistry.ts` | 685줄 (49.9KB) | - | `ManualAnchorDef, ManualProcessDef, ManualStepDef, ScreenManualEntry, FL_MANUAL_REGISTRY, ALL_MANUAL_ENTRIES 외 2` | Out:2 / In:3 | 전사 28개 메뉴 화면 영역·조작 절차 레지스트리 및 테넌트별 매뉴얼 조회 엔트리 SSOT |
 | `src/types/domain.ts` | 5줄 (0.2KB) | HIGH_COUPLING_HUB | `-` | Out:3 / In:67 | 1단어 1뜻 전사 단일 도메인 타입(domainCoreTypes·domainLedgerTypes·domainFormatters) 통합 배럴 SSOT |
-| `src/types/domainCoreTypes.ts` | 673줄 (19.7KB) | - | `TierLevel, TIER_LABELS, FlPageId, MenuGroupDef, FL_MENU_GROUPS, ALL_FL_PAGE_IDS 외 49` | Out:0 / In:3 | 테넌트 프로필·28개 메뉴 정의·티어 결재권한·거래처·품목·환율 핵심 도메인 타입 및 필터 SSOT 모듈 |
+| `src/types/domainCoreTypes.ts` | 674줄 (19.7KB) | - | `TierLevel, TIER_LABELS, FlPageId, MenuGroupDef, FL_MENU_GROUPS, ALL_FL_PAGE_IDS 외 49` | Out:0 / In:3 | 테넌트 프로필·28개 메뉴 정의·티어 결재권한·거래처·품목·환율 핵심 도메인 타입 및 필터 SSOT 모듈 |
 | `src/types/domainFormatters.ts` | 589줄 (18.3KB) | - | `ALL_PARTNER_ROLES, RENTAL_ONLY_PARTNER_ROLES, getPartnerRolesForTenant, EMPLOYMENT_STATUS_LABELS, normalizePaymentMethod, cycleToMonthOffset 외 47` | Out:2 / In:1 | 결제·국세청·한국어 상태/통화 포매터, 비렌탈 테넌트 도메인 필터, 거래처 기본결제 및 결재범위 판별 순수 헬퍼 모듈 |
 | `src/types/domainLedgerTypes.ts` | 493줄 (12.3KB) | - | `FlPurchase, FlPurchaseLine, FlLogisticsDispatch, FlApPayable, FlInventoryUnit, FlStockMovement 외 14` | Out:1 / In:2 | 매입·물류배차·채무·재고단위·수불·견적·계약·입출고·정비·청구·수납·금융리스 원장 도메인 타입 모듈 |
 
@@ -216,7 +216,7 @@
 | `src/pages/finance/FinancialStatementsPage.tsx` | 321줄 (12.3KB) | financial_statements (재무제표 조회) / load:lazy | `FinancialStatementsPage` | Out:6(동적1) / In:1 | 재무상태표·손익계산서·현금흐름표·리스명세 및 지연로딩 중소기업회계기준 조회 페이지 |
 | `src/pages/finance/OperationManualPage.tsx` | 181줄 (6.9KB) | operation_manual (업무 매뉴얼) / load:lazy | `OperationManualPage` | Out:5 / In:1 | 화면별 기본기능·조작순서·전사 매뉴얼 통합 검색 열람 페이지 |
 | `src/pages/finance/PermissionSettingsPage.tsx` | 731줄 (25.8KB) | permission_settings (권한 설정) / load:lazy | `PermissionSettingsPage` | Out:6 / In:1 · DB:fl_approval_policies,fl_user_permissions | 7단계 티어 결재선 정책 및 O(1) 권한 맵 기반 티어별·개인별 메뉴 접근 권한·계정 관리 페이지 |
-| `src/pages/finance/SystemSettingsPage.tsx` | 468줄 (17.1KB) | system_settings (시스템 설정) / load:lazy | `SystemSettingsPage` | Out:5 / In:1 · DB:fl_document_templates | 테넌트 기업정보, 법인직인 도장 및 견적·계약·거래명세서 양식 파일 설정 페이지 |
+| `src/pages/finance/SystemSettingsPage.tsx` | 536줄 (19.8KB) | system_settings (시스템 설정) / load:lazy | `SystemSettingsPage` | Out:5 / In:1 · DB:fl_document_templates | 테넌트 기업정보, 법인직인 도장 및 견적·계약·거래명세서 양식 파일 설정 페이지 |
 | `src/pages/hr/HrDepartmentTreePanel.tsx` | 409줄 (13.2KB) | subview:organization_hr (부서 계층 트리 사이드바 · 부서 현황 패널) | `HrDepartmentTreePanelProps, HrDepartmentTreePanel, HrDepartmentOrgPanelProps, HrDepartmentOrgPanel` | Out:3 / In:1 | 부서 계층 트리 사이드바, 부서별 인원 집계 및 부서 현황 그리드 패널 컴포넌트 |
 | `src/pages/hr/HrEmployeeDetailModal.tsx` | 733줄 (35.9KB) | subview:organization_hr (임직원 상세 인사·급여·발령 모달) | `HrEmployeeDetailModalProps, HrEmployeeDetailModal` | Out:5 / In:1 | 임직원 상세 인사·급여·연차·비밀번호·발령이력 관리 모달 컴포넌트 |
 | `src/pages/hr/hrHelpers.ts` | 546줄 (15.9KB) | subview:organization_hr (조직도 트리·마스킹·엑셀 내보내기 헬퍼) | `DeptNode, buildDeptTreeOrder, collectDescendantDeptIds, statusBadgeTone, statusLabel, PAYROLL_BANK_OPTIONS 외 15` | Out:4 / In:4 · 동적패키지:exceljs | 조직도 트리 정렬, 주민번호 마스킹, 스캔 첨부 및 동적 ExcelJS 임직원 내보내기 헬퍼 |
@@ -285,7 +285,7 @@
 | `src/services/ntsBusinessService.ts` | 212줄 (6.3KB) | - | `PartnerNtsCheckItem, formatNtsYmd, validateBizRegNoChecksum, parseRawNtsItem, queryBatchPartnerNtsStatus, querySinglePartnerNtsStatus` | Out:1 / In:2 | 국세청 사업자등록번호 체크섬 검증 및 휴폐업·과세유형 단건/다건(100건 청크) 상태조회 클라이언트 서비스 |
 | `src/services/popbillTaxInvoiceService.ts` | 476줄 (15.0KB) | - | `POPBILL_TEST_DEVELOPER_EMAIL, PopbillLiveStatus, PopbillLineDraft, PopbillIssueDraft, PopbillIssueResult, formatPopbillStatusLabel 외 11` | Out:2 / In:2 · DB:fl_billings | 팝빌 전자세금계산서 연동 상태 조회, 단건/일괄 발행, 국세청 즉시전송, 상태 동기화, 포털/뷰어 열기 및 DB 저장 서비스 |
 | `src/services/tenantBootstrapService.ts` | 250줄 (8.1KB) | - | `clearBootstrappedTenantCache, ensureFlTenantBootstrapped` | Out:3 / In:2 · DB:fl_approval_policies,fl_departments,fl_document_templates,fl_users | 신규 테넌트 기본 부서·결재정책·관리자 계정 멱등 부트스트랩 초기화 및 세션 캐시 서비스 |
-| `src/services/tenantOcrConfigService.ts` | 205줄 (5.6KB) | - | `OcrEngineOptionMeta, OCR_ENGINE_OPTIONS, getDefaultModelForOcrEngine, fetchTenantOcrConfig, saveTenantOcrConfig, testTenantOcrConnection` | Out:3 / In:1 · DB:core_tenant_ocr_configs | 테넌트별 OCR 엔진(Groq·Gemini·OpenAI·Upstage·Clova) 설정 조회·암호화 저장·연결 테스트 서비스 |
+| `src/services/tenantOcrConfigService.ts` | 241줄 (6.6KB) | - | `OcrEngineOptionMeta, OCR_ENGINE_OPTIONS, getDefaultModelForOcrEngine, fetchTenantOcrConfig, saveTenantOcrConfig, testTenantOcrConnection 외 1` | Out:3 / In:1 · DB:core_tenant_ocr_configs | 테넌트별 OCR 엔진(Groq·Gemini·OpenAI·Upstage·Clova) 설정 조회·암호화 저장·연결 테스트 서비스 |
 | `src/utils/cryptoVault.ts` | 598줄 (20.7KB) | HIGH_COUPLING_HUB | `hashPassword, verifyPassword, encryptSecret, decryptSecret, ESSENTIAL_STORAGE_KEYS, purgeStorageQuotaOverflow 외 16` | Out:0 / In:8 | SHA-256 비밀번호 해싱·검증, 로컬스토리지 암복호화, 세션 서명 검증 및 개인정보 필드 암복호화 볼트 |
 | `src/utils/fxRateUtils.ts` | 75줄 (2.1KB) | - | `FX_CURRENCIES, FX_PERIOD_OPTIONS, DEFAULT_FX_RATES, formatFxRate, resolveManagedRateForDate` | Out:1 / In:3 | 주요 4대 통화(USD·CNY·EUR·JPY) 기본환율 상수, 환율 포매터 및 기준일자 환율 조회 유틸리티 |
 | `src/utils/hangulSearch.ts` | 159줄 (4.9KB) | - | `isChosungChar, decomposeCompoundConsonants, extractChosung, KoreanSearchIndex, buildKoreanSearchIndex, matchesIndexedKoreanQuery 외 1` | Out:0 / In:5 | 한국어 초성·복합자모 분해, 사전 검색 인덱스 빌더 및 무의존성 부분·초성 매칭 검색 유틸리티 |
@@ -307,7 +307,7 @@
 | `api/r2.ts` | 576줄 (19.2KB) | - | `config, handler` | Out:0 / In:0 | Cloudflare R2 S3 호환 멀티테넌트 파일 목록·업로드·다운로드·삭제 Vercel 서버리스 API |
 | `api/sales-journal-ai.ts` | 126줄 (6.5KB) | - | `handler` | Out:0 / In:0 | Groq LLaMA 3.3 기반 영업일지 상담 원문 4단계 구조화 추출 Vercel 서버리스 API |
 | `api/send-email.ts` | 212줄 (8.0KB) | - | `config, handler` | Out:0 / In:0 | Nodemailer Gmail SMTP 기반 첨부파일 포함 공식 이메일 발송 Vercel 서버리스 API |
-| `api/vision-ocr.ts` | 666줄 (25.7KB) | - | `VisionTaskType, OcrEngineType, handler` | Out:0 / In:1 | Groq Vision AI 기반 사업자등록증·명함·계기판·주유영수증·통장사본 판독 서버리스 API |
+| `api/vision-ocr.ts` | 832줄 (31.7KB) | LARGE_FILE | `VisionTaskType, OcrEngineType, handler` | Out:0 / In:1 | Groq Vision AI 기반 사업자등록증·명함·계기판·주유영수증·통장사본 판독 서버리스 API |
 | `sql/call_pipeline_tables.sql` | 139줄 (6.1KB) | - | `-` | Out:0 / In:0 · DB:call_uploads,draft_dispatch_orders | 통화 녹음 업로드(call_uploads) 파이프라인 테이블 및 RLS DDL 스크립트 |
 | `sql/patch_291_drop_google_drive_columns.sql` | 15줄 (0.9KB) | - | `-` | Out:0 / In:0 · DB:google_configs | Cloudflare R2 전환에 따른 구 구글 드라이브 미사용 컬럼 제거 DDL 패치 |
 | `sql/work_status_and_releases.sql` | 46줄 (1.8KB) | - | `-` | Out:0 / In:0 · DB:apk_releases,user_work_status | 영업사원 출퇴근 상태(user_work_status) 및 APK 배포 테이블 DDL 스크립트 |

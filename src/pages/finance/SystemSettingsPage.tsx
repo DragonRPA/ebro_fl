@@ -5,6 +5,7 @@ import {
   OCR_ENGINE_OPTIONS,
   fetchTenantOcrConfig,
   getDefaultModelForOcrEngine,
+  listTenantOcrModels,
   saveTenantOcrConfig,
   testTenantOcrConnection,
 } from '../../services/tenantOcrConfigService';
@@ -48,6 +49,9 @@ export const SystemSettingsPage: React.FC = () => {
   const [ocrActive, setOcrActive] = useState(true);
   const [ocrSaving, setOcrSaving] = useState(false);
   const [ocrTesting, setOcrTesting] = useState(false);
+  const [ocrRefreshingModels, setOcrRefreshingModels] = useState(false);
+  const [ocrAvailableModels, setOcrAvailableModels] = useState<string[]>([]);
+  const [ocrManualModelInput, setOcrManualModelInput] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -62,6 +66,9 @@ export const SystemSettingsPage: React.FC = () => {
         setOcrEndpoint(cfg.apiEndpoint || '');
         setOcrActive(cfg.isActive);
         setOcrPlainKey('');
+        const cached = cfg.engineConfigs?.[cfg.engine]?.cachedModels || [];
+        setOcrAvailableModels(cached);
+        setOcrManualModelInput(false);
       })
       .catch(() => {
         // 초기 조회 실패 시 기본값 유지
@@ -77,6 +84,36 @@ export const SystemSettingsPage: React.FC = () => {
     setOcrModelName(slot?.modelName || getDefaultModelForOcrEngine(nextEngine));
     setOcrEndpoint(slot?.apiEndpoint || '');
     setOcrPlainKey('');
+    setOcrAvailableModels(slot?.cachedModels || []);
+    setOcrManualModelInput(false);
+  };
+
+  const handleRefreshOcrModels = async () => {
+    setOcrRefreshingModels(true);
+    try {
+      const res = await listTenantOcrModels({
+        tenantId: tenantProfile.id || DEFAULT_TENANT_ID,
+        tenantCode: tenantProfile.tenantCode || 'EBRO_FL',
+        engine: ocrEngine,
+        plainApiKey: ocrPlainKey.trim() || undefined,
+      });
+      if (!res.success || res.models.length === 0) {
+        notifyToast(res.error || '조회된 활성 모델이 없습니다.', 'error');
+        return;
+      }
+      const ids = res.models.map((m) => m.id);
+      setOcrAvailableModels(ids);
+      setOcrManualModelInput(false);
+      if (!ids.includes(ocrModelName)) {
+        const firstRec = res.models.find((m) => m.recommended)?.id || ids[0];
+        setOcrModelName(firstRec);
+      }
+      notifyToast(`활성 모델 ${ids.length}건 최신화 완료`, 'success');
+    } catch (err) {
+      notifyToast(err instanceof Error ? err.message : '모델 목록 조회 실패', 'error');
+    } finally {
+      setOcrRefreshingModels(false);
+    }
   };
 
   const selectedEngineHasSavedKey = Boolean(
@@ -104,6 +141,7 @@ export const SystemSettingsPage: React.FC = () => {
         plainApiKey: ocrPlainKey,
         existingConfig: ocrConfig,
         apiEndpoint: ocrEndpoint,
+        cachedModels: ocrAvailableModels,
         isActive: ocrActive,
         updatedBy: currentUser?.name || '관리자',
       });
@@ -363,6 +401,14 @@ export const SystemSettingsPage: React.FC = () => {
             />
             <button
               type="button"
+              disabled={ocrRefreshingModels || ocrTesting || ocrSaving}
+              onClick={handleRefreshOcrModels}
+              style={actionBtnStyle('secondary', true)}
+            >
+              {ocrRefreshingModels ? '조회 중' : '모델 최신화'}
+            </button>
+            <button
+              type="button"
               disabled={ocrTesting || ocrSaving}
               onClick={handleTestOcrConnection}
               style={actionBtnStyle('secondary', true)}
@@ -405,14 +451,36 @@ export const SystemSettingsPage: React.FC = () => {
             </select>
           </VerticalField>
           <VerticalField label="모델명">
-            <input
-              type="text"
-              disabled={!canEdit}
-              value={ocrModelName}
-              onChange={(e) => setOcrModelName(e.target.value)}
-              placeholder={getDefaultModelForOcrEngine(ocrEngine)}
-              style={controlInputStyle}
-            />
+            {ocrAvailableModels.length > 0 && !ocrManualModelInput ? (
+              <select
+                disabled={!canEdit}
+                value={ocrAvailableModels.includes(ocrModelName) ? ocrModelName : '__CUSTOM__'}
+                onChange={(e) => {
+                  if (e.target.value === '__CUSTOM__') {
+                    setOcrManualModelInput(true);
+                  } else {
+                    setOcrModelName(e.target.value);
+                  }
+                }}
+                style={controlInputStyle}
+              >
+                {ocrAvailableModels.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+                <option value="__CUSTOM__">직접 입력</option>
+              </select>
+            ) : (
+              <input
+                type="text"
+                disabled={!canEdit}
+                value={ocrModelName}
+                onChange={(e) => setOcrModelName(e.target.value)}
+                placeholder={getDefaultModelForOcrEngine(ocrEngine)}
+                style={controlInputStyle}
+              />
+            )}
           </VerticalField>
           <VerticalField label="전용 인증키" required={!selectedEngineHasSavedKey}>
             <input

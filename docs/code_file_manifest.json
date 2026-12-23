@@ -2,8 +2,8 @@
   "schemaVersion": "1.1.0",
   "project": "ebro_fl",
   "totalFiles": 417,
-  "totalLines": 170927,
-  "totalBytes": 7221162,
+  "totalLines": 171198,
+  "totalBytes": 7231189,
   "layers": [
     {
       "id": "L01_ROOT_BUILD",
@@ -965,8 +965,8 @@
       "path": "api/vision-ocr.ts",
       "layer": "L08_BACKEND_SQL_TEMPLATES",
       "ext": ".ts",
-      "lines": 666,
-      "bytes": 26314,
+      "lines": 832,
+      "bytes": 32452,
       "menuInfo": null,
       "exports": [
         "VisionTaskType",
@@ -986,7 +986,9 @@
       "dbTables": [],
       "pcMobilePair": null,
       "loadMode": null,
-      "optimizationFlags": [],
+      "optimizationFlags": [
+        "LARGE_FILE"
+      ],
       "description": "Groq Vision AI 기반 사업자등록증·명함·계기판·주유영수증·통장사본 판독 서버리스 API"
     },
     {
@@ -8693,8 +8695,8 @@
       "path": "src/pages/finance/SystemSettingsPage.tsx",
       "layer": "L05_PAGES",
       "ext": ".tsx",
-      "lines": 468,
-      "bytes": 17476,
+      "lines": 536,
+      "bytes": 20237,
       "menuInfo": "system_settings (시스템 설정)",
       "exports": [
         "SystemSettingsPage"
@@ -10572,8 +10574,8 @@
       "path": "src/services/tenantOcrConfigService.ts",
       "layer": "L07_SERVICES_UTILS",
       "ext": ".ts",
-      "lines": 205,
-      "bytes": 5689,
+      "lines": 241,
+      "bytes": 6790,
       "menuInfo": null,
       "exports": [
         "OcrEngineOptionMeta",
@@ -10581,7 +10583,8 @@
         "getDefaultModelForOcrEngine",
         "fetchTenantOcrConfig",
         "saveTenantOcrConfig",
-        "testTenantOcrConnection"
+        "testTenantOcrConnection",
+        "listTenantOcrModels"
       ],
       "internalImports": [
         "src/core/supabase.ts",
@@ -10753,8 +10756,8 @@
       "path": "src/types/domainCoreTypes.ts",
       "layer": "L04_TYPES_DATA_MANUAL",
       "ext": ".ts",
-      "lines": 673,
-      "bytes": 20137,
+      "lines": 674,
+      "bytes": 20164,
       "menuInfo": null,
       "exports": [
         "TierLevel",

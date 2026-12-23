@@ -13,7 +13,7 @@ export const OCR_ENGINE_OPTIONS: readonly OcrEngineOptionMeta[] = [
   {
     engine: 'GROQ',
     label: '그록 비전',
-    defaultModel: 'meta-llama/llama-4-scout-17b-16e-instruct',
+    defaultModel: 'qwen/qwen3.8-27b',
   },
   {
     engine: 'GEMINI',
@@ -108,6 +108,7 @@ export async function saveTenantOcrConfig(params: {
   plainApiKey?: string;
   existingConfig?: TenantOcrConfig | null;
   apiEndpoint: string;
+  cachedModels?: string[];
   isActive: boolean;
   updatedBy: string;
 }): Promise<TenantOcrConfig> {
@@ -119,6 +120,7 @@ export async function saveTenantOcrConfig(params: {
     plainApiKey,
     existingConfig,
     apiEndpoint,
+    cachedModels,
     isActive,
     updatedBy,
   } = params;
@@ -135,11 +137,16 @@ export async function saveTenantOcrConfig(params: {
 
   const cleanModel = String(modelName || '').trim() || getDefaultModelForOcrEngine(engine);
   const cleanEndpoint = String(apiEndpoint || '').trim();
+  const nextCachedModels =
+    cachedModels && cachedModels.length > 0
+      ? cachedModels
+      : prevSlots[engine]?.cachedModels || [];
 
   prevSlots[engine] = {
     apiKeyEncrypted: encryptedKey,
     modelName: cleanModel,
     apiEndpoint: cleanEndpoint,
+    cachedModels: nextCachedModels,
   };
 
   const nowIso = new Date().toISOString();
@@ -200,5 +207,34 @@ export async function testTenantOcrConnection(params: {
   return {
     success: Boolean(json.success),
     message: json.message || json.error || (json.success ? '연결 확인 완료' : '연결 테스트 실패'),
+  };
+}
+
+export async function listTenantOcrModels(params: {
+  tenantId: string;
+  tenantCode: string;
+  engine: OcrEngineType;
+  plainApiKey?: string;
+}): Promise<{ success: boolean; models: { id: string; recommended: boolean }[]; error?: string }> {
+  const res = await fetch('/api/vision-ocr', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'LIST_MODELS',
+      tenantId: params.tenantId,
+      tenantCode: params.tenantCode,
+      testEngine: params.engine,
+      testApiKey: params.plainApiKey ? encryptSecret(params.plainApiKey.trim()) : undefined,
+    }),
+  });
+  const json = (await res.json()) as {
+    success?: boolean;
+    models?: { id: string; recommended: boolean }[];
+    error?: string;
+  };
+  return {
+    success: Boolean(json.success),
+    models: Array.isArray(json.models) ? json.models : [],
+    error: json.error,
   };
 }

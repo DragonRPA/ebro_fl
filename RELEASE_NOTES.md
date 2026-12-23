@@ -1,3 +1,8 @@
+## [v2.2.3.Build.5] - 2026-12-23 19:16
+### OCR 엔진 모델 실시간 최신화 및 Groq 기본 모델 현행화
+- **실시간 활성 모델 목록 조회 (pi/vision-ocr.ts, 	enantOcrConfigService.ts, SystemSettingsPage.tsx)**: 코드 배포 없이 시스템 설정에서 공급사(Groq·Gemini·OpenAI·Upstage·Clova)의 현행 활성 모델 목록을 실시간 조회(모델 최신화)해 드롭다운으로 교체·캐시 저장할 수 있도록 구현했습니다.
+- **Groq 기본 비전 모델 현행화**: 종료된 llama-4-scout 대신 현행 공식 비전 모델인 qwen/qwen3.8-27b로 기본값 및 l-demo DB 설정을 갱신했습니다.
+
 ## [v2.2.3.Build.4] - 2026-12-23 19:12
 ### 멀티테넌트 OCR 엔진 선택 및 전용 API 키 암호화 DB 관리 구축
 - **테넌트별 OCR 설정 DB 구축 (20261223_core_tenant_ocr_configs.sql)**: core_tenant_ocr_configs 테이블(엔진 선택, 모델명, 암호화 인증키, 호출 주소, 엔진별 키 슬롯 engine_configs, 활성 여부)을 신설하고 l-demo(	enant-ebro-fl)에 Groq(meta-llama/llama-4-scout-17b-16e-instruct) 기본 설정을 적재했습니다.
